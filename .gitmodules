@@ -1,0 +1,3 @@
+[submodule "external/microsoft-ui-reactor"]
+	path = external/microsoft-ui-reactor
+	url = https://github.com/microsoft/microsoft-ui-reactor

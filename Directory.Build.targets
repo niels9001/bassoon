@@ -1,0 +1,9 @@
+<Project InitialTargets="CheckReactorSubmodule">
+
+  <Import Project="$(ReactorRoot)Directory.Build.targets" Condition="Exists('$(ReactorRoot)Directory.Build.targets')" />
+
+  <Target Name="CheckReactorSubmodule" Condition="!Exists('$(ReactorRoot)src\Reactor\Reactor.csproj')">
+    <Error Text="Reactor's source isn't in $(ReactorRoot). Run 'git submodule update --init' in the repository root, or clone with --recurse-submodules." />
+  </Target>
+
+</Project>

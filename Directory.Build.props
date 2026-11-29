@@ -1,0 +1,31 @@
+<Project>
+
+  <!--
+    Reactor is built from source. external/microsoft-ui-reactor is a git submodule pinned to the
+    Reactor commit this app was verified against. If that folder is empty, initialise the
+    submodule (see README.md).
+  -->
+  <PropertyGroup>
+    <ReactorRoot>$(MSBuildThisFileDirectory)external\microsoft-ui-reactor\</ReactorRoot>
+    <!-- The app sits at the repository root, so its default globs must skip the submodule. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);external\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Reactor's shared build settings: Windows App SDK versions, code style, warnings as errors in Release. -->
+  <Import Project="$(ReactorRoot)Directory.Build.props" Condition="Exists('$(ReactorRoot)Directory.Build.props')" />
+
+  <!-- What the Reactor repository adds to its own samples: devtools in Debug, and the consumer analyzers. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(ReactorDevtoolsManaged)' != 'false'">
+    <RuntimeHostConfigurationOption Include="Reactor.DevtoolsSupport"
+                                    Value="true"
+                                    Trim="true" />
+    <ProjectReference Include="$(ReactorRoot)src\Reactor.Devtools\Reactor.Devtools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(ReactorRoot)src\Reactor.Analyzers\Reactor.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

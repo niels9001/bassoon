@@ -1,0 +1,6 @@
+<Project>
+
+  <!-- Package versions come from Reactor's central package management. -->
+  <Import Project="$(ReactorRoot)Directory.Packages.props" Condition="Exists('$(ReactorRoot)Directory.Packages.props')" />
+
+</Project>

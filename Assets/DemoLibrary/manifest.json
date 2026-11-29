@@ -1,0 +1,506 @@
+{
+  "version": 1,
+  "description": "Fictional demo library for the Zune sample. Audio is downloaded by scripts/fetch-demo-audio.ps1; sources are listed in ATTRIBUTION.md.",
+  "artists": [
+    {
+      "id": "opal-relay",
+      "name": "Opal Relay",
+      "genre": "Electronic",
+      "image": "artists/opal-relay.jpg",
+      "albums": [
+        {
+          "id": "pearl-signal",
+          "title": "Pearl Signal",
+          "year": 2009,
+          "dateAdded": "2011-10-30T21:07:00Z",
+          "cover": "covers/pearl-signal.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Pearl Signal",
+              "duration": 255,
+              "audio": "opal-relay-pearl-signal-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Carrier Wave",
+              "duration": 221,
+              "audio": "opal-relay-pearl-signal-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "ribbonlight",
+          "title": "Ribbonlight",
+          "year": 2011,
+          "dateAdded": "2011-10-31T21:24:00Z",
+          "cover": "covers/ribbonlight.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Ribbonlight",
+              "duration": 177,
+              "audio": "opal-relay-ribbonlight-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Afterglow Protocol",
+              "duration": 220,
+              "audio": "opal-relay-ribbonlight-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saltwater-cinema",
+      "name": "Saltwater Cinema",
+      "genre": "Alternative",
+      "image": "artists/saltwater-cinema.jpg",
+      "albums": [
+        {
+          "id": "kerosene-summer",
+          "title": "Kerosene Summer",
+          "year": 2007,
+          "dateAdded": "2011-11-01T20:51:00Z",
+          "cover": "covers/kerosene-summer.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Kerosene Summer",
+              "duration": 171,
+              "audio": "saltwater-cinema-kerosene-summer-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Paper Lanterns",
+              "duration": 147,
+              "audio": "saltwater-cinema-kerosene-summer-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "taillights-in-fog",
+          "title": "Taillights in Fog",
+          "year": 2010,
+          "dateAdded": "2011-11-02T21:08:00Z",
+          "cover": "covers/taillights-in-fog.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Taillights in Fog",
+              "duration": 213,
+              "audio": "saltwater-cinema-taillights-in-fog-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Last Ferry Home",
+              "duration": 182,
+              "audio": "saltwater-cinema-taillights-in-fog-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glasswing-atlas",
+      "name": "Glasswing Atlas",
+      "genre": "Ambient",
+      "image": "artists/glasswing-atlas.jpg",
+      "albums": [
+        {
+          "id": "low-tide-hymns",
+          "title": "Low Tide Hymns",
+          "year": 2008,
+          "dateAdded": "2011-11-03T21:25:00Z",
+          "cover": "covers/low-tide-hymns.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Low Tide Hymn",
+              "duration": 183,
+              "audio": "glasswing-atlas-low-tide-hymns-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Salt Glass",
+              "duration": 193,
+              "audio": "glasswing-atlas-low-tide-hymns-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "frost-letters",
+          "title": "Frost Letters",
+          "year": 2010,
+          "dateAdded": "2011-11-04T20:52:00Z",
+          "cover": "covers/frost-letters.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Frost Letters",
+              "duration": 233,
+              "audio": "glasswing-atlas-frost-letters-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Ice on the Wire",
+              "duration": 171,
+              "audio": "glasswing-atlas-frost-letters-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hushwire-trio",
+      "name": "Hushwire Trio",
+      "genre": "Jazz",
+      "image": "artists/hushwire-trio.jpg",
+      "albums": [
+        {
+          "id": "mid-century-blue",
+          "title": "Mid-Century Blue",
+          "year": 2006,
+          "dateAdded": "2011-11-05T21:09:00Z",
+          "cover": "covers/mid-century-blue.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Mid-Century Blue",
+              "duration": 223,
+              "audio": "hushwire-trio-mid-century-blue-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Velvet Booth",
+              "duration": 237,
+              "audio": "hushwire-trio-mid-century-blue-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "amber-after-hours",
+          "title": "Amber After Hours",
+          "year": 2009,
+          "dateAdded": "2011-11-06T21:26:00Z",
+          "cover": "covers/amber-after-hours.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Amber After Hours",
+              "duration": 237,
+              "audio": "hushwire-trio-amber-after-hours-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Last Call Waltz",
+              "duration": 224,
+              "audio": "hushwire-trio-amber-after-hours-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paper-radiator",
+      "name": "Paper Radiator",
+      "genre": "Downtempo",
+      "image": "artists/paper-radiator.jpg",
+      "albums": [
+        {
+          "id": "rain-on-the-attic",
+          "title": "Rain on the Attic",
+          "year": 2010,
+          "dateAdded": "2011-11-07T20:53:00Z",
+          "cover": "covers/rain-on-the-attic.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Rain on the Attic",
+              "duration": 197,
+              "audio": "paper-radiator-rain-on-the-attic-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Kettle Steam",
+              "duration": 262,
+              "audio": "paper-radiator-rain-on-the-attic-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "morning-blinds",
+          "title": "Morning Blinds",
+          "year": 2011,
+          "dateAdded": "2011-11-08T21:10:00Z",
+          "cover": "covers/morning-blinds.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Morning Blinds",
+              "duration": 201,
+              "audio": "paper-radiator-morning-blinds-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Pencil Shavings",
+              "duration": 224,
+              "audio": "paper-radiator-morning-blinds-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cedar-porch-society",
+      "name": "Cedar Porch Society",
+      "genre": "Folk",
+      "image": "artists/cedar-porch-society.jpg",
+      "albums": [
+        {
+          "id": "pinewood-sunrise",
+          "title": "Pinewood Sunrise",
+          "year": 2005,
+          "dateAdded": "2011-11-09T21:27:00Z",
+          "cover": "covers/pinewood-sunrise.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Pinewood Sunrise",
+              "duration": 206,
+              "audio": "cedar-porch-society-pinewood-sunrise-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Creek Bed Lullaby",
+              "duration": 218,
+              "audio": "cedar-porch-society-pinewood-sunrise-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "wildflowers-and-compasses",
+          "title": "Wildflowers & Compasses",
+          "year": 2008,
+          "dateAdded": "2011-11-12T21:28:00Z",
+          "cover": "covers/wildflowers-and-compasses.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Wildflowers & Compasses",
+              "duration": 211,
+              "audio": "cedar-porch-society-wildflowers-and-compasses-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Lantern Road",
+              "duration": 210,
+              "audio": "cedar-porch-society-wildflowers-and-compasses-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linen-keys",
+      "name": "Linen Keys",
+      "genre": "Classical",
+      "image": "artists/linen-keys.jpg",
+      "albums": [
+        {
+          "id": "felt-and-hammer",
+          "title": "Felt and Hammer",
+          "year": 2004,
+          "dateAdded": "2011-11-10T20:54:00Z",
+          "cover": "covers/felt-and-hammer.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Felt and Hammer",
+              "duration": 300,
+              "audio": "linen-keys-felt-and-hammer-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Study in Grey",
+              "duration": 254,
+              "audio": "linen-keys-felt-and-hammer-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "northern-windows",
+          "title": "Northern Windows",
+          "year": 2007,
+          "dateAdded": "2011-11-11T21:11:00Z",
+          "cover": "covers/northern-windows.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Northern Windows",
+              "duration": 189,
+              "audio": "linen-keys-northern-windows-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Snowlight Canon",
+              "duration": 165,
+              "audio": "linen-keys-northern-windows-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22-palms",
+      "name": "22 Palms",
+      "genre": "Synthpop",
+      "image": "artists/22-palms.jpg",
+      "albums": [
+        {
+          "id": "sunset-grid",
+          "title": "Sunset Grid",
+          "year": 2010,
+          "dateAdded": "2011-11-13T20:55:00Z",
+          "cover": "covers/sunset-grid.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Sunset Grid",
+              "duration": 246,
+              "audio": "22-palms-sunset-grid-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Chrome Horizon",
+              "duration": 197,
+              "audio": "22-palms-sunset-grid-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "midnight-pool",
+          "title": "Midnight Pool",
+          "year": 2011,
+          "dateAdded": "2011-11-16T20:56:00Z",
+          "cover": "covers/midnight-pool.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Midnight Pool",
+              "duration": 325,
+              "audio": "22-palms-midnight-pool-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Neon Undertow",
+              "duration": 207,
+              "audio": "22-palms-midnight-pool-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lighthouse-weather",
+      "name": "Lighthouse Weather",
+      "genre": "Soundtrack",
+      "image": "artists/lighthouse-weather.jpg",
+      "albums": [
+        {
+          "id": "beacon-season",
+          "title": "Beacon Season",
+          "year": 2008,
+          "dateAdded": "2011-11-14T21:12:00Z",
+          "cover": "covers/beacon-season.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Beacon Season",
+              "duration": 199,
+              "audio": "lighthouse-weather-beacon-season-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Gull Wind",
+              "duration": 272,
+              "audio": "lighthouse-weather-beacon-season-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "braided-rivers",
+          "title": "Braided Rivers",
+          "year": 2011,
+          "dateAdded": "2011-11-15T21:29:00Z",
+          "cover": "covers/braided-rivers.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Braided Rivers",
+              "duration": 268,
+              "audio": "lighthouse-weather-braided-rivers-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Long Way Down the Delta",
+              "duration": 187,
+              "audio": "lighthouse-weather-braided-rivers-02.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sequin-avenue",
+      "name": "Sequin Avenue",
+      "genre": "R&B",
+      "image": "artists/sequin-avenue.jpg",
+      "albums": [
+        {
+          "id": "burgundy-and-gold",
+          "title": "Burgundy & Gold",
+          "year": 2006,
+          "dateAdded": "2011-11-18T21:30:00Z",
+          "cover": "covers/burgundy-and-gold.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Burgundy & Gold",
+              "duration": 204,
+              "audio": "sequin-avenue-burgundy-and-gold-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Satin Lapels",
+              "duration": 212,
+              "audio": "sequin-avenue-burgundy-and-gold-02.mp3"
+            }
+          ]
+        },
+        {
+          "id": "sunray-strut",
+          "title": "Sunray Strut",
+          "year": 2009,
+          "dateAdded": "2011-11-17T21:13:00Z",
+          "cover": "covers/sunray-strut.jpg",
+          "tracks": [
+            {
+              "number": 1,
+              "title": "Sunray Strut",
+              "duration": 199,
+              "audio": "sequin-avenue-sunray-strut-01.mp3"
+            },
+            {
+              "number": 2,
+              "title": "Mirrorball Sunday",
+              "duration": 190,
+              "audio": "sequin-avenue-sunray-strut-02.mp3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Demo audio is downloaded by scripts/fetch-demo-audio.ps1 and is never committed.
+Assets/DemoLibrary/audio/
+*.mp3
+*.ogg
+*.oga
+*.flac
+*.wav
+*.m4a
+*.wma
