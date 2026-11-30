@@ -1,6 +1,6 @@
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The window's edges at one scale. The right and bottom lines are one device pixel thick at
@@ -25,7 +25,7 @@ internal sealed record EdgeSet(EdgeStyle Low, EdgeStyle High)
 }
 
 /// <summary>The window edges per mood.</summary>
-internal static class ZuneEdges
+internal static class BassoonEdges
 {
     /// <summary>
     /// White pages: one pink line on the right and one on the bottom. At 100 % and 125 % both
@@ -33,11 +33,11 @@ internal static class ZuneEdges
     /// take different shades.
     /// </summary>
     public static readonly EdgeSet White = new(
-        Low: new(Right: ZuneColors.Rgb(0xF886D0), Bottom: ZuneColors.Rgb(0xF886D0), Corner: ZuneColors.Rgb(0xF886D0)),
-        High: new(Right: ZuneColors.Rgb(0xFAADDF), Bottom: ZuneColors.Rgb(0xFCC2E7), Corner: ZuneColors.Rgb(0xF999D8)));
+        Low: new(Right: BassoonColors.Rgb(0xF886D0), Bottom: BassoonColors.Rgb(0xF886D0), Corner: BassoonColors.Rgb(0xF886D0)),
+        High: new(Right: BassoonColors.Rgb(0xFAADDF), Bottom: BassoonColors.Rgb(0xFCC2E7), Corner: BassoonColors.Rgb(0xF999D8)));
 
-    private static readonly Color DarkLine = ZuneColors.Rgb(0x9A9A9A);
-    private static readonly Color DarkCorner = ZuneColors.Rgb(0x848384);
+    private static readonly Color DarkLine = BassoonColors.Rgb(0x9A9A9A);
+    private static readonly Color DarkCorner = BassoonColors.Rgb(0x848384);
 
     /// <summary>
     /// Dark pages, drawn only while the window is active. At 100 % and 125 % one light grey
@@ -46,7 +46,7 @@ internal static class ZuneEdges
     /// </summary>
     public static readonly EdgeSet Dark = new(
         Low: new(Right: DarkLine, Bottom: DarkLine, Corner: DarkLine, TopLeft: DarkLine),
-        High: new(Right: ZuneColors.Rgb(0x6E6C6D), Bottom: ZuneColors.Rgb(0x555154), Corner: DarkCorner, TopLeft: DarkLine));
+        High: new(Right: BassoonColors.Rgb(0x6E6C6D), Bottom: BassoonColors.Rgb(0x555154), Corner: DarkCorner, TopLeft: DarkLine));
 
     /// <summary>High contrast: one line in the window text colour on the right and the bottom.</summary>
     public static EdgeSet HighContrast(Color windowText) => EdgeSet.Single(new(windowText, windowText, windowText));

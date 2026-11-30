@@ -1,10 +1,10 @@
 using System.Diagnostics;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Where Quickplay's strip sits and how it glides there. At rest the strip's left edge is a whole
-/// DIP chosen by where the pointer is across the window (<see cref="ZuneQuickplay.RestLeftFor"/>).
+/// DIP chosen by where the pointer is across the window (<see cref="BassoonQuickplay.RestLeftFor"/>).
 /// Each new target restarts the glide from wherever the strip is: at a speed proportional to the
 /// whole move at first, then slowing exponentially as it closes in.
 /// </summary>
@@ -105,7 +105,7 @@ internal sealed class QuickplayPan : IDisposable
         Moving = true;
         _stamp = MotionClock.Now;
         _busy = FidelityGate.Begin();
-        _stopTicker = Ticker.Start(ZuneMotion.BarFrame, Tick);
+        _stopTicker = Ticker.Start(BassoonMotion.BarFrame, Tick);
     }
 
     public void Dispose() => StopTicker();
@@ -118,10 +118,10 @@ internal sealed class QuickplayPan : IDisposable
 
         var remaining = Target - Position;
         var step = Math.Min(
-            ZuneQuickplay.PanSpeed * _distance * dt,
-            Math.Abs(remaining) * (1 - Math.Exp(-dt / ZuneQuickplay.PanEase)));
+            BassoonQuickplay.PanSpeed * _distance * dt,
+            Math.Abs(remaining) * (1 - Math.Exp(-dt / BassoonQuickplay.PanEase)));
         Position += Math.Sign(remaining) * step;
-        if (Math.Abs(Target - Position) < ZuneQuickplay.PanSnap)
+        if (Math.Abs(Target - Position) < BassoonQuickplay.PanSnap)
         {
             StopTicker();
             Settle();

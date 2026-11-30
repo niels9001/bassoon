@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Where the mouse cursor is right now, relative to a window's client area, even when the cursor

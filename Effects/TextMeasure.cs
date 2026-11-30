@@ -8,7 +8,7 @@ using DocParagraph = Microsoft.UI.Xaml.Documents.Paragraph;
 using DocRun = Microsoft.UI.Xaml.Documents.Run;
 using Typography = Microsoft.UI.Xaml.Documents.Typography;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// One line of text laid out on whole-DIP glyph advances.
@@ -307,20 +307,20 @@ internal static class TextMeasure
 
         var probe = new TextBlock
         {
-            FontFamily = ZuneType.FontFamily,
+            FontFamily = BassoonType.FontFamily,
             CharacterSpacing = 0,
             TextWrapping = TextWrapping.NoWrap,
             TextTrimming = TextTrimming.None,
             IsTextScaleFactorEnabled = false,
             UseLayoutRounding = false,
         };
-        ZuneType.TurnOffKerning(probe);
+        BassoonType.TurnOffKerning(probe);
         t_probe = probe;
 
         // Keep the units-per-em size only if text measures in proportion to it.
         t_probeFeature = GlyphFeature.None;
         probe.FontSize = 64;
-        var reference = Measure("xxxxxxxx", ZuneType.Regular, GlyphFeature.None) / 64;
+        var reference = Measure("xxxxxxxx", BassoonType.Regular, GlyphFeature.None) / 64;
         t_probeSize = Accepts(UnitsPerEm, reference) ? UnitsPerEm : FallbackProbeSize;
         probe.FontSize = t_probeSize;
     }
@@ -329,7 +329,7 @@ internal static class TextMeasure
     {
         var probe = t_probe!;
         probe.FontSize = size;
-        var scaled = Measure("xxxxxxxx", ZuneType.Regular, GlyphFeature.None) / size;
+        var scaled = Measure("xxxxxxxx", BassoonType.Regular, GlyphFeature.None) / size;
         return reference > 0 && Math.Abs(scaled - reference) <= reference * 0.01;
     }
 

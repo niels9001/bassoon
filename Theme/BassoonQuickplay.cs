@@ -1,6 +1,6 @@
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The Quickplay page: the glow behind it, the empty pins slots, the tiles of the newest albums,
@@ -12,7 +12,7 @@ namespace Zune;
 /// <see cref="RestLeftFor"/>); at any other left edge L every strip position moves by
 /// L − <see cref="FirstRunLeft"/>.
 /// </summary>
-internal static class ZuneQuickplay
+internal static class BassoonQuickplay
 {
     /// <summary>A box by its top-left corner and size.</summary>
     public readonly record struct Box(double Left, double Top, double Width, double Height)
@@ -240,10 +240,10 @@ internal static class ZuneQuickplay
     /// <summary>The white frame over the outer edge of a hovered tile's cell.</summary>
     public const double HoverFrame = 4;
 
-    public static readonly Color HoverFrameColor = ZuneColors.White;
+    public static readonly Color HoverFrameColor = BassoonColors.White;
 
     /// <summary>The glow around a hovered tile's cell. It goes as soon as the tile is pressed.</summary>
-    public static readonly Color HoverGlowColor = ZuneColors.Rgb(0xECFFFE);
+    public static readonly Color HoverGlowColor = BassoonColors.Rgb(0xECFFFE);
 
     /// <summary>The glow's peak opacity.</summary>
     public const double HoverGlowOpacity = 0.75;
@@ -270,7 +270,7 @@ internal static class ZuneQuickplay
 
     public static readonly double[] LargeCaptionBaselines = [112, 138];
 
-    public static readonly Color CaptionColor = ZuneColors.White;
+    public static readonly Color CaptionColor = BassoonColors.White;
 
     // ---------------------------------------------------------------- Tiles without art
 
@@ -293,9 +293,9 @@ internal static class ZuneQuickplay
     public static readonly Line HistoryHeading = new("history", 1145, 185);
 
     /// <summary>The welcome heading's gradient, from the top of its line box down.</summary>
-    public static readonly Color WelcomeTop = ZuneColors.Rgb(0xF08515);
+    public static readonly Color WelcomeTop = BassoonColors.Rgb(0xF08515);
 
-    public static readonly Color WelcomeBottom = ZuneColors.Rgb(0xF000B1);
+    public static readonly Color WelcomeBottom = BassoonColors.Rgb(0xF000B1);
 
     /// <summary>Where, as a fraction of the line box height, the welcome gradient reaches its bottom colour.</summary>
     public const double WelcomeEnd = 0.984;
@@ -313,11 +313,11 @@ internal static class ZuneQuickplay
     public static readonly Line[] WelcomeCopy =
     [
         new("Click any item in Quickplay to dive right in. Or", 380, 206),
-        new("start building your collection at Zune Music", 380, 223),
-        new("Marketplace with a free Zune Music Pass trial.", 380, 240),
+        new("start building your collection by adding songs", 380, 223),
+        new("to your Music folder. Bassoon picks them up.", 380, 240),
     ];
 
-    public static readonly Color WelcomeCopyColor = ZuneColors.White;
+    public static readonly Color WelcomeCopyColor = BassoonColors.White;
 
     /// <summary>The pins copy is right-aligned: each line ends here.</summary>
     public const double PinsCopyRight = 323;
@@ -329,7 +329,7 @@ internal static class ZuneQuickplay
         ("select Pin to Quickplay.", 261),
     ];
 
-    public static readonly Color PinsCopyColor = ZuneColors.Rgb(0x818588);
+    public static readonly Color PinsCopyColor = BassoonColors.Rgb(0x818588);
 
     // ---------------------------------------------------------------- Go to your collection
 
@@ -339,13 +339,13 @@ internal static class ZuneQuickplay
         new("COLLECTION", 387, 340),
     ];
 
-    public static readonly Color GoToCaptionColor = ZuneColors.White;
+    public static readonly Color GoToCaptionColor = BassoonColors.White;
 
     /// <summary>The ring around the icon, open at the top left where the plus sits.</summary>
     public static readonly (double CentreX, double CentreY, double Inner, double Outer, double StartDegrees, double EndDegrees) GoToRing =
         (422.71, 280.64, 24.01, 27.51, -96, 180);
 
-    public static readonly Color GoToRingColor = ZuneColors.Rgb(0xCDC9C6);
+    public static readonly Color GoToRingColor = BassoonColors.Rgb(0xCDC9C6);
 
     /// <summary>The plus, as its horizontal and vertical bars (left, top, right, bottom).</summary>
     public static readonly (double X0, double Y0, double X1, double Y1)[] GoToPlus =
@@ -354,7 +354,7 @@ internal static class ZuneQuickplay
         (402.9, 255.1, 406.4, 272.1),
     ];
 
-    public static readonly Color GoToPlusColor = ZuneColors.Rgb(0xD8D7D8);
+    public static readonly Color GoToPlusColor = BassoonColors.Rgb(0xD8D7D8);
 
     /// <summary>The three bars inside the ring (left, top, right, bottom).</summary>
     public static readonly (double X0, double Y0, double X1, double Y1)[] GoToBars =
@@ -364,7 +364,7 @@ internal static class ZuneQuickplay
         (409.0, 285.6, 432.1, 289.1),
     ];
 
-    public static readonly Color GoToBarsColor = ZuneColors.Rgb(0xF10DA2);
+    public static readonly Color GoToBarsColor = BassoonColors.Rgb(0xF10DA2);
 
     /// <summary>The box the icon's path is drawn in, from the page's top-left corner.</summary>
     public const double GoToPathWidth = 460;

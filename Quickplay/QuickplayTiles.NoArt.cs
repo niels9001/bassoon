@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml.Media;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayTiles
 {
@@ -10,10 +10,10 @@ internal sealed partial class QuickplayTiles
     /// and the album's title. The large tile's box is the tile; a small tile's sits 1 DIP inside
     /// its cell. High contrast draws only the outline, in the text colour.
     /// </summary>
-    private Element NoArt(PixelSnap px, ZunePalette palette, int index, ZuneQuickplay.Box cell, bool caption)
+    private Element NoArt(PixelSnap px, BassoonPalette palette, int index, BassoonQuickplay.Box cell, bool caption)
     {
-        var box = index == 0 ? cell : Inset(cell, ZuneQuickplay.NoArtInset);
-        var text = palette.IsHighContrast ? palette.Text : ZuneQuickplay.CaptionColor;
+        var box = index == 0 ? cell : Inset(cell, BassoonQuickplay.NoArtInset);
+        var text = palette.IsHighContrast ? palette.Text : BassoonQuickplay.CaptionColor;
         return Canvas(
                 NoArtBox(px, palette, box).WithKey("box"),
                 caption
@@ -23,13 +23,13 @@ internal sealed partial class QuickplayTiles
             .AccessibilityHidden();
     }
 
-    private static Element NoArtBox(PixelSnap px, ZunePalette palette, ZuneQuickplay.Box box)
+    private static Element NoArtBox(PixelSnap px, BassoonPalette palette, BassoonQuickplay.Box box)
     {
         var hc = palette.IsHighContrast;
-        var outline = ZuneQuickplay.NoArtOutline;
+        var outline = BassoonQuickplay.NoArtOutline;
         var ink = hc
             ? palette.Text
-            : ZuneColors.WithAlpha(outline, (byte)Math.Min(255, Math.Round(outline.A * px.StrokeInk(1))));
+            : BassoonColors.WithAlpha(outline, (byte)Math.Min(255, Math.Round(outline.A * px.StrokeInk(1))));
         var sw = px.StrokeWidth(1);
         var xL = px.StrokeStart(box.Left + 0.5, 1);
         var xR = px.StrokeStart(box.Right - 0.5, 1);
@@ -37,13 +37,13 @@ internal sealed partial class QuickplayTiles
         var yB = px.StrokeStart(box.Bottom - 0.5, 1);
         var innerTop = yT + sw;
         var innerHeight = yB - innerTop;
-        var line = ZuneBrushes.Solid(ink);
+        var line = BassoonBrushes.Solid(ink);
         return Canvas(
                 Block(line, xL, yT, xR + sw - xL, sw).WithKey("top"),
                 Block(line, xL, yB, xR + sw - xL, sw).WithKey("bottom"),
                 Block(line, xL, innerTop, sw, innerHeight).WithKey("left"),
                 Block(line, xR, innerTop, sw, innerHeight).WithKey("right"),
-                hc ? null : Block(ZuneBrushes.Solid(ZuneQuickplay.NoArtFill), xL + sw, innerTop, xR - xL - sw, innerHeight).WithKey("fill"))
+                hc ? null : Block(BassoonBrushes.Solid(BassoonQuickplay.NoArtFill), xL + sw, innerTop, xR - xL - sw, innerHeight).WithKey("fill"))
             .IsHitTestVisible(false);
     }
 

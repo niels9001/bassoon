@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What the bar's album thumbnail shows and where its frame goes.</summary>
 internal sealed record BarThumbnailProps
@@ -29,10 +29,10 @@ internal sealed class BarThumbnail : Component<BarThumbnailProps>
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
-        var palette = UseContext(ZuneContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var palette = UseContext(BassoonContexts.Palette);
         var path = p.CoverPath;
-        var decode = (int)Math.Round(ZuneMetrics.ThumbSize * px.Scale);
+        var decode = (int)Math.Round(BassoonMetrics.ThumbSize * px.Scale);
         var (art, setArt) = UseState<Brush?>(null);
         UseEffect(() =>
         {
@@ -52,8 +52,8 @@ internal sealed class BarThumbnail : Component<BarThumbnailProps>
         var top = p.Top;
         var tint = palette.ThumbShadow;
         var shadow = UseMemo(() => ThumbShadow.For(px, left, top, tint), left, top, px.Scale, tint);
-        var size = ZuneMetrics.ThumbFrameSize;
-        var inset = ZuneMetrics.ThumbLeft - ZuneMetrics.ThumbFrameLeft;
+        var size = BassoonMetrics.ThumbFrameSize;
+        var inset = BassoonMetrics.ThumbLeft - BassoonMetrics.ThumbFrameLeft;
         var end = size - 1;
 
         return Canvas(
@@ -70,15 +70,15 @@ internal sealed class BarThumbnail : Component<BarThumbnailProps>
             Patch(palette.ThumbFrameRight, left + end, top + 1, 1, size - 2).WithKey("right"),
             art is null
                 ? null
-                : Rectangle().Paint(art).Width(ZuneMetrics.ThumbSize).Height(ZuneMetrics.ThumbSize)
+                : Rectangle().Paint(art).Width(BassoonMetrics.ThumbSize).Height(BassoonMetrics.ThumbSize)
                     .Canvas(left + inset, top + inset).IsHitTestVisible(false).WithKey("art"),
-            Rectangle().Paint(ZuneBrushes.Solid(Microsoft.UI.Colors.Transparent)).Width(size).Height(size)
+            Rectangle().Paint(BassoonBrushes.Solid(Microsoft.UI.Colors.Transparent)).Width(size).Height(size)
                 .Canvas(left, top).OnTapped((_, _) => p.OnClick?.Invoke())
                 .AutomationName("Now playing").WithKey("hit"));
     }
 
     private static Element Patch(Color color, double left, double top, double width, double height)
-        => Rectangle().Paint(ZuneBrushes.Solid(color)).Width(width).Height(height)
+        => Rectangle().Paint(BassoonBrushes.Solid(color)).Width(width).Height(height)
             .Canvas(left, top).IsHitTestVisible(false);
 
     private static async Task LoadArtAsync(string path, int size, Action<Brush?> publish, IDisposable gate, CancellationToken cancel)
@@ -109,15 +109,15 @@ internal static class ThumbShadow
             return Exact(px.Snap(left), px.Snap(top), tint);
         }
 
-        var size = ZuneMetrics.ThumbFrameSize;
-        var grow = ZuneMetrics.ThumbShadowGrow * s;
+        var size = BassoonMetrics.ThumbFrameSize;
+        var grow = BassoonMetrics.ThumbShadowGrow * s;
         var buffer = Shadows.BoxShadow(
             (px.Snap(left) * s) - grow,
             (px.Snap(top) * s) - grow,
             (px.Snap(left + size) * s) + grow,
             (px.Snap(top + size) * s) + grow,
-            ZuneMetrics.ThumbShadowBlur * s,
-            ZuneMetrics.ThumbShadowOpacity);
+            BassoonMetrics.ThumbShadowBlur * s,
+            BassoonMetrics.ThumbShadowOpacity);
         var pixels = buffer.Pixels;
         for (var i = 0; i < pixels.Length; i += 4)
         {
@@ -135,17 +135,17 @@ internal static class ThumbShadow
     // At 100% the shadow is separable: a falloff outside the frame times a taper along it.
     private static PlacedBrush Exact(double left, double top, Color tint)
     {
-        IReadOnlyList<double> falloff = ZuneMetrics.ThumbShadowFalloff;
+        IReadOnlyList<double> falloff = BassoonMetrics.ThumbShadowFalloff;
         var reach = falloff.Count;
-        var frame = (int)ZuneMetrics.ThumbFrameSize;
+        var frame = (int)BassoonMetrics.ThumbFrameSize;
         var n = frame + (2 * reach);
-        IReadOnlyList<double> edgeColumn = [ZuneMetrics.ThumbShadowEdgeColumn];
+        IReadOnlyList<double> edgeColumn = [BassoonMetrics.ThumbShadowEdgeColumn];
         var cols = new double[n];
         var rows = new double[n];
         for (var v = 0; v < n; v++)
         {
             cols[v] = Along(v - reach, frame, falloff, edgeColumn);
-            rows[v] = Along(v - reach, frame, falloff, ZuneMetrics.ThumbShadowEdgeRows);
+            rows[v] = Along(v - reach, frame, falloff, BassoonMetrics.ThumbShadowEdgeRows);
         }
 
         var pixels = new byte[n * n * 4];
@@ -153,7 +153,7 @@ internal static class ThumbShadow
         {
             for (var x = 0; x < n; x++)
             {
-                var a = ZuneMetrics.ThumbShadowStrength * cols[x] * rows[y];
+                var a = BassoonMetrics.ThumbShadowStrength * cols[x] * rows[y];
                 var o = ((y * n) + x) * 4;
                 pixels[o] = Channel(a, tint.B);
                 pixels[o + 1] = Channel(a, tint.G);

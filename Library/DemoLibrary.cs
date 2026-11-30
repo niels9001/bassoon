@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The fictional library that ships with the sample. The art is bundled; the audio is
@@ -18,7 +18,7 @@ internal static class DemoLibrary
 
     /// <summary>Where the fetch script saves the demo audio by default.</summary>
     public static string AudioFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReactorZune", "DemoAudio");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Bassoon", "DemoAudio");
 
     public static MusicLibrary Load()
     {

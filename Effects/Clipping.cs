@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Clips a panel to a rectangle in its own coordinates, or removes the clip for <c>null</c>.

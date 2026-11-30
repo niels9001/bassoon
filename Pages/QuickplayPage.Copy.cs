@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayPage
 {
@@ -19,7 +19,7 @@ internal sealed partial class QuickplayPage
     /// </summary>
     private static Element Copy(
         PixelSnap px,
-        ZunePalette palette,
+        BassoonPalette palette,
         double dx,
         double columnDx,
         bool welcome,
@@ -29,9 +29,9 @@ internal sealed partial class QuickplayPage
         double headingOpacity = 1)
     {
         var hc = palette.IsHighContrast;
-        Brush plain = ZuneBrushes.Solid(palette.Text);
-        var grey = hc ? plain : ZuneBrushes.Vertical(ZuneQuickplay.HeadingTop, ZuneQuickplay.HeadingBottom);
-        var greyCopy = hc ? palette.Text : ZuneQuickplay.PinsCopyColor;
+        Brush plain = BassoonBrushes.Solid(palette.Text);
+        var grey = hc ? plain : BassoonBrushes.Vertical(BassoonQuickplay.HeadingTop, BassoonQuickplay.HeadingBottom);
+        var greyCopy = hc ? palette.Text : BassoonQuickplay.PinsCopyColor;
 
         // The headings' own 0.8 is in their brush, so this multiplies it.
         Element Entering(Element heading) => headingDy == 0 && headingOpacity >= 1
@@ -44,58 +44,58 @@ internal sealed partial class QuickplayPage
             .OnMountAdd(QuickplayHeadings.Mounted)
             .OnUnmountAdd(QuickplayHeadings.Unmounted);
 
-        Element GreyHeading(ZuneQuickplay.Line line) => Leaving(Entering(Heading(px, line, grey)));
+        Element GreyHeading(BassoonQuickplay.Line line) => Leaving(Entering(Heading(px, line, grey)));
 
-        var parts = new List<Element?> { GreyHeading(Shift(ZuneQuickplay.PinsHeading, dx)).WithKey("pins") };
+        var parts = new List<Element?> { GreyHeading(Shift(BassoonQuickplay.PinsHeading, dx)).WithKey("pins") };
 
-        for (var i = 0; i < ZuneQuickplay.PinsCopy.Length && !pinned; i++)
+        for (var i = 0; i < BassoonQuickplay.PinsCopy.Length && !pinned; i++)
         {
-            var (text, baseline) = ZuneQuickplay.PinsCopy[i];
-            var pen = ZuneQuickplay.PinsCopyRight + dx - TextMeasure.Width(text, ZuneType.PinsCopy);
-            parts.Add(Text(px, new ZuneQuickplay.Line(text, pen, baseline), ZuneType.PinsCopy, greyCopy).WithKey($"pins{i}"));
+            var (text, baseline) = BassoonQuickplay.PinsCopy[i];
+            var pen = BassoonQuickplay.PinsCopyRight + dx - TextMeasure.Width(text, BassoonType.PinsCopy);
+            parts.Add(Text(px, new BassoonQuickplay.Line(text, pen, baseline), BassoonType.PinsCopy, greyCopy).WithKey($"pins{i}"));
         }
 
         if (welcome)
         {
-            parts.Add(Leaving(Heading(px, Shift(ZuneQuickplay.WelcomeHeading, dx), hc
+            parts.Add(Leaving(Heading(px, Shift(BassoonQuickplay.WelcomeHeading, dx), hc
                     ? plain
-                    : ZuneBrushes.Vertical(ZuneQuickplay.WelcomeTop, ZuneQuickplay.WelcomeBottom, ZuneQuickplay.WelcomeEnd)))
+                    : BassoonBrushes.Vertical(BassoonQuickplay.WelcomeTop, BassoonQuickplay.WelcomeBottom, BassoonQuickplay.WelcomeEnd)))
                 .WithKey("welcome"));
-            for (var i = 0; i < ZuneQuickplay.WelcomeCopy.Length; i++)
+            for (var i = 0; i < BassoonQuickplay.WelcomeCopy.Length; i++)
             {
-                var line = Shift(ZuneQuickplay.WelcomeCopy[i], dx);
-                parts.Add(Text(px, line, ZuneType.WelcomeCopy, hc ? palette.Text : ZuneQuickplay.WelcomeCopyColor).WithKey($"welcome{i}"));
+                var line = Shift(BassoonQuickplay.WelcomeCopy[i], dx);
+                parts.Add(Text(px, line, BassoonType.WelcomeCopy, hc ? palette.Text : BassoonQuickplay.WelcomeCopyColor).WithKey($"welcome{i}"));
             }
 
-            for (var i = 0; i < ZuneQuickplay.GoToCaption.Length; i++)
+            for (var i = 0; i < BassoonQuickplay.GoToCaption.Length; i++)
             {
-                var line = Shift(ZuneQuickplay.GoToCaption[i], dx);
-                parts.Add(Text(px, line, ZuneType.GoToCaption, hc ? palette.Text : ZuneQuickplay.GoToCaptionColor).WithKey($"goto{i}"));
+                var line = Shift(BassoonQuickplay.GoToCaption[i], dx);
+                parts.Add(Text(px, line, BassoonType.GoToCaption, hc ? palette.Text : BassoonQuickplay.GoToCaptionColor).WithKey($"goto{i}"));
             }
         }
 
-        parts.Add(GreyHeading(Shift(ZuneQuickplay.NewHeading, columnDx)).WithKey("new"));
-        parts.Add(GreyHeading(Shift(ZuneQuickplay.HistoryHeading, columnDx)).WithKey("history"));
+        parts.Add(GreyHeading(Shift(BassoonQuickplay.NewHeading, columnDx)).WithKey("new"));
+        parts.Add(GreyHeading(Shift(BassoonQuickplay.HistoryHeading, columnDx)).WithKey("history"));
         if (placeholder)
         {
-            for (var i = 0; i < ZuneQuickplay.HistoryPlaceholderCopy.Length; i++)
+            for (var i = 0; i < BassoonQuickplay.HistoryPlaceholderCopy.Length; i++)
             {
-                var line = Shift(ZuneQuickplay.HistoryPlaceholderCopy[i], columnDx);
-                parts.Add(Text(px, line, ZuneType.PinsCopy, greyCopy).WithKey($"ph{i}"));
+                var line = Shift(BassoonQuickplay.HistoryPlaceholderCopy[i], columnDx);
+                parts.Add(Text(px, line, BassoonType.PinsCopy, greyCopy).WithKey($"ph{i}"));
             }
         }
 
         return Canvas([.. parts]).IsHitTestVisible(false);
     }
 
-    private static ZuneQuickplay.Line Shift(ZuneQuickplay.Line line, double dx) => line with { Pen = line.Pen + dx };
+    private static BassoonQuickplay.Line Shift(BassoonQuickplay.Line line, double dx) => line with { Pen = line.Pen + dx };
 
-    private static Element Heading(PixelSnap px, ZuneQuickplay.Line line, Brush brush) =>
-        ZuneType.Text(line.Text, ZuneType.QuickplayHeading, brush)
+    private static Element Heading(PixelSnap px, BassoonQuickplay.Line line, Brush brush) =>
+        BassoonType.Text(line.Text, BassoonType.QuickplayHeading, brush)
             .AutomationName(line.Text)
             .HeadingLevel(AutomationHeadingLevel.Level2)
-            .Canvas(line.Pen, px.TopForBaseline(ZuneType.QuickplayHeading, line.Baseline));
+            .Canvas(line.Pen, px.TopForBaseline(BassoonType.QuickplayHeading, line.Baseline));
 
-    private static Element Text(PixelSnap px, ZuneQuickplay.Line line, TypeRole role, Color color) =>
-        ZuneType.Text(line.Text, role, color).Canvas(line.Pen, px.TopForBaseline(role, line.Baseline));
+    private static Element Text(PixelSnap px, BassoonQuickplay.Line line, TypeRole role, Color color) =>
+        BassoonType.Text(line.Text, role, color).Canvas(line.Pen, px.TopForBaseline(role, line.Baseline));
 }

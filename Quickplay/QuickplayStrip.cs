@@ -1,6 +1,6 @@
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="QuickplayStrip"/>.</summary>
 internal sealed record QuickplayStripProps

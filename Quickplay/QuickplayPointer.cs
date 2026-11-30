@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Steers a <see cref="QuickplayPan"/> with the pointer. A move inside the pan zone sends the
@@ -131,11 +131,11 @@ internal sealed class QuickplayPointer
         Glide(!ReducedMotion);
     }
 
-    private double Rest() => ZuneQuickplay.RestLeftFor(Width, StripWidth, Pan.Fraction);
+    private double Rest() => BassoonQuickplay.RestLeftFor(Width, StripWidth, Pan.Fraction);
 
     private bool InZone(Point point) =>
-        point.X >= ZuneQuickplay.PanZoneSide
-        && point.X < Width - ZuneQuickplay.PanZoneSide
-        && point.Y >= ZuneQuickplay.PanZoneTop
-        && point.Y < Height - ZuneQuickplay.PanZoneFromBottom;
+        point.X >= BassoonQuickplay.PanZoneSide
+        && point.X < Width - BassoonQuickplay.PanZoneSide
+        && point.Y >= BassoonQuickplay.PanZoneTop
+        && point.Y < Height - BassoonQuickplay.PanZoneFromBottom;
 }

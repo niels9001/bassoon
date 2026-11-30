@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayPage
 {
@@ -10,8 +10,8 @@ internal sealed partial class QuickplayPage
     /// </summary>
     private (QuickplayPan Pan, QuickplayPointer Pointer) UsePan(double width, double height, double stripWidth)
     {
-        var scale = UseContext(ZuneContexts.Pixels).Scale;
-        var reduced = UseContext(ZuneContexts.ReducedMotion);
+        var scale = UseContext(BassoonContexts.Pixels).Scale;
+        var reduced = UseContext(BassoonContexts.ReducedMotion);
         var window = UseWindow();
         var panRef = UseRef<QuickplayPan?>(null);
         var pointerRef = UseRef<QuickplayPointer?>(null);
@@ -26,7 +26,7 @@ internal sealed partial class QuickplayPage
         if (width > 0 && !pan.Placed)
         {
             pointer.Load(PageLoadX(window, scale));
-            pan.Place(ZuneQuickplay.RestLeftFor(width, stripWidth, pan.Fraction));
+            pan.Place(BassoonQuickplay.RestLeftFor(width, stripWidth, pan.Fraction));
         }
 
         UseEffect(

@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml;
 using Windows.Foundation;
 using Windows.Graphics;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Declares the non-client regions of the frameless window, so it still behaves like a
@@ -26,7 +26,7 @@ internal sealed class NonClientRegions : IDisposable
     private const int VkLButton = 0x01;
     private const int VkRButton = 0x02;
 
-    public static readonly Context<NonClientRegions?> Context = new(null, "ZuneNonClientRegions");
+    public static readonly Context<NonClientRegions?> Context = new(null, "BassoonNonClientRegions");
 
     private static readonly NonClientRegionKind[] s_elementKinds =
     [

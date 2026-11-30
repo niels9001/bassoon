@@ -4,7 +4,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Window frame settings that <c>WindowSpec</c> doesn't cover yet.</summary>
 internal static class WindowFrame

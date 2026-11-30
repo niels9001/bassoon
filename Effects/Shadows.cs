@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Soft shadows computed on the CPU as premultiplied black BGRA buffers. Every size and

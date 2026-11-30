@@ -1,6 +1,6 @@
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="NowPlayingMosaic"/>.</summary>
 internal sealed record NowPlayingMosaicProps

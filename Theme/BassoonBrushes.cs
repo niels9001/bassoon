@@ -2,13 +2,13 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Brush cache. Each brush is created once per UI thread and then shared, so re-renders never
 /// allocate brushes. Reactor never mutates a brush it is handed, which makes sharing safe.
 /// </summary>
-internal static class ZuneBrushes
+internal static class BassoonBrushes
 {
     [ThreadStatic] private static Dictionary<Color, SolidColorBrush>? t_solid;
     [ThreadStatic] private static Dictionary<(Color Top, Color Bottom), LinearGradientBrush>? t_vertical;
@@ -37,11 +37,11 @@ internal static class ZuneBrushes
                     EndPoint = new Point(0, 1),
                     MappingMode = BrushMappingMode.RelativeToBoundingBox,
                 };
-                foreach (var (offset, alpha) in ZuneNowPlaying.ScrimStops)
+                foreach (var (offset, alpha) in BassoonNowPlaying.ScrimStops)
                 {
                     t_scrim.GradientStops.Add(new GradientStop
                     {
-                        Color = ZuneColors.WithOpacity(ZuneColors.Black, alpha),
+                        Color = BassoonColors.WithOpacity(BassoonColors.Black, alpha),
                         Offset = offset,
                     });
                 }
@@ -64,13 +64,13 @@ internal static class ZuneBrushes
                     EndPoint = new Point(0, 1),
                     MappingMode = BrushMappingMode.RelativeToBoundingBox,
                 };
-                t_queuePill.GradientStops.Add(new GradientStop { Color = ZuneNowPlaying.QueuePillLight, Offset = 0 });
+                t_queuePill.GradientStops.Add(new GradientStop { Color = BassoonNowPlaying.QueuePillLight, Offset = 0 });
                 t_queuePill.GradientStops.Add(new GradientStop
                 {
-                    Color = ZuneNowPlaying.QueuePillLight,
-                    Offset = ZuneNowPlaying.QueuePillLightUntil,
+                    Color = BassoonNowPlaying.QueuePillLight,
+                    Offset = BassoonNowPlaying.QueuePillLightUntil,
                 });
-                t_queuePill.GradientStops.Add(new GradientStop { Color = ZuneNowPlaying.QueuePillDark, Offset = 1 });
+                t_queuePill.GradientStops.Add(new GradientStop { Color = BassoonNowPlaying.QueuePillDark, Offset = 1 });
             }
 
             return t_queuePill;
@@ -95,7 +95,7 @@ internal static class ZuneBrushes
                 EndPoint = new Point(0, (height - border) / inside),
                 MappingMode = BrushMappingMode.RelativeToBoundingBox,
             };
-            foreach (var (offset, color) in ZuneColors.ChooseColumnsStops)
+            foreach (var (offset, color) in BassoonColors.ChooseColumnsStops)
             {
                 brush.GradientStops.Add(new GradientStop { Color = color, Offset = offset });
             }
@@ -186,7 +186,7 @@ internal static class ZuneBrushes
                 MappingMode = BrushMappingMode.RelativeToBoundingBox,
             };
             brush.GradientStops.Add(new GradientStop { Color = color, Offset = 0 });
-            brush.GradientStops.Add(new GradientStop { Color = ZuneColors.WithAlpha(color, 0), Offset = 1 });
+            brush.GradientStops.Add(new GradientStop { Color = BassoonColors.WithAlpha(color, 0), Offset = 1 });
             cache[(color, left)] = brush;
         }
 
@@ -194,7 +194,7 @@ internal static class ZuneBrushes
     }
 
     /// <summary>The magenta-to-orange gradient of the accent bar at the left edge.</summary>
-    public static LinearGradientBrush AccentBar => t_accentBar ??= EvenStops(ZuneColors.AccentStops);
+    public static LinearGradientBrush AccentBar => t_accentBar ??= EvenStops(BassoonColors.AccentStops);
 
     /// <summary>
     /// The accent bar's gradient with <paramref name="line"/> inked over it at
@@ -207,11 +207,11 @@ internal static class ZuneBrushes
         var cache = t_accentUnderLine ??= [];
         if (!cache.TryGetValue((line, strength), out var brush))
         {
-            var stops = ZuneColors.AccentStops;
+            var stops = BassoonColors.AccentStops;
             var mixed = new Color[stops.Length];
             for (var i = 0; i < stops.Length; i++)
             {
-                mixed[i] = ZuneColors.Ink(line, stops[i], strength);
+                mixed[i] = BassoonColors.Ink(line, stops[i], strength);
             }
 
             brush = EvenStops(mixed);
@@ -240,7 +240,7 @@ internal static class ZuneBrushes
 
     /// <summary>A glow that fades in from transparent at the top to <paramref name="color"/>.</summary>
     public static LinearGradientBrush RisingGlow(Color color)
-        => Vertical(ZuneColors.WithAlpha(color, 0), color);
+        => Vertical(BassoonColors.WithAlpha(color, 0), color);
 
     /// <summary>
     /// A text brush that is <paramref name="color"/> up to x = <paramref name="solidUntil"/> and
@@ -263,7 +263,7 @@ internal static class ZuneBrushes
                 MappingMode = BrushMappingMode.RelativeToBoundingBox,
             };
             brush.GradientStops.Add(new GradientStop { Color = color, Offset = 0 });
-            brush.GradientStops.Add(new GradientStop { Color = ZuneColors.WithAlpha(color, 0), Offset = 1 });
+            brush.GradientStops.Add(new GradientStop { Color = BassoonColors.WithAlpha(color, 0), Offset = 1 });
             cache[(color, start, end)] = brush;
         }
 
@@ -309,17 +309,17 @@ internal static class ZuneBrushes
 
     private static RadialGradientBrush MakeTileGlow(double ox, double oy)
     {
-        var centre = new Point(ZuneMetrics.TileGlowCentreX + ox, ZuneMetrics.TileGlowCentreY + oy);
+        var centre = new Point(BassoonMetrics.TileGlowCentreX + ox, BassoonMetrics.TileGlowCentreY + oy);
         var brush = new RadialGradientBrush
         {
             MappingMode = BrushMappingMode.Absolute,
             Center = centre,
             GradientOrigin = centre,
-            RadiusX = ZuneMetrics.TileGlowRadius,
-            RadiusY = ZuneMetrics.TileGlowRadius,
+            RadiusX = BassoonMetrics.TileGlowRadius,
+            RadiusY = BassoonMetrics.TileGlowRadius,
         };
-        brush.GradientStops.Add(new GradientStop { Color = ZuneColors.TileGlow, Offset = 0 });
-        brush.GradientStops.Add(new GradientStop { Color = ZuneColors.WithAlpha(ZuneColors.White, 0), Offset = 1 });
+        brush.GradientStops.Add(new GradientStop { Color = BassoonColors.TileGlow, Offset = 0 });
+        brush.GradientStops.Add(new GradientStop { Color = BassoonColors.WithAlpha(BassoonColors.White, 0), Offset = 1 });
         return brush;
     }
 
@@ -342,11 +342,11 @@ internal static class ZuneBrushes
                 EndPoint = new Point(1, 1),
                 MappingMode = BrushMappingMode.RelativeToBoundingBox,
             };
-            foreach (var (offset, opacity) in ZuneColors.PressWashStops)
+            foreach (var (offset, opacity) in BassoonColors.PressWashStops)
             {
                 brush.GradientStops.Add(new GradientStop
                 {
-                    Color = ZuneColors.WithOpacity(ZuneColors.White, opacity),
+                    Color = BassoonColors.WithOpacity(BassoonColors.White, opacity),
                     Offset = offset,
                 });
             }

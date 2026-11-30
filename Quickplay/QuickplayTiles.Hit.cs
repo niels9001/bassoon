@@ -3,7 +3,7 @@ using Windows.Foundation;
 using Windows.System;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayTiles
 {
@@ -51,7 +51,7 @@ internal sealed partial class QuickplayTiles
     /// Tile <paramref name="index"/>'s cell, which its frame, glow and caption are measured from:
     /// the large tile itself, or a small tile grown by half a DIP each way to whole DIPs.
     /// </summary>
-    private ZuneQuickplay.Box Cell(int index)
+    private BassoonQuickplay.Box Cell(int index)
     {
         var box = Props.Boxes[index];
         var left = box.Left + Props.OffsetX;
@@ -60,7 +60,7 @@ internal sealed partial class QuickplayTiles
             return new(left, box.Top, box.Width, box.Height);
         }
 
-        const double inset = ZuneQuickplay.SmallCellInset;
+        const double inset = BassoonQuickplay.SmallCellInset;
         return new(left - inset, box.Top - inset, box.Width + (2 * inset), box.Height + (2 * inset));
     }
 
@@ -74,7 +74,7 @@ internal sealed partial class QuickplayTiles
         var onPlay = Props.OnPlay;
         var onContext = Props.OnContext;
         var rightToLeft = Props.RightToLeft;
-        var cells = new ZuneQuickplay.Box[count];
+        var cells = new BassoonQuickplay.Box[count];
         double left = double.MaxValue, top = double.MaxValue, right = double.MinValue, bottom = double.MinValue;
         for (var i = 0; i < count; i++)
         {
@@ -139,7 +139,7 @@ internal sealed partial class QuickplayTiles
                 b.FocusVisualPrimaryThickness = default;
                 b.FocusVisualSecondaryThickness = default;
             })
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(hitRight - hitLeft)
             .Height(hitBottom - hitTop)
             .Canvas(hitLeft, hitTop)

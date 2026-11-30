@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>An order a Collection pane's sort link offers.</summary>
 internal enum SortOrder

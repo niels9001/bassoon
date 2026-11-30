@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayTiles
 {
@@ -17,7 +17,7 @@ internal sealed partial class QuickplayTiles
     /// the lit tile's, so this draws as the tile faded as one.
     /// </summary>
     private void Tile(
-        List<Element?> into, PixelSnap px, ZunePalette palette, int index, TilePlan plan, Brush? brush, bool lit, bool pressed)
+        List<Element?> into, PixelSnap px, BassoonPalette palette, int index, TilePlan plan, Brush? brush, bool lit, bool pressed)
     {
         var first = into.Count;
         TileParts(into, px, palette, index, plan, brush, lit, pressed);
@@ -38,7 +38,7 @@ internal sealed partial class QuickplayTiles
     /// High contrast keeps only the frame and the title, in the text colour.
     /// </summary>
     private void TileParts(
-        List<Element?> into, PixelSnap px, ZunePalette palette, int index, TilePlan plan, Brush? brush, bool lit, bool pressed)
+        List<Element?> into, PixelSnap px, BassoonPalette palette, int index, TilePlan plan, Brush? brush, bool lit, bool pressed)
     {
         var cell = Cell(index);
         if (!lit)
@@ -68,17 +68,17 @@ internal sealed partial class QuickplayTiles
                 // The spot sits at a fixed place on the cover, which can start part way into the
                 // bitmap's first device pixel.
                 var box = Props.Boxes[index];
-                var spot = ZuneBrushes.TileGlowAt(box.Left + Props.OffsetX - plan.Left, box.Top - plan.Top);
-                into.Add(Art(plan, ZuneBrushes.Solid(ZuneColors.TileOverlay)).WithKey($"scrim{index}"));
+                var spot = BassoonBrushes.TileGlowAt(box.Left + Props.OffsetX - plan.Left, box.Top - plan.Top);
+                into.Add(Art(plan, BassoonBrushes.Solid(BassoonColors.TileOverlay)).WithKey($"scrim{index}"));
                 into.Add(Art(plan, spot).WithKey($"spot{index}"));
             }
         }
 
         var frame = Snapped(px, cell);
-        var ink = hc ? palette.Text : ZuneQuickplay.HoverFrameColor;
-        var text = hc ? palette.Text : ZuneQuickplay.CaptionColor;
+        var ink = hc ? palette.Text : BassoonQuickplay.HoverFrameColor;
+        var text = hc ? palette.Text : BassoonQuickplay.CaptionColor;
         into.Add(Frame(px, ink, frame).WithKey($"frame{index}"));
-        into.Add(Caption(px, text, TitleOf(index), index == 0, cell, Inset(frame, ZuneQuickplay.HoverFrame))
+        into.Add(Caption(px, text, TitleOf(index), index == 0, cell, Inset(frame, BassoonQuickplay.HoverFrame))
             .WithKey($"caption{index}"));
     }
 
@@ -86,17 +86,17 @@ internal sealed partial class QuickplayTiles
         => Rectangle().Paint(brush).Width(plan.Width).Height(plan.Height).Canvas(plan.Left, plan.Top);
 
     /// <summary><paramref name="box"/> with its edges moved to the nearest device pixels.</summary>
-    private static ZuneQuickplay.Box Snapped(PixelSnap px, ZuneQuickplay.Box box)
+    private static BassoonQuickplay.Box Snapped(PixelSnap px, BassoonQuickplay.Box box)
     {
         var left = px.Snap(box.Left);
         var top = px.Snap(box.Top);
         return new(left, top, px.Snap(box.Right) - left, px.Snap(box.Bottom) - top);
     }
 
-    /// <summary>A solid ring of <see cref="ZuneQuickplay.HoverFrame"/> DIPs just inside <paramref name="box"/>.</summary>
-    private static Element Frame(PixelSnap px, Color color, ZuneQuickplay.Box box)
+    /// <summary>A solid ring of <see cref="BassoonQuickplay.HoverFrame"/> DIPs just inside <paramref name="box"/>.</summary>
+    private static Element Frame(PixelSnap px, Color color, BassoonQuickplay.Box box)
     {
-        const double f = ZuneQuickplay.HoverFrame;
+        const double f = BassoonQuickplay.HoverFrame;
         var (x, ox) = px.Split(box.Left);
         var (y, oy) = px.Split(box.Top);
         var markup = new GlyphBuilder(px, ox, oy)
@@ -104,7 +104,7 @@ internal sealed partial class QuickplayTiles
             .ExactRect(f, f, box.Width - (2 * f), box.Height - (2 * f), hole: true)
             .ToString();
         return (Path2D() with { PathDataString = markup, FillRule = FillRule.Nonzero })
-            .Fill(ZuneBrushes.Solid(color))
+            .Fill(BassoonBrushes.Solid(color))
             .Width(Math.Ceiling(((box.Width + ox) * px.Scale) + 1) / px.Scale)
             .Height(Math.Ceiling(((box.Height + oy) * px.Scale) + 1) / px.Scale)
             .IsHitTestVisible(false)
@@ -114,12 +114,12 @@ internal sealed partial class QuickplayTiles
 
     /// <summary>
     /// The outer glow: the cell's box blurred by a triangle of half-width
-    /// <see cref="ZuneQuickplay.HoverGlowReach"/>, in <see cref="ZuneQuickplay.HoverGlowColor"/>.
+    /// <see cref="BassoonQuickplay.HoverGlowReach"/>, in <see cref="BassoonQuickplay.HoverGlowColor"/>.
     /// It is empty inside the frame, so it never lights a cover or a no-art box from below.
     /// </summary>
-    private static Element Glow(PixelSnap px, ZuneQuickplay.Box cell)
+    private static Element Glow(PixelSnap px, BassoonQuickplay.Box cell)
     {
-        const double reach = ZuneQuickplay.HoverGlowReach;
+        const double reach = BassoonQuickplay.HoverGlowReach;
         var s = px.Scale;
         var c0 = (int)Math.Floor(Device(cell.Left - reach, s));
         var r0 = (int)Math.Floor(Device(cell.Top - reach, s));
@@ -143,9 +143,9 @@ internal sealed partial class QuickplayTiles
         return Rectangle().Paint(brush).Width(w / s).Height(h / s).Canvas(c0 / s, r0 / s);
     }
 
-    private static byte[] GlowPixels(ZuneQuickplay.Box cell, double s, int c0, int r0, int w, int h)
+    private static byte[] GlowPixels(BassoonQuickplay.Box cell, double s, int c0, int r0, int w, int h)
     {
-        var color = ZuneQuickplay.HoverGlowColor;
+        var color = BassoonQuickplay.HoverGlowColor;
         var tx = new double[w];
         var ty = new double[h];
         var insideX = new bool[w];
@@ -155,7 +155,7 @@ internal sealed partial class QuickplayTiles
             var x = (c0 + c + 0.5) / s;
             var d = Math.Max(cell.Left - x, x - cell.Right);
             tx[c] = Ramp(d);
-            insideX[c] = d <= -ZuneQuickplay.HoverFrame;
+            insideX[c] = d <= -BassoonQuickplay.HoverFrame;
         }
 
         for (var r = 0; r < h; r++)
@@ -163,7 +163,7 @@ internal sealed partial class QuickplayTiles
             var y = (r0 + r + 0.5) / s;
             var d = Math.Max(cell.Top - y, y - cell.Bottom);
             ty[r] = Ramp(d);
-            insideY[r] = d <= -ZuneQuickplay.HoverFrame;
+            insideY[r] = d <= -BassoonQuickplay.HoverFrame;
         }
 
         var pixels = new byte[w * h * 4];
@@ -176,7 +176,7 @@ internal sealed partial class QuickplayTiles
                     continue;
                 }
 
-                var a = ZuneQuickplay.HoverGlowOpacity * tx[c] * ty[r];
+                var a = BassoonQuickplay.HoverGlowOpacity * tx[c] * ty[r];
                 var o = ((r * w) + c) * 4;
                 pixels[o] = ToByte(color.B * a);
                 pixels[o + 1] = ToByte(color.G * a);
@@ -191,7 +191,7 @@ internal sealed partial class QuickplayTiles
     /// <summary>A box's edge blurred by a triangle: <paramref name="d"/> DIPs from the edge, positive outside.</summary>
     private static double Ramp(double d)
     {
-        const double reach = ZuneQuickplay.HoverGlowReach;
+        const double reach = BassoonQuickplay.HoverGlowReach;
         const double area = 2 * reach * reach;
         return d switch
         {
@@ -202,18 +202,18 @@ internal sealed partial class QuickplayTiles
         };
     }
 
-    /// <summary>The keyboard focus ring, <see cref="ZuneMetrics.TileFocusOutset"/> outside the cell.</summary>
-    private static Element FocusRing(PixelSnap px, ZunePalette palette, ZuneQuickplay.Box cell)
+    /// <summary>The keyboard focus ring, <see cref="BassoonMetrics.TileFocusOutset"/> outside the cell.</summary>
+    private static Element FocusRing(PixelSnap px, BassoonPalette palette, BassoonQuickplay.Box cell)
     {
-        var outset = ZuneMetrics.TileFocusOutset;
+        var outset = BassoonMetrics.TileFocusOutset;
         var x0 = px.Snap(cell.Left - outset);
         var x1 = px.Snap(cell.Right + outset);
         var y0 = px.Snap(cell.Top - outset);
         var y1 = px.Snap(cell.Bottom + outset);
-        var thickness = px.Stroke(palette.IsHighContrast ? ZuneMetrics.FocusRingHighContrast : ZuneMetrics.FocusRing);
+        var thickness = px.Stroke(palette.IsHighContrast ? BassoonMetrics.FocusRingHighContrast : BassoonMetrics.FocusRing);
         return Border(null)
             .BorderThickness(thickness)
-            .BorderBrush(ZuneBrushes.Solid(palette.FocusRing))
+            .BorderBrush(BassoonBrushes.Solid(palette.FocusRing))
             .Width(x1 - x0)
             .Height(y1 - y0)
             .Canvas(x0, y0)

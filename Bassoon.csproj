@@ -3,8 +3,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <Platforms>x64;ARM64</Platforms>
-    <RootNamespace>Zune</RootNamespace>
-    <AssemblyName>Zune</AssemblyName>
+    <RootNamespace>Bassoon</RootNamespace>
+    <AssemblyName>Bassoon</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UseWinUI>true</UseWinUI>

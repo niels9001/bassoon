@@ -1,6 +1,6 @@
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The glow's pixels: a premultiplied BGRA block of <see cref="Width"/> × <see cref="Height"/>
@@ -25,11 +25,11 @@ internal static class GlowRenderer
 
     private static GlowPixels? Render(double width, double height, double scale, Color page, CancellationToken cancel)
     {
-        var blobs = ZuneQuickplay.GlowBlobs;
+        var blobs = BassoonQuickplay.GlowBlobs;
         double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
         foreach (var blob in blobs)
         {
-            var reach = ZuneQuickplay.GlowReach * Math.Max(blob.SigmaX, blob.SigmaY);
+            var reach = BassoonQuickplay.GlowReach * Math.Max(blob.SigmaX, blob.SigmaY);
             x0 = Math.Min(x0, blob.CentreX - reach);
             y0 = Math.Min(y0, blob.CentreY - reach);
             x1 = Math.Max(x1, blob.CentreX + reach);
@@ -71,14 +71,14 @@ internal static class GlowRenderer
             strength[i] = blob.Strength;
         }
 
-        var grey = ZuneQuickplay.GlowGrey;
-        var fadeEnd = height + ZuneQuickplay.GlowFadeBelowBottom;
+        var grey = BassoonQuickplay.GlowGrey;
+        var fadeEnd = height + BassoonQuickplay.GlowFadeBelowBottom;
         var pixels = new byte[w * h * 4];
         Parallel.For(0, h, new ParallelOptions { CancellationToken = cancel }, row =>
         {
             // Each device pixel is sampled at its centre.
             var y = (top + row + 0.5) / scale;
-            var fade = Math.Clamp((fadeEnd - y) / ZuneQuickplay.GlowFadeLength, 0, 1);
+            var fade = Math.Clamp((fadeEnd - y) / BassoonQuickplay.GlowFadeLength, 0, 1);
             var offset = row * w * 4;
             for (var column = 0; column < w; column++)
             {

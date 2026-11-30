@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Animations that render their values straight from the <see cref="MotionClock"/>: the
@@ -30,7 +30,7 @@ internal static class FrameClock
         }
 
         Action? cancel = null;
-        cancel = Ticker.Start(ZuneNowPlaying.FrameInterval, () =>
+        cancel = Ticker.Start(BassoonNowPlaying.FrameInterval, () =>
         {
             invalidate();
             if (MotionClock.Now > stop)

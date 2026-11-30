@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Builds a Smart DJ mix: a queue of songs from the collection that sound like an artist, an

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The one clock every animation in the sample reads. Live, it is real time. A sequence

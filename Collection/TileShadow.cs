@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml.Media;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Which outline an album tile's drop shadow is cast from.</summary>
 internal enum TileShadowKind
@@ -27,8 +27,8 @@ internal static class TileShadow
 
     /// <summary>The distance, in DIPs, from the tile edge to the edge that casts the shadow.</summary>
     public static double Outset(TileShadowKind kind) => kind == TileShadowKind.Hover
-        ? ZuneMetrics.TileHoverBorder
-        : ZuneMetrics.TileSelectionGap + ZuneMetrics.TileSelectionFrame;
+        ? BassoonMetrics.TileHoverBorder
+        : BassoonMetrics.TileSelectionGap + BassoonMetrics.TileSelectionFrame;
 
     /// <summary>The shadow for a <paramref name="tileSize"/>-DIP tile whose top-left corner is at (left, top) DIPs.</summary>
     public static PlacedBrush For(TileShadowKind kind, double left, double top, double tileSize, double scale)
@@ -44,7 +44,7 @@ internal static class TileShadow
             var fx = (double)phaseX / Phases;
             var fy = (double)phaseY / Phases;
             var buffer = Shadows.BoxShadow(
-                fx, fy, fx + size, fy + size, ZuneMetrics.TileShadowSigma * scale, ZuneColors.TileShadowOpacity);
+                fx, fy, fx + size, fy + size, BassoonMetrics.TileShadowSigma * scale, BassoonColors.TileShadowOpacity);
             shadow = new Rendered(
                 Bitmaps.Brush(buffer.Pixels, buffer.Width, buffer.Height),
                 buffer.Left, buffer.Top, buffer.Width, buffer.Height);

@@ -1,13 +1,13 @@
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Now Playing: the album mosaic and its colour wash, the album block, and the track text.
 /// Positions are DIPs at the reference client size; the album block and the text are anchored
 /// to the bottom-left corner.
 /// </summary>
-internal static class ZuneNowPlaying
+internal static class BassoonNowPlaying
 {
     // ── Mosaic grid ──────────────────────────────────────────────────────────────────────────
 
@@ -361,14 +361,14 @@ internal static class ZuneNowPlaying
     public const double FrameLeft = 104.1;
     public const double FrameFromBottom = 287.8;
     public const double FrameSize = 153.8;
-    public static readonly Color Frame = ZuneColors.White;
+    public static readonly Color Frame = BassoonColors.White;
 
     public const double ArtLeft = 110.05;
     public const double ArtFromBottom = 281.8;
     public const double ArtSize = 142;
 
     /// <summary>The black square under the art. It shows when a track has no cover.</summary>
-    public static readonly Color ArtBacking = ZuneColors.Black;
+    public static readonly Color ArtBacking = BassoonColors.Black;
 
     /// <summary>Peak opacity of the soft shadow cast by the frame's outer box.</summary>
     public const double AlbumShadowOpacity = 0.94;
@@ -381,7 +381,7 @@ internal static class ZuneNowPlaying
 
     // ── Text ─────────────────────────────────────────────────────────────────────────────────
 
-    public static readonly Color Text = ZuneColors.White;
+    public static readonly Color Text = BassoonColors.White;
 
     public const double ArtistPen = 275.25;
     public const double AlbumPen = 275.125;
@@ -422,9 +422,9 @@ internal static class ZuneNowPlaying
     public const double BackRingStroke = 3.82;
 
     /// <summary>The ring at rest. Hover and press draw it opaque.</summary>
-    public static readonly Color BackRing = ZuneColors.WithOpacity(ZuneColors.White, 0.606);
-    public static readonly Color BackArrow = ZuneColors.White;
-    public static readonly Color BackHover = ZuneColors.White;
+    public static readonly Color BackRing = BassoonColors.WithOpacity(BassoonColors.White, 0.606);
+    public static readonly Color BackArrow = BassoonColors.White;
+    public static readonly Color BackHover = BassoonColors.White;
 
     /// <summary>
     /// The arrow's outline, relative to the box, left unsnapped as measured. The lower arm sits a
@@ -440,14 +440,14 @@ internal static class ZuneNowPlaying
     /// <summary>HELP is the only link left, a little higher than on the other pages.</summary>
     public const double LinksBaseline = 17;
 
-    public static readonly Color Link = ZuneColors.Rgb(0x828689);
-    public static readonly Color LinkHover = ZuneColors.DarkLinkHover;
+    public static readonly Color Link = BassoonColors.Rgb(0x828689);
+    public static readonly Color LinkHover = BassoonColors.DarkLinkHover;
 
     /// <summary>The caption glyphs sit over the picture at part of white's strength.</summary>
-    public static readonly Color CaptionGlyph = ZuneColors.WithOpacity(ZuneColors.White, 0.7);
-    public static readonly Color CaptionHover = ZuneColors.White;
-    public static readonly Color CaptionGlyphDim = ZuneColors.WithOpacity(ZuneColors.White, 0.4);
-    public static readonly Color CaptionHoverDim = ZuneColors.WithOpacity(ZuneColors.White, 0.7);
+    public static readonly Color CaptionGlyph = BassoonColors.WithOpacity(BassoonColors.White, 0.7);
+    public static readonly Color CaptionHover = BassoonColors.White;
+    public static readonly Color CaptionGlyphDim = BassoonColors.WithOpacity(BassoonColors.White, 0.4);
+    public static readonly Color CaptionHoverDim = BassoonColors.WithOpacity(BassoonColors.White, 0.7);
 
     // ── Bar ──────────────────────────────────────────────────────────────────────────────────
     // No background, glow or thumbnail: the title, times and progress line move left into the
@@ -458,33 +458,33 @@ internal static class ZuneNowPlaying
     public const double ElapsedPen = -133;
 
     /// <summary>The title fades where it does on the other pages.</summary>
-    public const double BarTitleFadeWidth = ZuneMetrics.BarTitleFadeWidth - (BarTitlePen - ZuneMetrics.BarTitlePen);
+    public const double BarTitleFadeWidth = BassoonMetrics.BarTitleFadeWidth - (BarTitlePen - BassoonMetrics.BarTitlePen);
 
     public const double ProgressTrackLeft = -128.89;
     public const double ProgressTrackWidth = 257.79;
     public const double ProgressFillLeft = -130;
     public const double ProgressFillTravel = 258;
 
-    public static readonly Color BarTitle = ZuneColors.WithOpacity(ZuneColors.White, 0.5);
-    public static readonly Color BarElapsed = ZuneColors.White;
-    public static readonly Color BarRemaining = ZuneColors.WithOpacity(ZuneColors.White, 0.5);
-    public static readonly Color VolumeLabel = ZuneColors.WithOpacity(ZuneColors.White, 0.5);
-    public static readonly Color ProgressTrack = ZuneColors.Rgb(0x9D9D9D);
-    public static readonly Color ProgressFill = ZuneColors.White;
-    public static readonly Color ProgressPlayhead = ZuneColors.Black;
-    public static readonly Color TransportRing = ZuneColors.WithOpacity(ZuneColors.White, 0.6);
-    public static readonly Color TransportGlyph = ZuneColors.White;
+    public static readonly Color BarTitle = BassoonColors.WithOpacity(BassoonColors.White, 0.5);
+    public static readonly Color BarElapsed = BassoonColors.White;
+    public static readonly Color BarRemaining = BassoonColors.WithOpacity(BassoonColors.White, 0.5);
+    public static readonly Color VolumeLabel = BassoonColors.WithOpacity(BassoonColors.White, 0.5);
+    public static readonly Color ProgressTrack = BassoonColors.Rgb(0x9D9D9D);
+    public static readonly Color ProgressFill = BassoonColors.White;
+    public static readonly Color ProgressPlayhead = BassoonColors.Black;
+    public static readonly Color TransportRing = BassoonColors.WithOpacity(BassoonColors.White, 0.6);
+    public static readonly Color TransportGlyph = BassoonColors.White;
 
     /// <summary>Under the pointer, ring and glyph go opaque; held down, both are white at 70%.</summary>
-    public static readonly Color TransportHover = ZuneColors.White;
-    public static readonly Color TransportPressed = ZuneColors.WithOpacity(ZuneColors.White, 0.7);
+    public static readonly Color TransportHover = BassoonColors.White;
+    public static readonly Color TransportPressed = BassoonColors.WithOpacity(BassoonColors.White, 0.7);
 
     /// <summary>Not measured: a disabled button dims ring and glyph alike.</summary>
-    public static readonly Color TransportDisabled = ZuneColors.WithOpacity(ZuneColors.White, 0.25);
+    public static readonly Color TransportDisabled = BassoonColors.WithOpacity(BassoonColors.White, 0.25);
 
     /// <summary>Repeat and shuffle while off: opaque under the pointer, unchanged while held down.</summary>
-    public static readonly Color Toggle = ZuneColors.WithOpacity(ZuneColors.White, 0.7);
-    public static readonly Color ToggleHover = ZuneColors.White;
+    public static readonly Color Toggle = BassoonColors.WithOpacity(BassoonColors.White, 0.7);
+    public static readonly Color ToggleHover = BassoonColors.White;
     public static readonly Color TogglePressed = Toggle;
 
     /// <summary>The queue toggle: three bulleted lines, in the accent.</summary>
@@ -502,13 +502,13 @@ internal static class ZuneNowPlaying
     /// The queue toggle while the list shows, under the pointer and held down. An on repeat or
     /// shuffle takes the same three colours; only its rest colour is measured.
     /// </summary>
-    public static readonly Color QueueToggle = ZuneColors.Rgb(0xDA0D92);
-    public static readonly Color QueueToggleHover = ZuneColors.Rgb(0xFA6EC9);
-    public static readonly Color QueueTogglePressed = ZuneColors.Rgb(0xB9077B);
+    public static readonly Color QueueToggle = BassoonColors.Rgb(0xDA0D92);
+    public static readonly Color QueueToggleHover = BassoonColors.Rgb(0xFA6EC9);
+    public static readonly Color QueueTogglePressed = BassoonColors.Rgb(0xB9077B);
 
     /// <summary>With the list hidden: white at 70%, opaque under the pointer, grey while held down.</summary>
-    public static readonly Color QueueToggleOff = ZuneColors.WithOpacity(ZuneColors.White, 0.7);
-    public static readonly Color QueueToggleOffPressed = ZuneColors.Rgb(0xB8B7B7);
+    public static readonly Color QueueToggleOff = BassoonColors.WithOpacity(BassoonColors.White, 0.7);
+    public static readonly Color QueueToggleOffPressed = BassoonColors.Rgb(0xB8B7B7);
 
     /// <summary>Full screen: four corner brackets around a small window outline.</summary>
     public const double FullScreenFromRight = 66;
@@ -517,10 +517,10 @@ internal static class ZuneNowPlaying
     public const double FullScreenHeight = 10;
     public const double FullScreenArm = 3;
     public const double FullScreenInset = 2;
-    public static readonly Color FullScreen = ZuneColors.Rgb(0x8C8C8C);
+    public static readonly Color FullScreen = BassoonColors.Rgb(0x8C8C8C);
 
     /// <summary>Held down, full screen turns light grey and drops its glow.</summary>
-    public static readonly Color FullScreenPressed = ZuneColors.Rgb(0xB3B3B3);
+    public static readonly Color FullScreenPressed = BassoonColors.Rgb(0xB3B3B3);
 
     /// <summary>
     /// Close: an X with flat ends, placed by its centre. Each stroke reaches this far along both
@@ -531,13 +531,13 @@ internal static class ZuneNowPlaying
     public const double CloseReach = 4.859;
     public const double CloseStroke = 2.3;
     public const double CloseBox = 12;
-    public static readonly Color Close = ZuneColors.Rgb(0xBDBBBB);
+    public static readonly Color Close = BassoonColors.Rgb(0xBDBBBB);
 
     /// <summary>The hit box around each of the three, larger than the glyphs.</summary>
     public const double BarButtonHitSize = 20;
 
     /// <summary>The three are opaque white under the pointer; close stays white while held down.</summary>
-    public static readonly Color BarButtonHover = ZuneColors.White;
+    public static readonly Color BarButtonHover = BassoonColors.White;
 
     /// <summary>
     /// Under the pointer, the progress line grows a white thumb, 3 × 9 and centred on the
@@ -572,8 +572,8 @@ internal static class ZuneNowPlaying
     public const double VolumeThumbHeight = 9;
     public const double VolumeValuePenFromRight = 75;
     public const double VolumeValueBaselineFromBottom = 14;
-    public static readonly Color VolumeHover = ZuneColors.WithOpacity(ZuneColors.White, 0.5);
-    public static readonly Color VolumeTrack = ZuneColors.Rgb(0x9D9D9D);
+    public static readonly Color VolumeHover = BassoonColors.WithOpacity(BassoonColors.White, 0.5);
+    public static readonly Color VolumeTrack = BassoonColors.Rgb(0x9D9D9D);
 
     /// <summary>
     /// Where the volume hears the pointer: the label's row, from the speaker to past the value.
@@ -610,12 +610,12 @@ internal static class ZuneNowPlaying
     public const double HeartRingRadius = 17.22;
     public const double HeartRingSize = 2 * HeartRingRadius;
     public const double HeartRingStroke = 2.28;
-    public static readonly Color HeartRing = ZuneColors.WithOpacity(ZuneColors.White, 0.8);
+    public static readonly Color HeartRing = BassoonColors.WithOpacity(BassoonColors.White, 0.8);
 
     /// <summary>Under the pointer and held down, the ring goes opaque and glows; the heart and the fill don't change.</summary>
-    public static readonly Color HeartRingHover = ZuneColors.White;
-    public static readonly Color HeartRingFill = ZuneColors.WithOpacity(ZuneColors.Black, 0.3);
-    public static readonly Color Heart = ZuneColors.White;
+    public static readonly Color HeartRingHover = BassoonColors.White;
+    public static readonly Color HeartRingFill = BassoonColors.WithOpacity(BassoonColors.Black, 0.3);
+    public static readonly Color Heart = BassoonColors.White;
 
     /// <summary>The ring's hit box, a little larger than the ring.</summary>
     public const double HeartHitSize = 36;
@@ -652,7 +652,7 @@ internal static class ZuneNowPlaying
     public const double QueueTopFromBottom = 250;
     public const double QueueWidth = 318;
     public const double QueueHeight = 174;
-    public static readonly Color QueueBox = ZuneColors.WithOpacity(ZuneColors.Black, 0.8);
+    public static readonly Color QueueBox = BassoonColors.WithOpacity(BassoonColors.Black, 0.8);
 
     /// <summary>The pointer's tip, below the box's bottom edge, centred over the queue toggle.</summary>
     public const double QueuePointerCentre = 127.8;
@@ -664,7 +664,7 @@ internal static class ZuneNowPlaying
     public const double QueueBandTop = 20;
     public const double QueueBandWidth = 310;
     public const double QueueBandHeight = 50;
-    public static readonly Color QueueBand = ZuneColors.WithOpacity(ZuneColors.Rgb(0x808080), 0.3);
+    public static readonly Color QueueBand = BassoonColors.WithOpacity(BassoonColors.Rgb(0x808080), 0.3);
 
     public const double QueuePen = 32;
     public const double QueueTitleBaseline = 44;
@@ -675,9 +675,9 @@ internal static class ZuneNowPlaying
     /// <summary>Not measured: the titles fade out before the playing song's heart.</summary>
     public const double QueueTextWidth = 250;
 
-    public static readonly Color QueuePlaying = ZuneColors.PlayingRow;
-    public static readonly Color QueueNextTitle = ZuneColors.White;
-    public static readonly Color QueueNextArtist = ZuneColors.Rgb(0x828689);
+    public static readonly Color QueuePlaying = BassoonColors.PlayingRow;
+    public static readonly Color QueueNextTitle = BassoonColors.White;
+    public static readonly Color QueueNextArtist = BassoonColors.Rgb(0x828689);
 
     /// <summary>The playing song's still bars, left of its title.</summary>
     public const double QueueBarsLeft = 12;
@@ -688,8 +688,8 @@ internal static class ZuneNowPlaying
     public const double QueueHeartRingTop = 37;
     public const double QueueHeartRingSize = 23;
     public const double QueueHeartRingStroke = 1.5;
-    public static readonly Color QueueHeartRing = ZuneColors.WithOpacity(ZuneColors.PlayingRow, 0.82);
-    public static readonly Color QueueHeartRingFill = ZuneColors.WithOpacity(ZuneColors.Black, 0.3);
+    public static readonly Color QueueHeartRing = BassoonColors.WithOpacity(BassoonColors.PlayingRow, 0.82);
+    public static readonly Color QueueHeartRingFill = BassoonColors.WithOpacity(BassoonColors.Black, 0.3);
     public const double QueueHeartCentreX = 301.3;
     public const double QueueHeartCentreY = 48.98;
     public const double QueueHeartWidth = 9.8;
@@ -702,12 +702,12 @@ internal static class ZuneNowPlaying
     public const double QueuePillWidth = 91;
     public const double QueuePillHeight = 14;
     public const double QueuePillRadius = 3;
-    public static readonly Color QueuePillLight = ZuneColors.Rgb(0xF7F7F7);
+    public static readonly Color QueuePillLight = BassoonColors.Rgb(0xF7F7F7);
     public const double QueuePillLightUntil = 0.2;
-    public static readonly Color QueuePillDark = ZuneColors.Rgb(0xDDDDDD);
+    public static readonly Color QueuePillDark = BassoonColors.Rgb(0xDDDDDD);
     public const double QueuePillPen = 19;
     public const double QueuePillBaseline = 142;
-    public static readonly Color QueuePillText = ZuneColors.Rgb(0x373A3D);
+    public static readonly Color QueuePillText = BassoonColors.Rgb(0x373A3D);
 
     /// <summary>How long the pointer has to rest before the controls fade away.</summary>
     public const double HideAfterSeconds = 5;

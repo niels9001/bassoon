@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Hosting;
 #endif
 using Microsoft.UI.Reactor.Hosting;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The <c>--scale</c> switch: renders the window at a fixed display scale whatever the

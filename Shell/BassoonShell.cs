@@ -10,13 +10,13 @@ using VirtualKeyModifiers = Windows.System.VirtualKeyModifiers;
 #endif
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The window: both page backgrounds, the page host and the chrome, with the palette, the
 /// motion preference and the non-client regions provided to everything below.
 /// </summary>
-internal sealed class ZuneShell : Component
+internal sealed class BassoonShell : Component
 {
     public override Element Render()
     {
@@ -36,13 +36,13 @@ internal sealed class ZuneShell : Component
         UseEffect(() => graphics.Current!.Refresh(), active);
         UseEffect(() => () => graphics.Current?.Dispose());
         var reducedMotion = options.ReducedMotion || basicGraphics || (systemReducedMotion && !options.Capturing);
-        var nav = UseNavigation(options.Page ?? ZunePage.Quickplay);
+        var nav = UseNavigation(options.Page ?? BassoonPage.Quickplay);
         var page = nav.CurrentRoute;
-        var nowPlaying = page == ZunePage.NowPlaying;
+        var nowPlaying = page == BassoonPage.NowPlaying;
 
         // Now Playing's entry runs from the click that opened it. A launch straight onto Now
         // Playing, or reduced motion, shows it settled.
-        var lastPage = UseRef<ZunePage?>(null);
+        var lastPage = UseRef<BassoonPage?>(null);
         var clickAt = UseRef<long?>(null);
         var entryStart = UseRef<long?>(null);
         if (page != lastPage.Current)
@@ -71,12 +71,12 @@ internal sealed class ZuneShell : Component
         // Quickplay's content fades out over the outer few DIPs at each side of the window, on
         // the dark page. High contrast draws the page plain.
         var fadeEdges = !highContrast;
-        var switchLatest = UseRef<Action<ZunePage, bool>?>(null);
+        var switchLatest = UseRef<Action<BassoonPage, bool>?>(null);
         switchLatest.Current = SwitchTo;
-        var switcher = UseRef<Action<ZunePage>?>(null);
+        var switcher = UseRef<Action<BassoonPage>?>(null);
         switcher.Current ??= target => switchLatest.Current!(target, false);
 
-        async void SwitchTo(ZunePage target, bool back)
+        async void SwitchTo(BassoonPage target, bool back)
         {
             var from = nav.CurrentRoute;
             if (from == target || switching.Current)
@@ -100,10 +100,10 @@ internal sealed class ZuneShell : Component
 
                 // Leaving Quickplay, the edge overlays go with the page, so the picture carries
                 // the edge fade itself.
-                var picture = await PageFadeOut.CaptureAsync(routeHost.Current, edgeFade: from == ZunePage.Quickplay && fadeEdges);
+                var picture = await PageFadeOut.CaptureAsync(routeHost.Current, edgeFade: from == BassoonPage.Quickplay && fadeEdges);
                 var start = MotionClock.Now;
                 setPageSwitch(new PageSwitch(start, from, target));
-                if (target == ZunePage.Quickplay)
+                if (target == BassoonPage.Quickplay)
                 {
                     // Held at full opacity, then dropped once the wash is opaque. The fade is
                     // one millisecond long, because a zero-length fade has no progress.
@@ -112,8 +112,8 @@ internal sealed class ZuneShell : Component
                     {
                         Picture = picture,
                         Start = start,
-                        FadeFrom = ZuneMotion.ReverseWash.EndMs / 1000,
-                        FadeTo = (ZuneMotion.ReverseWash.EndMs + 1) / 1000,
+                        FadeFrom = BassoonMotion.ReverseWash.EndMs / 1000,
+                        FadeTo = (BassoonMotion.ReverseWash.EndMs + 1) / 1000,
                         OnDone = () => setFrozenPage(null),
                     });
                 }
@@ -124,8 +124,8 @@ internal sealed class ZuneShell : Component
                     {
                         Picture = picture,
                         Start = start,
-                        FadeFrom = ZuneMotion.OldContent.StartMs / 1000,
-                        FadeTo = ZuneMotion.OldContent.EndMs / 1000,
+                        FadeFrom = BassoonMotion.OldContent.StartMs / 1000,
+                        FadeTo = BassoonMotion.OldContent.EndMs / 1000,
                         OnDone = () => setSwitchFade(null),
                     });
                 }
@@ -163,18 +163,18 @@ internal sealed class ZuneShell : Component
         // from there: Back is live, as it would be. --back puts Collection behind Quickplay.
         UseEffect(() =>
         {
-            if (options.Page is { } start && start != ZunePage.Quickplay)
+            if (options.Page is { } start && start != BassoonPage.Quickplay)
             {
-                nav.SetState(new NavigationState<ZunePage>([ZunePage.Quickplay], start, []));
+                nav.SetState(new NavigationState<BassoonPage>([BassoonPage.Quickplay], start, []));
             }
             else if (options.Back)
             {
-                nav.SetState(new NavigationState<ZunePage>([ZunePage.Collection], ZunePage.Quickplay, []));
+                nav.SetState(new NavigationState<BassoonPage>([BassoonPage.Collection], BassoonPage.Quickplay, []));
             }
         });
 
         // Collection is white; Quickplay and Now Playing are dark.
-        var mood = options.Mood ?? (page == ZunePage.Collection ? ZuneMood.White : ZuneMood.Dark);
+        var mood = options.Mood ?? (page == BassoonPage.Collection ? BassoonMood.White : BassoonMood.Dark);
         var (regions, setRegions) = UseState<NonClientRegions?>(null);
 
         // Effects run before this component's own elements are mounted, so the root arrives
@@ -242,7 +242,7 @@ internal sealed class ZuneShell : Component
                 return () => { };
             }
 
-            var created = new NonClientRegions(appWindow, ZuneMetrics.DragBandHeight);
+            var created = new NonClientRegions(appWindow, BassoonMetrics.DragBandHeight);
             setRegions(created);
             return created.Dispose;
         }, window);
@@ -404,7 +404,7 @@ internal sealed class ZuneShell : Component
                 RefreshChrome();
             }
 
-            return Ticker.Start(ZuneMotion.Ms(16), Tick);
+            return Ticker.Start(BassoonMotion.Ms(16), Tick);
         }, nowPlaying, root);
 
         UseEffect(() =>
@@ -430,8 +430,8 @@ internal sealed class ZuneShell : Component
             void Moved(Windows.Foundation.Point at)
             {
                 if (anchor is { } from
-                    && Math.Abs(at.X - from.X) <= ZuneNowPlaying.HideMoveThreshold
-                    && Math.Abs(at.Y - from.Y) <= ZuneNowPlaying.HideMoveThreshold)
+                    && Math.Abs(at.X - from.X) <= BassoonNowPlaying.HideMoveThreshold
+                    && Math.Abs(at.Y - from.Y) <= BassoonNowPlaying.HideMoveThreshold)
                 {
                     return;
                 }
@@ -487,13 +487,13 @@ internal sealed class ZuneShell : Component
         var queueContents = chromeShown.Contents * shown.Current.Queue.Contents;
         var queueOpen = queue.Current!.Open;
 
-        var tips = UseRef<ZuneTooltipService?>(null);
-        tips.Current ??= new ZuneTooltipService(DispatcherQueue.GetForCurrentThread());
+        var tips = UseRef<BassoonTooltipService?>(null);
+        tips.Current ??= new BassoonTooltipService(DispatcherQueue.GetForCurrentThread());
 
         // An open menu closes when the window loses activation or the page changes under it. A
         // capture may run in a window that never had activation, so it keeps the menu open.
-        var menus = UseRef<ZuneMenuService?>(null);
-        menus.Current ??= new ZuneMenuService();
+        var menus = UseRef<BassoonMenuService?>(null);
+        menus.Current ??= new BassoonMenuService();
         UseEffect(() =>
         {
             if (!active && !options.Capturing)
@@ -531,7 +531,7 @@ internal sealed class ZuneShell : Component
         var playbackState = UseExternalStore(engine.Current.Subscribe, () => engine.Current.Snapshot.State);
         UseEffect(() =>
         {
-            if (playbackState == PlaybackState.Ended && nav.CurrentRoute == ZunePage.NowPlaying && nav.CanGoBack)
+            if (playbackState == PlaybackState.Ended && nav.CurrentRoute == BassoonPage.NowPlaying && nav.CanGoBack)
             {
                 nav.GoBack();
             }
@@ -546,9 +546,9 @@ internal sealed class ZuneShell : Component
             }
         }, window, highContrast);
 
-        var palette = ZunePalette.For(mood, highContrast);
-        var white = ZunePalette.For(ZuneMood.White, highContrast);
-        var dark = ZunePalette.For(ZuneMood.Dark, highContrast);
+        var palette = BassoonPalette.For(mood, highContrast);
+        var white = BassoonPalette.For(BassoonMood.White, highContrast);
+        var dark = BassoonPalette.For(BassoonMood.Dark, highContrast);
 
         // Now Playing opens over pictures of the page it came from, which fade out while the
         // mosaic builds. They're taken before anything changes, so they show the page as it was
@@ -582,10 +582,10 @@ internal sealed class ZuneShell : Component
             switch (trigger)
             {
                 case "pivot:collection":
-                    switcher.Current!(ZunePage.Collection);
+                    switcher.Current!(BassoonPage.Collection);
                     break;
                 case "pivot:quickplay":
-                    switcher.Current!(ZunePage.Quickplay);
+                    switcher.Current!(BassoonPage.Quickplay);
                     break;
                 case "nowplaying" when libraryNow.Current.AlbumsByDateAdded is [var album, ..]:
                     opener.Current!(() => engine.Current!.Simulate(album.Tracks, 0));
@@ -633,7 +633,7 @@ internal sealed class ZuneShell : Component
 
         async void OpenNowPlaying(Action? then)
         {
-            if (nav.CurrentRoute == ZunePage.NowPlaying)
+            if (nav.CurrentRoute == BassoonPage.NowPlaying)
             {
                 then?.Invoke();
                 return;
@@ -648,7 +648,7 @@ internal sealed class ZuneShell : Component
             then?.Invoke();
             clickAt.Current = start;
             setFadeOut(exit is null ? null : exit with { Start = start, OnDone = () => setFadeOut(null) });
-            Open(nav, ZunePage.NowPlaying);
+            Open(nav, BassoonPage.NowPlaying);
 
             // Hold the capture gate until the switch has rendered.
             await Task.Yield();
@@ -657,7 +657,7 @@ internal sealed class ZuneShell : Component
         // Any page but Quickplay goes as one picture over its own colour.
         async Task<PageFadeOutProps?> CaptureExitAsync()
         {
-            if (nav.CurrentRoute == ZunePage.Quickplay && mood == ZuneMood.Dark && await CaptureQuickplayExitAsync() is { } layered)
+            if (nav.CurrentRoute == BassoonPage.Quickplay && mood == BassoonMood.Dark && await CaptureQuickplayExitAsync() is { } layered)
             {
                 return layered;
             }
@@ -669,8 +669,8 @@ internal sealed class ZuneShell : Component
                 Picture = picture,
                 Page = pageColour,
                 Start = 0,
-                FadeFrom = ZuneNowPlaying.ExitContentFrom,
-                FadeTo = ZuneNowPlaying.ExitContentTo,
+                FadeFrom = BassoonNowPlaying.ExitContentFrom,
+                FadeTo = BassoonNowPlaying.ExitContentTo,
             };
         }
 
@@ -707,11 +707,11 @@ internal sealed class ZuneShell : Component
             var fades = new List<FadeLayer>(3);
             if (glowShot is { } shot && shot.Width == all.Width && shot.Height == all.Height)
             {
-                fades.Add(new FadeLayer(Picture(shot.Pixels), ZuneNowPlaying.ExitGlow, ZuneNowPlaying.ExitSeconds));
+                fades.Add(new FadeLayer(Picture(shot.Pixels), BassoonNowPlaying.ExitGlow, BassoonNowPlaying.ExitSeconds));
             }
 
-            fades.Add(new FadeLayer(Picture(content.Pixels), ZuneNowPlaying.ExitContent, ZuneNowPlaying.ExitContentTo));
-            fades.Add(new FadeLayer(Picture(headings), ZuneNowPlaying.ExitHeadings, ZuneNowPlaying.ExitHeadingsSeconds));
+            fades.Add(new FadeLayer(Picture(content.Pixels), BassoonNowPlaying.ExitContent, BassoonNowPlaying.ExitContentTo));
+            fades.Add(new FadeLayer(Picture(headings), BassoonNowPlaying.ExitHeadings, BassoonNowPlaying.ExitHeadingsSeconds));
             return new PageFadeOutProps { Start = 0, Layers = fades };
 
             Microsoft.UI.Xaml.Media.ImageSource Picture(byte[] pixels)
@@ -728,7 +728,7 @@ internal sealed class ZuneShell : Component
         // The dark page fades over the white one, so a mood change is a cross-fade. A switch
         // between the two pages starts it on the switch's clock; any other mood change starts it
         // when it renders.
-        var wash = UseRef<(ZuneMood Mood, long? Start)?>(null);
+        var wash = UseRef<(BassoonMood Mood, long? Start)?>(null);
         var washedSwitch = UseRef<PageSwitch?>(null);
         if (wash.Current is not { } washing)
         {
@@ -751,24 +751,24 @@ internal sealed class ZuneShell : Component
         }
 
         // The switch back to Quickplay washes on its own, faster curve.
-        var washFade = pageSwitch is { To: ZunePage.Quickplay } reverse && reverse.Start == wash.Current.Value.Start
-            ? ZuneMotion.ReverseWash
-            : ZuneMotion.MoodWash;
-        var darkTarget = mood == ZuneMood.Dark ? 1.0 : 0.0;
+        var washFade = pageSwitch is { To: BassoonPage.Quickplay } reverse && reverse.Start == wash.Current.Value.Start
+            ? BassoonMotion.ReverseWash
+            : BassoonMotion.MoodWash;
+        var darkTarget = mood == BassoonMood.Dark ? 1.0 : 0.0;
         double DarkWeight(double t) => SwitchMotion.Lerp(1 - darkTarget, darkTarget, reducedMotion
-            ? Math.Clamp(t / ZuneMotion.ReducedMs, 0, 1)
+            ? Math.Clamp(t / BassoonMotion.ReducedMs, 0, 1)
             : SwitchMotion.Progress(washFade, t));
-        var washEndMs = reducedMotion ? ZuneMotion.ReducedMs : washFade.EndMs;
+        var washEndMs = reducedMotion ? BassoonMotion.ReducedMs : washFade.EndMs;
         var backgrounds = Grid([GridSize.Star()], [GridSize.Star()],
             [
-                Rectangle().Paint(ZuneBrushes.Solid(white.Page)).WithKey("white"),
+                Rectangle().Paint(BassoonBrushes.Solid(white.Page)).WithKey("white"),
                 frozenPage is null ? null : Component<PageFadeOut, PageFadeOutProps>(frozenPage).WithKey("frozen"),
                 Component<Clocked, ClockedProps>(new ClockedProps
                 {
                     Start = wash.Current.Value.Start,
                     EndMs = washEndMs,
                     Content = t => Rectangle()
-                        .Paint(ZuneBrushes.Solid(dark.Page))
+                        .Paint(BassoonBrushes.Solid(dark.Page))
                         .Opacity(DarkWeight(t)),
                 }).WithKey("dark"),
             ])
@@ -781,13 +781,13 @@ internal sealed class ZuneShell : Component
         // slower curve.
         var (clientWidth, clientHeight) = UseExternalStore(client.Current.Subscribe, () => client.Current.Size);
         Element? glow = null;
-        if (dark.ShowGlow && (options.Mood ?? ZuneMood.Dark) == ZuneMood.Dark)
+        if (dark.ShowGlow && (options.Mood ?? BassoonMood.Dark) == BassoonMood.Dark)
         {
             var glowSwitch = pageSwitch is { } s && s.To == page && IsSwitch(s.From, s.To) ? s : null;
             glow = Component<Clocked, ClockedProps>(new ClockedProps
             {
                 Start = glowSwitch?.Start,
-                EndMs = Math.Max(ZuneMotion.MoodWash.EndMs, ZuneMotion.ReverseGlow.EndMs),
+                EndMs = Math.Max(BassoonMotion.MoodWash.EndMs, BassoonMotion.ReverseGlow.EndMs),
                 Content = t => Border(Component<QuickplayGlow, QuickplayGlowProps>(new QuickplayGlowProps
                     {
                         Width = clientWidth,
@@ -804,10 +804,10 @@ internal sealed class ZuneShell : Component
                         }
                     })
                     .Opacity(glowSwitch is null
-                        ? page == ZunePage.Quickplay ? 1 : 0
-                        : glowSwitch.To == ZunePage.Quickplay
-                            ? SwitchMotion.Progress(ZuneMotion.ReverseGlow, t)
-                            : 1 - SwitchMotion.Progress(ZuneMotion.MoodWash, t)),
+                        ? page == BassoonPage.Quickplay ? 1 : 0
+                        : glowSwitch.To == BassoonPage.Quickplay
+                            ? SwitchMotion.Progress(BassoonMotion.ReverseGlow, t)
+                            : 1 - SwitchMotion.Progress(BassoonMotion.MoodWash, t)),
             }).WithKey("glow");
         }
 
@@ -815,7 +815,7 @@ internal sealed class ZuneShell : Component
         // the window, not the strip, so content sliding in darkens under it; it's drawn in the
         // colour of the page under it, which changes during a wash.
         Element? edges = null;
-        if (page == ZunePage.Quickplay && fadeEdges)
+        if (page == BassoonPage.Quickplay && fadeEdges)
         {
             edges = Component<Clocked, ClockedProps>(new ClockedProps
             {
@@ -823,11 +823,11 @@ internal sealed class ZuneShell : Component
                 EndMs = washEndMs,
                 Content = t =>
                 {
-                    var color = ZuneColors.Ink(dark.Page, white.Page, DarkWeight(t));
+                    var color = BassoonColors.Ink(dark.Page, white.Page, DarkWeight(t));
                     return Grid([GridSize.Star()], [GridSize.Star()],
                         [
-                            QuickplayPage.EdgeFade(ZuneBrushes.EdgeFade(color, left: true), HorizontalAlignment.Left).WithKey("left"),
-                            QuickplayPage.EdgeFade(ZuneBrushes.EdgeFade(color, left: false), HorizontalAlignment.Right).WithKey("right"),
+                            QuickplayPage.EdgeFade(BassoonBrushes.EdgeFade(color, left: true), HorizontalAlignment.Left).WithKey("left"),
+                            QuickplayPage.EdgeFade(BassoonBrushes.EdgeFade(color, left: false), HorizontalAlignment.Right).WithKey("right"),
                         ])
                         .IsHitTestVisible(false)
                         .AccessibilityHidden();
@@ -851,7 +851,7 @@ internal sealed class ZuneShell : Component
                 edges,
             ]);
 
-        var chrome = Component<ZuneChrome, ZuneChromeProps>(new ZuneChromeProps
+        var chrome = Component<BassoonChrome, BassoonChromeProps>(new BassoonChromeProps
             {
                 CanGoBack = nav.CanGoBack,
                 OnBack = () => Back(),
@@ -859,7 +859,7 @@ internal sealed class ZuneShell : Component
                 ForceMaximized = options.Maximized,
                 NowPlaying = nowPlaying,
                 ControlsOpacity = controlsOpacity,
-                ShowSearch = page != ZunePage.Quickplay,
+                ShowSearch = page != BassoonPage.Quickplay,
                 HoverChrome = options.HoverChrome,
                 PressChrome = options.PressChrome,
                 HideChrome = options.HideChrome,
@@ -868,7 +868,7 @@ internal sealed class ZuneShell : Component
 
         var chromeLayer = Layer(chrome, 1, "chrome");
 
-        var tooltip = Component<ZuneTooltipLayer>();
+        var tooltip = Component<BassoonTooltipLayer>();
 
         // Tree order is tab and reading order: chrome, pivots, page. ZIndex sets which layer
         // draws on top, so the chrome stays above both.
@@ -885,7 +885,7 @@ internal sealed class ZuneShell : Component
                 layers.Add(Layer(Component<PageFadeOut, PageFadeOutProps>(switchFade), 0, "switch-fade"));
             }
 
-            layers.Add(Layer(ZunePivots.TopPivots(page, target => switcher.Current!(target), palette, pixels), 0, "pivots"));
+            layers.Add(Layer(BassoonPivots.TopPivots(page, target => switcher.Current!(target), palette, pixels), 0, "pivots"));
         }
 
         layers.Add(Layer(pages, -1, "pages").OnMount(element => pagesHost.Current = element));
@@ -902,7 +902,7 @@ internal sealed class ZuneShell : Component
         if (!nowPlaying)
         {
             layers.Add(glowLayer);
-            layers.Add(Layer(Component<ZuneBar, ZuneBarProps>(new ZuneBarProps
+            layers.Add(Layer(Component<BassoonBar, BassoonBarProps>(new BassoonBarProps
                 {
                     Page = page,
                     Mood = mood,
@@ -923,8 +923,8 @@ internal sealed class ZuneShell : Component
             // window.
             layers.Add(Layer(
                 Rectangle()
-                    .Paint(ZuneBrushes.Scrim)
-                    .Height(ZuneNowPlaying.ScrimHeight)
+                    .Paint(BassoonBrushes.Scrim)
+                    .Height(BassoonNowPlaying.ScrimHeight)
                     .VAlign(VerticalAlignment.Bottom)
                     .IsHitTestVisible(false)
                     .AccessibilityHidden(),
@@ -946,7 +946,7 @@ internal sealed class ZuneShell : Component
             }
 
             layers.Add(glowLayer);
-            layers.Add(Layer(Component<ZuneBar, ZuneBarProps>(new ZuneBarProps
+            layers.Add(Layer(Component<BassoonBar, BassoonBarProps>(new BassoonBarProps
                 {
                     Page = page,
                     Mood = mood,
@@ -964,7 +964,7 @@ internal sealed class ZuneShell : Component
                 }), 1, "bar").Opacity(controlsOpacity));
         }
 
-        layers.Add(Layer(Component<ZuneMenuLayer>(), 2, "menu"));
+        layers.Add(Layer(Component<BassoonMenuLayer>(), 2, "menu"));
         layers.Add(Layer(tooltip, 2, "tooltip"));
 #if DEBUG
         if (options.CheckSpacing)
@@ -976,23 +976,23 @@ internal sealed class ZuneShell : Component
         // The transparent fill lets the root hear the pointer over parts of the page that take
         // no input, such as the Now Playing picture, so a move there shows the controls.
         Element shell = Grid([GridSize.Star()], [GridSize.Star()], [.. layers])
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .IsHitTestVisible(!options.IgnorePointer)
             .OnMount(element => setRoot(element))
-            .Provide(ZuneContexts.Palette, palette)
-            .Provide(ZuneContexts.ReducedMotion, reducedMotion)
+            .Provide(BassoonContexts.Palette, palette)
+            .Provide(BassoonContexts.ReducedMotion, reducedMotion)
             .Provide(NonClientRegions.Context, regions)
             .Provide(ChromeHold.Context, hold.Current)
-            .Provide(ZuneTooltipService.Context, tips.Current)
-            .Provide(ZuneMenuService.Context, menus.Current)
-            .Provide(ZuneContexts.Library, library)
-            .Provide(ZuneContexts.Pixels, pixels)
-            .Provide(ZuneContexts.Client, client.Current)
-            .Provide(ZuneContexts.Playback, engine.Current)
-            .Provide(ZuneContexts.NowPlayingEntry, new NowPlayingEntry(entryStart.Current, nowPlaying))
-            .Provide(ZuneContexts.OpenNowPlaying, opener.Current)
-            .Provide(ZuneContexts.PageSwitch, pageSwitch)
-            .Provide(ZuneContexts.SwitchPage, switcher.Current!);
+            .Provide(BassoonTooltipService.Context, tips.Current)
+            .Provide(BassoonMenuService.Context, menus.Current)
+            .Provide(BassoonContexts.Library, library)
+            .Provide(BassoonContexts.Pixels, pixels)
+            .Provide(BassoonContexts.Client, client.Current)
+            .Provide(BassoonContexts.Playback, engine.Current)
+            .Provide(BassoonContexts.NowPlayingEntry, new NowPlayingEntry(entryStart.Current, nowPlaying))
+            .Provide(BassoonContexts.OpenNowPlaying, opener.Current)
+            .Provide(BassoonContexts.PageSwitch, pageSwitch)
+            .Provide(BassoonContexts.SwitchPage, switcher.Current!);
 
 #if DEBUG
         shell = CommandHost(debugCommands, shell);
@@ -1000,14 +1000,14 @@ internal sealed class ZuneShell : Component
         return shell;
     }
 
-    private static Element PageFor(ZunePage page) => page switch
+    private static Element PageFor(BassoonPage page) => page switch
     {
-        ZunePage.Collection => Component<CollectionPage>(),
-        ZunePage.NowPlaying => Component<NowPlayingPage>(),
+        BassoonPage.Collection => Component<CollectionPage>(),
+        BassoonPage.NowPlaying => Component<NowPlayingPage>(),
         _ => Component<QuickplayPage>(),
     };
 
-    private static void Open(NavigationHandle<ZunePage> nav, ZunePage page)
+    private static void Open(NavigationHandle<BassoonPage> nav, BassoonPage page)
     {
         if (nav.CurrentRoute != page)
         {
@@ -1015,7 +1015,7 @@ internal sealed class ZuneShell : Component
         }
     }
 
-    private static void Go(NavigationHandle<ZunePage> nav, ZunePage target, bool back)
+    private static void Go(NavigationHandle<BassoonPage> nav, BassoonPage target, bool back)
     {
         if (back)
         {
@@ -1028,10 +1028,10 @@ internal sealed class ZuneShell : Component
     }
 
     /// <summary>True for the two pages that switch with the choreography rather than at once.</summary>
-    private static bool IsSwitch(ZunePage from, ZunePage to)
+    private static bool IsSwitch(BassoonPage from, BassoonPage to)
         => from != to
-        && from is ZunePage.Quickplay or ZunePage.Collection
-        && to is ZunePage.Quickplay or ZunePage.Collection;
+        && from is BassoonPage.Quickplay or BassoonPage.Collection
+        && to is BassoonPage.Quickplay or BassoonPage.Collection;
 
     private static BorderElement Layer(Element content, int z, string key)
         => Border(content)
@@ -1068,16 +1068,16 @@ internal sealed class ZuneShell : Component
     {
         var expected = options.Trigger switch
         {
-            "pivot:quickplay" => ZunePage.Collection,
-            "autohide" or "queue-hide" or "queue-show" or "trackchange" => ZunePage.NowPlaying,
-            _ => ZunePage.Quickplay,
+            "pivot:quickplay" => BassoonPage.Collection,
+            "autohide" or "queue-hide" or "queue-show" or "trackchange" => BassoonPage.NowPlaying,
+            _ => BassoonPage.Quickplay,
         };
         if (options.Trigger is not { } trigger)
         {
             Console.Error.WriteLine("sequence skipped: --capture-seq needs --trigger pivot:collection, pivot:quickplay, nowplaying, autohide, queue-hide, queue-show or trackchange");
             Environment.ExitCode = 1;
         }
-        else if ((options.Page ?? ZunePage.Quickplay) != expected)
+        else if ((options.Page ?? BassoonPage.Quickplay) != expected)
         {
             Console.Error.WriteLine(FormattableString.Invariant(
                 $"sequence skipped: --trigger {trigger} starts on --page {expected.ToString().ToLowerInvariant()}"));
@@ -1156,7 +1156,7 @@ internal sealed class ZuneShell : Component
 
         fire("prepare:" + trigger);
         await SettleAsync(content);
-        await Task.Delay(TimeSpan.FromSeconds(ZuneNowPlaying.ChangeSeconds + 0.3));
+        await Task.Delay(TimeSpan.FromSeconds(BassoonNowPlaying.ChangeSeconds + 0.3));
         await FidelityGate.WaitIdleAsync(TimeSpan.FromSeconds(10));
     }
 

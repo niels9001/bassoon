@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
 using Windows.Foundation;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The controls that keep Now Playing's controls up while the pointer rests on them: when the
@@ -11,7 +11,7 @@ namespace Zune;
 /// </summary>
 internal sealed class ChromeHold
 {
-    public static readonly Context<ChromeHold?> Context = new(null, "ZuneChromeHold");
+    public static readonly Context<ChromeHold?> Context = new(null, "BassoonChromeHold");
 
     private readonly HashSet<FrameworkElement> _elements = [];
 

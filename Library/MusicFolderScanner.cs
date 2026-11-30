@@ -7,7 +7,7 @@ using System.Text;
 using Windows.Storage;
 using FileAttributes = System.IO.FileAttributes;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Builds the library from the user's Music folder. The last scan's index shows at once; then

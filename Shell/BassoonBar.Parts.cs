@@ -3,12 +3,12 @@ using Windows.Foundation;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
-internal sealed partial class ZuneBar
+internal sealed partial class BassoonBar
 {
     private static Element Label(string text, TypeRole role, Color color, double pen, double baseline, PixelSnap px)
-        => ZuneType.Text(text, role, color)
+        => BassoonType.Text(text, role, color)
             .Canvas(pen, px.TopForBaseline(role, baseline))
             .IsHitTestVisible(false);
 
@@ -18,29 +18,29 @@ internal sealed partial class ZuneBar
     /// </summary>
     private static Element?[] VolumeSlider(int volume, double w, double h, PixelSnap px)
     {
-        var trackLeft = w - ZuneNowPlaying.VolumeTrackLeftFromRight;
-        var trackTop = h - ZuneNowPlaying.VolumeTrackTopFromBottom;
+        var trackLeft = w - BassoonNowPlaying.VolumeTrackLeftFromRight;
+        var trackTop = h - BassoonNowPlaying.VolumeTrackTopFromBottom;
         var level = Math.Clamp(volume / 100.0, 0, 1);
-        var thumbLeft = Math.Floor(trackLeft + (ZuneNowPlaying.VolumeTrackWidth * level))
-            - Math.Floor(ZuneNowPlaying.VolumeThumbWidth / 2);
-        var thumbTop = h - ZuneNowPlaying.VolumeThumbTopFromBottom;
+        var thumbLeft = Math.Floor(trackLeft + (BassoonNowPlaying.VolumeTrackWidth * level))
+            - Math.Floor(BassoonNowPlaying.VolumeThumbWidth / 2);
+        var thumbTop = h - BassoonNowPlaying.VolumeThumbTopFromBottom;
         var fillWidth = thumbLeft - trackLeft;
         return
         [
-            ZuneGlyphs.At(ZuneGlyph.VolumeSpeaker, px, w - ZuneNowPlaying.VolumeSpeakerLeftFromRight,
-                h - ZuneNowPlaying.VolumeSpeakerTopFromBottom, ZuneNowPlaying.VolumeHover).WithKey("volume-speaker"),
-            ZuneGlyphs.ExactRect(px, trackLeft, trackTop, ZuneNowPlaying.VolumeTrackWidth, ZuneNowPlaying.VolumeTrackHeight,
-                ZuneNowPlaying.VolumeTrack).WithKey("volume-track"),
+            BassoonGlyphs.At(BassoonGlyph.VolumeSpeaker, px, w - BassoonNowPlaying.VolumeSpeakerLeftFromRight,
+                h - BassoonNowPlaying.VolumeSpeakerTopFromBottom, BassoonNowPlaying.VolumeHover).WithKey("volume-speaker"),
+            BassoonGlyphs.ExactRect(px, trackLeft, trackTop, BassoonNowPlaying.VolumeTrackWidth, BassoonNowPlaying.VolumeTrackHeight,
+                BassoonNowPlaying.VolumeTrack).WithKey("volume-track"),
             fillWidth < 1
                 ? null
-                : ZuneGlyphs.ExactRect(px, trackLeft, trackTop, fillWidth, ZuneNowPlaying.VolumeTrackHeight,
-                    ZuneNowPlaying.ProgressFill).WithKey("volume-fill"),
-            ZuneGlyphs.ExactRect(px, thumbLeft, thumbTop, ZuneNowPlaying.VolumeThumbWidth, ZuneNowPlaying.VolumeThumbHeight,
-                ZuneNowPlaying.ProgressFill).WithKey("volume-thumb"),
-            ZuneGlyphs.ExactRect(px, thumbLeft + ZuneNowPlaying.VolumeThumbWidth, thumbTop, ZuneMetrics.ProgressPlayheadWidth,
-                ZuneNowPlaying.VolumeThumbHeight, ZuneNowPlaying.ProgressPlayhead).WithKey("volume-column"),
-            Label($"{volume}", ZuneType.BarElapsed, ZuneNowPlaying.VolumeHover,
-                w - ZuneNowPlaying.VolumeValuePenFromRight, h - ZuneNowPlaying.VolumeValueBaselineFromBottom, px)
+                : BassoonGlyphs.ExactRect(px, trackLeft, trackTop, fillWidth, BassoonNowPlaying.VolumeTrackHeight,
+                    BassoonNowPlaying.ProgressFill).WithKey("volume-fill"),
+            BassoonGlyphs.ExactRect(px, thumbLeft, thumbTop, BassoonNowPlaying.VolumeThumbWidth, BassoonNowPlaying.VolumeThumbHeight,
+                BassoonNowPlaying.ProgressFill).WithKey("volume-thumb"),
+            BassoonGlyphs.ExactRect(px, thumbLeft + BassoonNowPlaying.VolumeThumbWidth, thumbTop, BassoonMetrics.ProgressPlayheadWidth,
+                BassoonNowPlaying.VolumeThumbHeight, BassoonNowPlaying.ProgressPlayhead).WithKey("volume-column"),
+            Label($"{volume}", BassoonType.BarElapsed, BassoonNowPlaying.VolumeHover,
+                w - BassoonNowPlaying.VolumeValuePenFromRight, h - BassoonNowPlaying.VolumeValueBaselineFromBottom, px)
                 .WithKey("volume-value"),
         ];
     }
@@ -48,7 +48,7 @@ internal sealed partial class ZuneBar
     /// <summary>A transparent box that tells the bar when the pointer is over a part that changes under it.</summary>
     private static Element HoverZone(string key, double left, double top, double width, double height,
         Action<bool> setHover, ChromeHold? hold)
-        => Rectangle().Paint(ZuneBrushes.Solid(Microsoft.UI.Colors.Transparent))
+        => Rectangle().Paint(BassoonBrushes.Solid(Microsoft.UI.Colors.Transparent))
             .Width(width).Height(height)
             .Canvas(left, top)
             .OnPointerEntered((_, _) => setHover(true))
@@ -58,11 +58,11 @@ internal sealed partial class ZuneBar
             .WithKey(key);
 
     /// <summary>The two lines shown where the playing song would be: a playback hint, or the library count.</summary>
-    private static (string? Line1, string? Line2) Toast(PlaybackSnapshot snap, ZunePage page, int count) => snap.Hint switch
+    private static (string? Line1, string? Line2) Toast(PlaybackSnapshot snap, BassoonPage page, int count) => snap.Hint switch
     {
         PlaybackHint.MissingAudio => ("No demo audio yet", @"Run scripts\fetch-demo-audio.ps1"),
         PlaybackHint.CantPlay => ("Can't play this song", "The file is missing or can't be decoded"),
-        _ when snap.Track is null && page == ZunePage.Collection => ("Media updated", $"{count} items found"),
+        _ when snap.Track is null && page == BassoonPage.Collection => ("Media updated", $"{count} items found"),
         _ => (null, null),
     };
 
@@ -80,8 +80,8 @@ internal sealed partial class ZuneBar
         return (new Thickness(hitLeft, hitTop, 0, 0), new Thickness(contentLeft, contentTop, 0, 0), ox, oy);
     }
 
-    private static Element Transport(string key, string name, ZuneGlyph glyph, ZuneGlyph ring, double centreX,
-        double centreY, double size, double hit, bool enabled, Action onClick, bool forced, ZunePalette palette,
+    private static Element Transport(string key, string name, BassoonGlyph glyph, BassoonGlyph ring, double centreX,
+        double centreY, double size, double hit, bool enabled, Action onClick, bool forced, BassoonPalette palette,
         PixelSnap px, Color? page = null)
     {
         var (margin, content, ox, oy) = Place(centreX - (size / 2), centreY - (size / 2), size, size, hit, px);
@@ -116,11 +116,11 @@ internal sealed partial class ZuneBar
             .WithKey(key);
     }
 
-    private static Element Toggle(string name, ZuneGlyph glyph, double left, double top, bool on, Action onClick,
-        bool forced, ZunePalette palette, PixelSnap px, Color? page = null)
+    private static Element Toggle(string name, BassoonGlyph glyph, double left, double top, bool on, Action onClick,
+        bool forced, BassoonPalette palette, PixelSnap px, Color? page = null)
     {
-        var (width, height) = ZuneGlyphs.Size(glyph);
-        var hit = ZuneMetrics.ToggleHitSize;
+        var (width, height) = BassoonGlyphs.Size(glyph);
+        var hit = BassoonMetrics.ToggleHitSize;
         var (margin, content, ox, oy) = Place(left, top, width, height, hit, px);
         return Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
             {
@@ -153,7 +153,7 @@ internal sealed partial class ZuneBar
         => $"Turn {name.ToLowerInvariant()} {(on ? "off" : "on")}";
 
     /// <summary>A picture button's rest, hover and pressed colours; high contrast uses the toggles' system colours.</summary>
-    private static (Color Normal, Color Hover, Color Pressed) PictureStates(ZunePalette palette, Color rest, Color hover,
+    private static (Color Normal, Color Hover, Color Pressed) PictureStates(BassoonPalette palette, Color rest, Color hover,
         Color pressed, bool on = false)
         => palette.IsHighContrast
             ? (on ? palette.ToggleHover : palette.Toggle, palette.ToggleHover, palette.ToggleHover)
@@ -173,20 +173,20 @@ internal sealed partial class ZuneBar
     }
 
     /// <summary>One of Now Playing's own bar buttons, drawn over the picture.</summary>
-    private static Element PictureButton(string key, string name, string tooltip, ZuneGlyph glyph, double left,
+    private static Element PictureButton(string key, string name, string tooltip, BassoonGlyph glyph, double left,
         double top, (Color Normal, Color Hover, Color Pressed) colors, Action? onClick, bool forced, PixelSnap px,
         string? status = null, PictureGlow glow = PictureGlow.None)
     {
-        var (width, height) = ZuneGlyphs.Size(glyph);
-        var hit = ZuneNowPlaying.BarButtonHitSize;
+        var (width, height) = BassoonGlyphs.Size(glyph);
+        var hit = BassoonNowPlaying.BarButtonHitSize;
         var (margin, content, ox, oy) = Place(left, top, width, height, hit, px);
         var glowHover = glow == PictureGlow.None
             ? null
-            : GlyphGlow.Of(ZuneGlows.BarHover, px, new GlowSource(glyph, ox, oy, 1));
+            : GlyphGlow.Of(BassoonGlows.BarHover, px, new GlowSource(glyph, ox, oy, 1));
         var glowPressed = glow switch
         {
             PictureGlow.HoverOnly => GlyphGlowDef.None,
-            PictureGlow.Close => GlyphGlow.ClosePress(ZuneGlows.ClosePressed, ox + (width / 2), oy + (height / 2)),
+            PictureGlow.Close => GlyphGlow.ClosePress(BassoonGlows.ClosePressed, ox + (width / 2), oy + (height / 2)),
             _ => null,
         };
         return Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
@@ -195,7 +195,7 @@ internal sealed partial class ZuneBar
                 Tooltip = tooltip,
                 ItemStatus = status,
                 Glyph = glyph,
-                Page = ZuneColors.Transparent,
+                Page = BassoonColors.Transparent,
                 Rest = colors.Normal,
                 Hover = colors.Hover,
                 Pressed = colors.Pressed,
@@ -220,27 +220,27 @@ internal sealed partial class ZuneBar
     /// The bar's colours over Now Playing's picture. High contrast draws no picture, so the
     /// system colours stay.
     /// </summary>
-    internal static ZunePalette OverPicture(ZunePalette palette) => palette.IsHighContrast ? palette : palette with
+    internal static BassoonPalette OverPicture(BassoonPalette palette) => palette.IsHighContrast ? palette : palette with
     {
-        BarTitle = ZuneNowPlaying.BarTitle,
-        BarElapsed = ZuneNowPlaying.BarElapsed,
-        BarRemaining = ZuneNowPlaying.BarRemaining,
-        VolumeLabel = ZuneNowPlaying.VolumeLabel,
-        ProgressTrack = ZuneNowPlaying.ProgressTrack,
-        ProgressFill = ZuneNowPlaying.ProgressFill,
-        ProgressPlayhead = ZuneNowPlaying.ProgressPlayhead,
-        TransportRing = ZuneNowPlaying.TransportRing,
-        TransportGlyph = ZuneNowPlaying.TransportGlyph,
-        TransportHoverRing = ZuneNowPlaying.TransportHover,
-        TransportHoverGlyph = ZuneNowPlaying.TransportHover,
-        TransportPressed = ZuneNowPlaying.TransportPressed,
-        TransportDisabled = ZuneNowPlaying.TransportDisabled,
-        Toggle = ZuneNowPlaying.Toggle,
-        ToggleHover = ZuneNowPlaying.ToggleHover,
-        TogglePressed = ZuneNowPlaying.TogglePressed,
-        ToggleOn = ZuneNowPlaying.QueueToggle,
-        ToggleOnHover = ZuneNowPlaying.QueueToggleHover,
-        ToggleOnPressed = ZuneNowPlaying.QueueTogglePressed,
+        BarTitle = BassoonNowPlaying.BarTitle,
+        BarElapsed = BassoonNowPlaying.BarElapsed,
+        BarRemaining = BassoonNowPlaying.BarRemaining,
+        VolumeLabel = BassoonNowPlaying.VolumeLabel,
+        ProgressTrack = BassoonNowPlaying.ProgressTrack,
+        ProgressFill = BassoonNowPlaying.ProgressFill,
+        ProgressPlayhead = BassoonNowPlaying.ProgressPlayhead,
+        TransportRing = BassoonNowPlaying.TransportRing,
+        TransportGlyph = BassoonNowPlaying.TransportGlyph,
+        TransportHoverRing = BassoonNowPlaying.TransportHover,
+        TransportHoverGlyph = BassoonNowPlaying.TransportHover,
+        TransportPressed = BassoonNowPlaying.TransportPressed,
+        TransportDisabled = BassoonNowPlaying.TransportDisabled,
+        Toggle = BassoonNowPlaying.Toggle,
+        ToggleHover = BassoonNowPlaying.ToggleHover,
+        TogglePressed = BassoonNowPlaying.TogglePressed,
+        ToggleOn = BassoonNowPlaying.QueueToggle,
+        ToggleOnHover = BassoonNowPlaying.QueueToggleHover,
+        ToggleOnPressed = BassoonNowPlaying.QueueTogglePressed,
     };
 
     /// <summary>
@@ -251,25 +251,25 @@ internal sealed partial class ZuneBar
     private static (string Text, Point At)? Forced(string key, PlaybackSnapshot snap, double w, double h, double playLift,
         bool nowPlaying, bool queueOpen)
     {
-        var centreY = h - ZuneMetrics.TransportCentreFromBottom;
+        var centreY = h - BassoonMetrics.TransportCentreFromBottom;
         (string Text, double X, double Y)? tip = key switch
         {
-            "previous" => ("Previous", w - ZuneMetrics.PreviousCentreFromRight, centreY),
-            "play" => (snap.IsActive ? "Pause" : "Play", w - ZuneMetrics.PlayCentreFromRight, centreY - playLift),
-            "next" => ("Next", w - ZuneMetrics.NextCentreFromRight, centreY),
+            "previous" => ("Previous", w - BassoonMetrics.PreviousCentreFromRight, centreY),
+            "play" => (snap.IsActive ? "Pause" : "Play", w - BassoonMetrics.PlayCentreFromRight, centreY - playLift),
+            "next" => ("Next", w - BassoonMetrics.NextCentreFromRight, centreY),
             "repeat" => (ToggleTip("Repeat", snap.Repeat),
-                w - ZuneMetrics.RepeatCentreFromRight, h - ZuneMetrics.RepeatCentreFromBottom),
+                w - BassoonMetrics.RepeatCentreFromRight, h - BassoonMetrics.RepeatCentreFromBottom),
             "shuffle" => (ToggleTip("Shuffle", snap.Shuffle),
-                w - ZuneMetrics.ShuffleBoxFromRight + (ZuneGlyphs.Size(ZuneGlyph.Shuffle).Width / 2),
-                h - ZuneMetrics.ShuffleBoxFromBottom + (ZuneGlyphs.Size(ZuneGlyph.Shuffle).Height / 2)),
+                w - BassoonMetrics.ShuffleBoxFromRight + (BassoonGlyphs.Size(BassoonGlyph.Shuffle).Width / 2),
+                h - BassoonMetrics.ShuffleBoxFromBottom + (BassoonGlyphs.Size(BassoonGlyph.Shuffle).Height / 2)),
             "queue" when nowPlaying => (queueOpen ? "Hide list" : "Show list",
-                w - ZuneNowPlaying.QueueToggleFromRight + (ZuneNowPlaying.QueueToggleWidth / 2),
-                h - ZuneNowPlaying.QueueToggleTopFromBottom + (ZuneNowPlaying.QueueToggleHeight / 2)),
+                w - BassoonNowPlaying.QueueToggleFromRight + (BassoonNowPlaying.QueueToggleWidth / 2),
+                h - BassoonNowPlaying.QueueToggleTopFromBottom + (BassoonNowPlaying.QueueToggleHeight / 2)),
             "full-screen" when nowPlaying => ("View full screen",
-                w - ZuneNowPlaying.FullScreenFromRight + (ZuneNowPlaying.FullScreenWidth / 2),
-                h - ZuneNowPlaying.FullScreenTopFromBottom + (ZuneNowPlaying.FullScreenHeight / 2)),
+                w - BassoonNowPlaying.FullScreenFromRight + (BassoonNowPlaying.FullScreenWidth / 2),
+                h - BassoonNowPlaying.FullScreenTopFromBottom + (BassoonNowPlaying.FullScreenHeight / 2)),
             "close" when nowPlaying => ("Leave Now Playing",
-                w - ZuneNowPlaying.CloseCentreFromRight, h - ZuneNowPlaying.CloseCentreFromBottom),
+                w - BassoonNowPlaying.CloseCentreFromRight, h - BassoonNowPlaying.CloseCentreFromBottom),
             _ => null,
         };
 

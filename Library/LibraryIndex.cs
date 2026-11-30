@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// What the last Music folder scan found, kept between runs so the next start shows the
@@ -13,7 +13,7 @@ internal sealed class LibraryIndex
 
     /// <summary>Where the index and the cover cache live.</summary>
     public static string Folder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReactorZune");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Bassoon");
 
     public static string FilePath { get; } = Path.Combine(Folder, "library.json");
 

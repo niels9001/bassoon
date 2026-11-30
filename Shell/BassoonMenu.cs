@@ -6,10 +6,10 @@ using Windows.Foundation;
 using static Microsoft.UI.Reactor.Factories;
 using VirtualKey = Windows.System.VirtualKey;
 
-namespace Zune;
+namespace Bassoon;
 
-/// <summary>One item of a <see cref="ZuneMenuRequest"/>.</summary>
-internal sealed record ZuneMenuItem(string Label, Action? Invoke = null)
+/// <summary>One item of a <see cref="BassoonMenuRequest"/>.</summary>
+internal sealed record BassoonMenuItem(string Label, Action? Invoke = null)
 {
     public bool Enabled { get; init; } = true;
 
@@ -21,7 +21,7 @@ internal sealed record ZuneMenuItem(string Label, Action? Invoke = null)
 }
 
 /// <summary>A menu to open with its top-left corner at <paramref name="At"/>, in window DIPs.</summary>
-internal sealed record ZuneMenuRequest(Point At, IReadOnlyList<ZuneMenuItem> Items)
+internal sealed record BassoonMenuRequest(Point At, IReadOnlyList<BassoonMenuItem> Items)
 {
     /// <summary>The menu's accessible name.</summary>
     public string Name { get; init; } = "Menu";
@@ -38,21 +38,21 @@ internal sealed record ZuneMenuRequest(Point At, IReadOnlyList<ZuneMenuItem> Ite
 
 /// <summary>
 /// The one open menu in the window. Any control opens one through the service; the shell's
-/// <see cref="ZuneMenuLayer"/> draws it over every page.
+/// <see cref="BassoonMenuLayer"/> draws it over every page.
 /// </summary>
 /// <remarks>
 /// The menu is drawn in the window rather than in a popup, so a window capture shows it. Call
 /// the service from the UI thread.
 /// </remarks>
-internal sealed class ZuneMenuService
+internal sealed class BassoonMenuService
 {
-    public static readonly Context<ZuneMenuService?> Context = new(null, "ZuneMenus");
+    public static readonly Context<BassoonMenuService?> Context = new(null, "BassoonMenus");
 
-    public ZuneMenuRequest? Current { get; private set; }
+    public BassoonMenuRequest? Current { get; private set; }
 
-    public event Action<ZuneMenuRequest?>? Changed;
+    public event Action<BassoonMenuRequest?>? Changed;
 
-    public void Open(ZuneMenuRequest request)
+    public void Open(BassoonMenuRequest request)
     {
         Current = request;
         Changed?.Invoke(request);
@@ -83,17 +83,17 @@ internal sealed class ZuneMenuService
 /// items, the arrow keys, Home, End and an item's first letter move the highlight, Enter or
 /// Space invokes it, and Escape, Tab or a press outside the box closes the menu.
 /// </summary>
-internal sealed class ZuneMenuLayer : Component
+internal sealed class BassoonMenuLayer : Component
 {
     public override Element Render()
     {
-        var service = UseContext(ZuneMenuService.Context);
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
+        var service = UseContext(BassoonMenuService.Context);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
         var (windowWidth, windowHeight) = UseExternalStore(client.Subscribe, () => client.Size);
         var version = UseRef(0);
-        var (open, setOpen) = UseState<(ZuneMenuRequest? Request, int Version)>((service?.Current, 0));
+        var (open, setOpen) = UseState<(BassoonMenuRequest? Request, int Version)>((service?.Current, 0));
         var (hot, setHot) = UseState(service?.Current is { FromKeyboard: true } first ? Step(first.Items, -1, 1) : -1);
         var armed = UseRef(-1);
 
@@ -104,7 +104,7 @@ internal sealed class ZuneMenuLayer : Component
                 return () => { };
             }
 
-            void OnChanged(ZuneMenuRequest? request)
+            void OnChanged(BassoonMenuRequest? request)
             {
                 armed.Current = -1;
                 setHot(request is { FromKeyboard: true } ? Step(request.Items, -1, 1) : -1);
@@ -121,24 +121,24 @@ internal sealed class ZuneMenuLayer : Component
         }
 
         var items = request.Items;
-        var pitch = ZuneMetrics.MenuItemPitch;
+        var pitch = BassoonMetrics.MenuItemPitch;
         var tops = new double[items.Count];
-        var y = ZuneMetrics.MenuPadY;
+        var y = BassoonMetrics.MenuPadY;
         var textWidth = 0.0;
         for (var i = 0; i < items.Count; i++)
         {
             if (items[i].SeparatorBefore && i > 0)
             {
-                y += (2 * ZuneMetrics.MenuSeparatorGap) + 1;
+                y += (2 * BassoonMetrics.MenuSeparatorGap) + 1;
             }
 
             tops[i] = y;
             y += pitch;
-            textWidth = Math.Max(textWidth, TextMeasure.Width(items[i].Label, ZuneType.Menu));
+            textWidth = Math.Max(textWidth, TextMeasure.Width(items[i].Label, BassoonType.Menu));
         }
 
-        var width = Math.Max(ZuneMetrics.MenuMinWidth, Math.Ceiling(textWidth) + ZuneMetrics.MenuTextPen + ZuneMetrics.MenuRightPad);
-        var height = y + ZuneMetrics.MenuPadY;
+        var width = Math.Max(BassoonMetrics.MenuMinWidth, Math.Ceiling(textWidth) + BassoonMetrics.MenuTextPen + BassoonMetrics.MenuRightPad);
+        var height = y + BassoonMetrics.MenuPadY;
         var (left, top) = Place(request.At, width, height, windowWidth, windowHeight);
         left = px.Snap(left);
         top = px.Snap(top);
@@ -157,8 +157,8 @@ internal sealed class ZuneMenuLayer : Component
         }
 
         visuals.Add(Border(null)
-            .Background(ZuneBrushes.Solid(palette.MenuBackground))
-            .BorderBrush(ZuneBrushes.Solid(palette.MenuBorder))
+            .Background(BassoonBrushes.Solid(palette.MenuBackground))
+            .BorderBrush(BassoonBrushes.Solid(palette.MenuBorder))
             .BorderThickness(stroke)
             .Width(width)
             .Height(height)
@@ -172,10 +172,10 @@ internal sealed class ZuneMenuLayer : Component
             if (item.SeparatorBefore && i > 0)
             {
                 visuals.Add(Rectangle()
-                    .Paint(ZuneBrushes.Solid(palette.MenuRule))
+                    .Paint(BassoonBrushes.Solid(palette.MenuRule))
                     .Width(width - (2 * stroke))
                     .Height(stroke)
-                    .Canvas(left + stroke, px.Snap(top + tops[i] - ZuneMetrics.MenuSeparatorGap - 1))
+                    .Canvas(left + stroke, px.Snap(top + tops[i] - BassoonMetrics.MenuSeparatorGap - 1))
                     .WithKey($"rule{i}"));
             }
 
@@ -183,7 +183,7 @@ internal sealed class ZuneMenuLayer : Component
             if (isHot)
             {
                 visuals.Add(Rectangle()
-                    .Paint(ZuneBrushes.Solid(palette.MenuHover))
+                    .Paint(BassoonBrushes.Solid(palette.MenuHover))
                     .Width(width - (2 * stroke))
                     .Height(px.Snap(top + tops[i] + pitch) - rowTop)
                     .Canvas(left + stroke, rowTop)
@@ -193,17 +193,17 @@ internal sealed class ZuneMenuLayer : Component
             var ink = !item.Enabled ? palette.MenuTextDisabled : isHot ? palette.MenuHoverText : palette.MenuText;
             if (item.Checked)
             {
-                var size = ZuneMetrics.MenuCheckSize;
+                var size = BassoonMetrics.MenuCheckSize;
                 visuals.Add(Ellipse()
-                    .Paint(ZuneBrushes.Solid(ink))
+                    .Paint(BassoonBrushes.Solid(ink))
                     .Width(size)
                     .Height(size)
-                    .Canvas(left + ZuneMetrics.MenuCheckLeft, px.Snap(top + tops[i] + ((pitch - size) / 2)))
+                    .Canvas(left + BassoonMetrics.MenuCheckLeft, px.Snap(top + tops[i] + ((pitch - size) / 2)))
                     .WithKey($"check{i}"));
             }
 
-            visuals.Add(ZuneType.Text(item.Label, ZuneType.Menu, ink)
-                .Canvas(left + ZuneMetrics.MenuTextPen, px.TopForBaseline(ZuneType.Menu, top + tops[i] + ZuneMetrics.MenuBaseline))
+            visuals.Add(BassoonType.Text(item.Label, BassoonType.Menu, ink)
+                .Canvas(left + BassoonMetrics.MenuTextPen, px.TopForBaseline(BassoonType.Menu, top + tops[i] + BassoonMetrics.MenuBaseline))
                 .WithKey($"text{i}"));
         }
 
@@ -238,7 +238,7 @@ internal sealed class ZuneMenuLayer : Component
                 b.FocusVisualPrimaryThickness = default;
                 b.FocusVisualSecondaryThickness = default;
             })
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(width)
             .Height(height)
             .Canvas(left, top)
@@ -310,7 +310,7 @@ internal sealed class ZuneMenuLayer : Component
 
         // A press anywhere outside the box closes the menu and goes no further.
         var dismiss = Border(null)
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(windowWidth)
             .Height(windowHeight)
             .OnPointerPressed((_, e) =>
@@ -334,7 +334,7 @@ internal sealed class ZuneMenuLayer : Component
     /// </summary>
     internal static (double Left, double Top) Place(Point at, double width, double height, double windowWidth, double windowHeight)
     {
-        var margin = ZuneMetrics.MenuEdgeMargin;
+        var margin = BassoonMetrics.MenuEdgeMargin;
         var top = at.Y + height > windowHeight - margin ? at.Y - height : at.Y;
         top = Math.Min(top, windowHeight - margin - height);
         var left = Math.Min(at.X, windowWidth - margin - width);
@@ -345,7 +345,7 @@ internal sealed class ZuneMenuLayer : Component
     /// The next enabled item after <paramref name="from"/> in the direction of
     /// <paramref name="step"/>, wrapping round, or -1 when no item is enabled.
     /// </summary>
-    internal static int Step(IReadOnlyList<ZuneMenuItem> items, int from, int step)
+    internal static int Step(IReadOnlyList<BassoonMenuItem> items, int from, int step)
     {
         var n = items.Count;
         for (var k = 1; k <= n; k++)
@@ -361,7 +361,7 @@ internal sealed class ZuneMenuLayer : Component
     }
 
     /// <summary>The next enabled item after <paramref name="from"/> that starts with <paramref name="letter"/>, or <paramref name="from"/>.</summary>
-    private static int Match(IReadOnlyList<ZuneMenuItem> items, int from, char letter)
+    private static int Match(IReadOnlyList<BassoonMenuItem> items, int from, char letter)
     {
         var n = items.Count;
         for (var k = 1; k <= n; k++)
@@ -390,8 +390,8 @@ internal static class MenuShadow
         var h = (int)Math.Round(height * scale);
         if (!cache.TryGetValue((w, h, scale), out var shadow))
         {
-            var offset = ZuneMetrics.MenuShadowOffset * scale;
-            var buffer = Shadows.BoxShadow(0, offset, w, h + offset, ZuneMetrics.MenuShadowSigma * scale, ZuneColors.MenuShadowOpacity);
+            var offset = BassoonMetrics.MenuShadowOffset * scale;
+            var buffer = Shadows.BoxShadow(0, offset, w, h + offset, BassoonMetrics.MenuShadowSigma * scale, BassoonColors.MenuShadowOpacity);
             shadow = new PlacedBrush(
                 Bitmaps.Brush(buffer.Pixels, buffer.Width, buffer.Height),
                 buffer.Left / scale,

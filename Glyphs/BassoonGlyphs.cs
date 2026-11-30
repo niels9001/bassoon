@@ -2,10 +2,10 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Every glyph the sample draws. All of them are original vector geometry.</summary>
-internal enum ZuneGlyph
+internal enum BassoonGlyph
 {
     BackRing,
     BackArrow,
@@ -30,7 +30,6 @@ internal enum ZuneGlyph
     Search,
     SearchFrame,
     ResizeGrip,
-    Avatar,
     Device,
     DiscOuter,
     DiscMiddle,
@@ -97,12 +96,12 @@ internal enum GlyphLayer
 }
 
 /// <summary>
-/// Path markup and sizes for <see cref="ZuneGlyph"/>. Each glyph is drawn in its own box, sized
+/// Path markup and sizes for <see cref="BassoonGlyph"/>. Each glyph is drawn in its own box, sized
 /// to the pixels it covers at 100 %, so placing the box at the measured position reproduces it.
 /// Markup is cached per DPI and offset, so a glyph's string only changes (and is only re-parsed
 /// by the platform) when either does.
 /// </summary>
-internal static class ZuneGlyphs
+internal static class BassoonGlyphs
 {
     private static readonly GlyphLayer[] s_shape = [GlyphLayer.Shape];
     private static readonly GlyphLayer[] s_window = [GlyphLayer.Fill, GlyphLayer.Hair];
@@ -112,68 +111,67 @@ internal static class ZuneGlyphs
     private static readonly string[] s_layerKeys = ["fill", "shape", "hair", "bold", "corner"];
 
     [ThreadStatic]
-    private static Dictionary<(ZuneGlyph, GlyphLayer, double, double, double), string>? s_markup;
+    private static Dictionary<(BassoonGlyph, GlyphLayer, double, double, double), string>? s_markup;
 
     [ThreadStatic]
-    private static Dictionary<(ZuneGlyph, double, double, double), IReadOnlyList<GlowShape>>? s_glowFigures;
+    private static Dictionary<(BassoonGlyph, double, double, double), IReadOnlyList<GlowShape>>? s_glowFigures;
 
     /// <summary>The glyph's layout box, in DIPs.</summary>
-    public static (double Width, double Height) Size(ZuneGlyph glyph) => glyph switch
+    public static (double Width, double Height) Size(BassoonGlyph glyph) => glyph switch
     {
-        ZuneGlyph.BackRing or ZuneGlyph.BackArrow => (ZuneMetrics.BackSize, ZuneMetrics.BackSize),
-        ZuneGlyph.NowPlayingBackRing or ZuneGlyph.NowPlayingBackArrow => (ZuneNowPlaying.BackWidth, ZuneNowPlaying.BackHeight),
-        ZuneGlyph.QueueToggle => (ZuneNowPlaying.QueueToggleWidth, ZuneNowPlaying.QueueToggleHeight),
-        ZuneGlyph.FullScreen => (ZuneNowPlaying.FullScreenWidth, ZuneNowPlaying.FullScreenHeight),
-        ZuneGlyph.NowPlayingClose => (ZuneNowPlaying.CloseBox, ZuneNowPlaying.CloseBox),
-        ZuneGlyph.CaptionMini or ZuneGlyph.CaptionMiniBack => (9, 9),
-        ZuneGlyph.CaptionMiniTall => (9, 10),
-        ZuneGlyph.CaptionMinimize => (7, 2),
-        ZuneGlyph.CaptionMaximize => (9, 8),
-        ZuneGlyph.CaptionRestore => (9, 9),
-        ZuneGlyph.CaptionClose => (9, 7),
-        ZuneGlyph.Search => (ZuneMetrics.SearchGlyphSize, ZuneMetrics.SearchGlyphSize),
-        ZuneGlyph.SearchFrame => (ZuneMetrics.SearchWidth, ZuneMetrics.SearchHeight),
-        ZuneGlyph.ResizeGrip => (ZuneMetrics.GripBox, ZuneMetrics.GripBox),
-        ZuneGlyph.Avatar => (20, 20),
-        ZuneGlyph.Device => (ZuneMetrics.DeviceWidth, ZuneMetrics.DeviceHeight),
-        ZuneGlyph.DiscOuter or ZuneGlyph.DiscMiddle or ZuneGlyph.DiscInner => (ZuneMetrics.DiscBox, ZuneMetrics.DiscBox),
-        ZuneGlyph.PlaylistOutline or ZuneGlyph.PlaylistFold or ZuneGlyph.PlaylistLines => (ZuneMetrics.PlaylistWidth, ZuneMetrics.PlaylistHeight),
-        ZuneGlyph.SkipRing or ZuneGlyph.Previous or ZuneGlyph.Next => (ZuneMetrics.SkipSize, ZuneMetrics.SkipSize),
-        ZuneGlyph.PlayRing or ZuneGlyph.Play or ZuneGlyph.Pause => (ZuneMetrics.PlaySize, ZuneMetrics.PlaySize),
-        ZuneGlyph.Repeat => (12, 12),
-        ZuneGlyph.Shuffle => (13, 13),
-        ZuneGlyph.HeaderHeart => (
-            Math.Ceiling(ZuneMetrics.HeaderHeartInsetX + ZuneMetrics.HeaderHeartWidth),
-            Math.Ceiling(ZuneMetrics.HeaderHeartInsetY + ZuneMetrics.HeaderHeartHeight)),
-        ZuneGlyph.RowHeart => (12, 10),
-        ZuneGlyph.BarHeart => (11, 10),
-        ZuneGlyph.AlbumHeart => (ZuneNowPlaying.HeartBoxWidth, ZuneNowPlaying.HeartBoxHeight),
-        ZuneGlyph.AlbumHeartRing or ZuneGlyph.AlbumHeartDisc => (ZuneNowPlaying.HeartRingSize, ZuneNowPlaying.HeartRingSize),
-        ZuneGlyph.QueueHeartRing or ZuneGlyph.QueueHeartDisc => (ZuneNowPlaying.QueueHeartRingSize, ZuneNowPlaying.QueueHeartRingSize),
-        ZuneGlyph.QueuePill => (ZuneNowPlaying.QueuePillWidth, ZuneNowPlaying.QueuePillHeight),
-        ZuneGlyph.QueueBox => (
-            ZuneNowPlaying.QueueWidth,
-            Math.Ceiling(ZuneNowPlaying.QueueHeight + ZuneNowPlaying.QueuePointerDepth)),
-        ZuneGlyph.QueueHeart => (
-            Math.Ceiling(ZuneNowPlaying.QueueHeartWidth + ZuneNowPlaying.QueueHeartStroke),
-            Math.Ceiling(ZuneNowPlaying.QueueHeartHeight + ZuneNowPlaying.QueueHeartStroke)),
-        ZuneGlyph.HeaderDevice => (ZuneMetrics.HeaderDeviceWidth, ZuneMetrics.HeaderDeviceHeight),
-        ZuneGlyph.ScrollUp or ZuneGlyph.ScrollDown => (ZuneMetrics.ScrollArrowWidth, ZuneMetrics.ScrollArrowHeight),
-        ZuneGlyph.SortUp => (ZuneMetrics.SongsSortArrowWidth, ZuneMetrics.SongsSortArrowHeight),
-        ZuneGlyph.TilePlay => (ZuneMetrics.TilePlaySize, ZuneMetrics.TilePlaySize),
-        ZuneGlyph.Speaker => (11, 12),
-        ZuneGlyph.SpeakerWaves => (14, 12),
-        ZuneGlyph.VolumeSpeaker => (16, 16),
+        BassoonGlyph.BackRing or BassoonGlyph.BackArrow => (BassoonMetrics.BackSize, BassoonMetrics.BackSize),
+        BassoonGlyph.NowPlayingBackRing or BassoonGlyph.NowPlayingBackArrow => (BassoonNowPlaying.BackWidth, BassoonNowPlaying.BackHeight),
+        BassoonGlyph.QueueToggle => (BassoonNowPlaying.QueueToggleWidth, BassoonNowPlaying.QueueToggleHeight),
+        BassoonGlyph.FullScreen => (BassoonNowPlaying.FullScreenWidth, BassoonNowPlaying.FullScreenHeight),
+        BassoonGlyph.NowPlayingClose => (BassoonNowPlaying.CloseBox, BassoonNowPlaying.CloseBox),
+        BassoonGlyph.CaptionMini or BassoonGlyph.CaptionMiniBack => (9, 9),
+        BassoonGlyph.CaptionMiniTall => (9, 10),
+        BassoonGlyph.CaptionMinimize => (7, 2),
+        BassoonGlyph.CaptionMaximize => (9, 8),
+        BassoonGlyph.CaptionRestore => (9, 9),
+        BassoonGlyph.CaptionClose => (9, 7),
+        BassoonGlyph.Search => (BassoonMetrics.SearchGlyphSize, BassoonMetrics.SearchGlyphSize),
+        BassoonGlyph.SearchFrame => (BassoonMetrics.SearchWidth, BassoonMetrics.SearchHeight),
+        BassoonGlyph.ResizeGrip => (BassoonMetrics.GripBox, BassoonMetrics.GripBox),
+        BassoonGlyph.Device => (BassoonMetrics.DeviceWidth, BassoonMetrics.DeviceHeight),
+        BassoonGlyph.DiscOuter or BassoonGlyph.DiscMiddle or BassoonGlyph.DiscInner => (BassoonMetrics.DiscBox, BassoonMetrics.DiscBox),
+        BassoonGlyph.PlaylistOutline or BassoonGlyph.PlaylistFold or BassoonGlyph.PlaylistLines => (BassoonMetrics.PlaylistWidth, BassoonMetrics.PlaylistHeight),
+        BassoonGlyph.SkipRing or BassoonGlyph.Previous or BassoonGlyph.Next => (BassoonMetrics.SkipSize, BassoonMetrics.SkipSize),
+        BassoonGlyph.PlayRing or BassoonGlyph.Play or BassoonGlyph.Pause => (BassoonMetrics.PlaySize, BassoonMetrics.PlaySize),
+        BassoonGlyph.Repeat => (12, 12),
+        BassoonGlyph.Shuffle => (13, 13),
+        BassoonGlyph.HeaderHeart => (
+            Math.Ceiling(BassoonMetrics.HeaderHeartInsetX + BassoonMetrics.HeaderHeartWidth),
+            Math.Ceiling(BassoonMetrics.HeaderHeartInsetY + BassoonMetrics.HeaderHeartHeight)),
+        BassoonGlyph.RowHeart => (12, 10),
+        BassoonGlyph.BarHeart => (11, 10),
+        BassoonGlyph.AlbumHeart => (BassoonNowPlaying.HeartBoxWidth, BassoonNowPlaying.HeartBoxHeight),
+        BassoonGlyph.AlbumHeartRing or BassoonGlyph.AlbumHeartDisc => (BassoonNowPlaying.HeartRingSize, BassoonNowPlaying.HeartRingSize),
+        BassoonGlyph.QueueHeartRing or BassoonGlyph.QueueHeartDisc => (BassoonNowPlaying.QueueHeartRingSize, BassoonNowPlaying.QueueHeartRingSize),
+        BassoonGlyph.QueuePill => (BassoonNowPlaying.QueuePillWidth, BassoonNowPlaying.QueuePillHeight),
+        BassoonGlyph.QueueBox => (
+            BassoonNowPlaying.QueueWidth,
+            Math.Ceiling(BassoonNowPlaying.QueueHeight + BassoonNowPlaying.QueuePointerDepth)),
+        BassoonGlyph.QueueHeart => (
+            Math.Ceiling(BassoonNowPlaying.QueueHeartWidth + BassoonNowPlaying.QueueHeartStroke),
+            Math.Ceiling(BassoonNowPlaying.QueueHeartHeight + BassoonNowPlaying.QueueHeartStroke)),
+        BassoonGlyph.HeaderDevice => (BassoonMetrics.HeaderDeviceWidth, BassoonMetrics.HeaderDeviceHeight),
+        BassoonGlyph.ScrollUp or BassoonGlyph.ScrollDown => (BassoonMetrics.ScrollArrowWidth, BassoonMetrics.ScrollArrowHeight),
+        BassoonGlyph.SortUp => (BassoonMetrics.SongsSortArrowWidth, BassoonMetrics.SongsSortArrowHeight),
+        BassoonGlyph.TilePlay => (BassoonMetrics.TilePlaySize, BassoonMetrics.TilePlaySize),
+        BassoonGlyph.Speaker => (11, 12),
+        BassoonGlyph.SpeakerWaves => (14, 12),
+        BassoonGlyph.VolumeSpeaker => (16, 16),
         _ => (16, 16),
     };
 
     /// <summary>The layers <paramref name="glyph"/> is drawn in, bottom to top.</summary>
-    public static GlyphLayer[] Layers(ZuneGlyph glyph) => glyph switch
+    public static GlyphLayer[] Layers(BassoonGlyph glyph) => glyph switch
     {
-        ZuneGlyph.CaptionMini or ZuneGlyph.CaptionMiniTall => s_window,
-        ZuneGlyph.SearchFrame => s_cutFrame,
-        ZuneGlyph.CaptionMiniBack or ZuneGlyph.CaptionMaximize or ZuneGlyph.CaptionRestore => s_titled,
-        ZuneGlyph.CaptionMinimize => s_bold,
+        BassoonGlyph.CaptionMini or BassoonGlyph.CaptionMiniTall => s_window,
+        BassoonGlyph.SearchFrame => s_cutFrame,
+        BassoonGlyph.CaptionMiniBack or BassoonGlyph.CaptionMaximize or BassoonGlyph.CaptionRestore => s_titled,
+        BassoonGlyph.CaptionMinimize => s_bold,
         _ => s_shape,
     };
 
@@ -182,7 +180,7 @@ internal static class ZuneGlyphs
     /// <paramref name="oy"/> DIPs inside its element: the fraction of its measured position
     /// that layout could not place on a whole device pixel.
     /// </summary>
-    public static string Markup(ZuneGlyph glyph, PixelSnap px, GlyphLayer layer = GlyphLayer.Shape, double ox = 0, double oy = 0)
+    public static string Markup(BassoonGlyph glyph, PixelSnap px, GlyphLayer layer = GlyphLayer.Shape, double ox = 0, double oy = 0)
     {
         var cache = s_markup ??= [];
         var key = (glyph, layer, px.Scale, ox, oy);
@@ -205,7 +203,7 @@ internal static class ZuneGlyphs
     /// pixels casts what its true width would. The layers filled with the page are left out:
     /// they hide what lies under the glyph but cast nothing.
     /// </summary>
-    public static IReadOnlyList<GlowShape> GlowFigures(ZuneGlyph glyph, PixelSnap px, double ox = 0, double oy = 0)
+    public static IReadOnlyList<GlowShape> GlowFigures(BassoonGlyph glyph, PixelSnap px, double ox = 0, double oy = 0)
     {
         var cache = s_glowFigures ??= [];
         var key = (glyph, px.Scale, ox, oy);
@@ -241,11 +239,11 @@ internal static class ZuneGlyphs
     /// A sized, coloured single-layer glyph element. Decorative: the owning control carries the
     /// name. A glyph drawn at an offset gets a box that still holds all of its ink.
     /// </summary>
-    public static PathElement Icon(ZuneGlyph glyph, PixelSnap px, Color color, double ox = 0, double oy = 0)
-        => Icon(glyph, px, ZuneBrushes.Solid(color), ox, oy);
+    public static PathElement Icon(BassoonGlyph glyph, PixelSnap px, Color color, double ox = 0, double oy = 0)
+        => Icon(glyph, px, BassoonBrushes.Solid(color), ox, oy);
 
-    /// <summary><see cref="Icon(ZuneGlyph, PixelSnap, Color, double, double)"/>, filled with <paramref name="brush"/>.</summary>
-    public static PathElement Icon(ZuneGlyph glyph, PixelSnap px, Brush brush, double ox = 0, double oy = 0)
+    /// <summary><see cref="Icon(BassoonGlyph, PixelSnap, Color, double, double)"/>, filled with <paramref name="brush"/>.</summary>
+    public static PathElement Icon(BassoonGlyph glyph, PixelSnap px, Brush brush, double ox = 0, double oy = 0)
     {
         var (width, height) = ox == 0 && oy == 0 ? Size(glyph) : InkBox(glyph, px, ox, oy);
         return (Path2D() with { PathDataString = Markup(glyph, px, GlyphLayer.Shape, ox, oy), FillRule = FillRule.Nonzero })
@@ -261,11 +259,11 @@ internal static class ZuneGlyphs
     /// layout puts the element on a whole device pixel and the glyph is drawn the remaining
     /// fraction inside it.
     /// </summary>
-    public static Element At(ZuneGlyph glyph, PixelSnap px, double left, double top, Color color)
-        => At(glyph, px, left, top, ZuneBrushes.Solid(color));
+    public static Element At(BassoonGlyph glyph, PixelSnap px, double left, double top, Color color)
+        => At(glyph, px, left, top, BassoonBrushes.Solid(color));
 
-    /// <summary><see cref="At(ZuneGlyph, PixelSnap, double, double, Color)"/>, filled with <paramref name="brush"/>.</summary>
-    public static Element At(ZuneGlyph glyph, PixelSnap px, double left, double top, Brush brush)
+    /// <summary><see cref="At(BassoonGlyph, PixelSnap, double, double, Color)"/>, filled with <paramref name="brush"/>.</summary>
+    public static Element At(BassoonGlyph glyph, PixelSnap px, double left, double top, Brush brush)
     {
         var (x, ox) = px.Split(left);
         var (y, oy) = px.Split(top);
@@ -277,12 +275,12 @@ internal static class ZuneGlyphs
     /// true curve. So are the transport rings: the renderer's own flattening lets the top of a
     /// ring sag by an eighth of a pixel.
     /// </summary>
-    private static bool Flattens(ZuneGlyph glyph) => glyph is ZuneGlyph.BackRing or ZuneGlyph.NowPlayingBackRing
-        or ZuneGlyph.HeaderDevice or ZuneGlyph.HeaderHeart or ZuneGlyph.QueueHeart
-        or ZuneGlyph.AlbumHeartRing or ZuneGlyph.AlbumHeartDisc or ZuneGlyph.QueueHeartRing or ZuneGlyph.QueueHeartDisc
-        or ZuneGlyph.Device or ZuneGlyph.DiscOuter or ZuneGlyph.DiscMiddle or ZuneGlyph.DiscInner
-        or ZuneGlyph.PlaylistOutline or ZuneGlyph.Repeat or ZuneGlyph.Shuffle
-        or ZuneGlyph.SkipRing or ZuneGlyph.PlayRing or ZuneGlyph.VolumeSpeaker;
+    private static bool Flattens(BassoonGlyph glyph) => glyph is BassoonGlyph.BackRing or BassoonGlyph.NowPlayingBackRing
+        or BassoonGlyph.HeaderDevice or BassoonGlyph.HeaderHeart or BassoonGlyph.QueueHeart
+        or BassoonGlyph.AlbumHeartRing or BassoonGlyph.AlbumHeartDisc or BassoonGlyph.QueueHeartRing or BassoonGlyph.QueueHeartDisc
+        or BassoonGlyph.Device or BassoonGlyph.DiscOuter or BassoonGlyph.DiscMiddle or BassoonGlyph.DiscInner
+        or BassoonGlyph.PlaylistOutline or BassoonGlyph.Repeat or BassoonGlyph.Shuffle
+        or BassoonGlyph.SkipRing or BassoonGlyph.PlayRing or BassoonGlyph.VolumeSpeaker;
 
     /// <summary>
     /// Any glyph, with each layer inked for the scale over <paramref name="page"/>: a 1 DIP
@@ -294,7 +292,7 @@ internal static class ZuneGlyphs
     /// except in high contrast.
     /// </summary>
     public static Element Draw(
-        ZuneGlyph glyph,
+        BassoonGlyph glyph,
         PixelSnap px,
         Color color,
         Color page,
@@ -327,11 +325,11 @@ internal static class ZuneGlyphs
                 GlyphLayer.Fill => fillColor ?? page,
                 GlyphLayer.Hair => Stroke(color, page, highContrast ? 1 : px.StrokeInk(1), overPicture),
                 GlyphLayer.Bold => Stroke(color, page, highContrast ? 1 : px.StrokeInk(2), overPicture),
-                GlyphLayer.Corner => Stroke(color, page, highContrast ? 0 : ZuneMetrics.CutCornerInk * px.StrokeInk(1), overPicture),
+                GlyphLayer.Corner => Stroke(color, page, highContrast ? 0 : BassoonMetrics.CutCornerInk * px.StrokeInk(1), overPicture),
                 _ => color,
             };
             paths[i] = (Path2D() with { PathDataString = Markup(glyph, px, layer, ox, oy), FillRule = FillRule.Nonzero })
-                .Fill(ZuneBrushes.Solid(fill))
+                .Fill(BassoonBrushes.Solid(fill))
                 .Width(width)
                 .Height(height)
                 .IsHitTestVisible(false)
@@ -348,8 +346,8 @@ internal static class ZuneGlyphs
 
     private static Color Stroke(Color color, Color page, double strength, bool overPicture)
         => overPicture
-            ? ZuneColors.WithAlpha(color, (byte)Math.Clamp(Math.Round(color.A * strength, MidpointRounding.AwayFromZero), 0, 255))
-            : ZuneColors.Ink(color, page, strength);
+            ? BassoonColors.WithAlpha(color, (byte)Math.Clamp(Math.Round(color.A * strength, MidpointRounding.AwayFromZero), 0, 255))
+            : BassoonColors.Ink(color, page, strength);
 
     /// <summary>
     /// A filled rectangle at its exact page position, which may be fractional. Layout puts the
@@ -362,7 +360,7 @@ internal static class ZuneGlyphs
         var (y, oy) = px.Split(top);
         var markup = new GlyphBuilder(px, ox, oy).ExactRect(0, 0, width, height).ToString();
         return (Path2D() with { PathDataString = markup, FillRule = FillRule.Nonzero })
-            .Fill(ZuneBrushes.Solid(color))
+            .Fill(BassoonBrushes.Solid(color))
             .Width(Math.Ceiling(((width + ox) * px.Scale) + 1) / px.Scale)
             .Height(Math.Ceiling(((height + oy) * px.Scale) + 1) / px.Scale)
             .IsHitTestVisible(false)
@@ -378,7 +376,7 @@ internal static class ZuneGlyphs
     public static Element Bars(PixelSnap px, double left, double bottom, IReadOnlyList<double> heights, Color color)
     {
         var tallest = heights.Max();
-        var width = ((heights.Count - 1) * ZuneMetrics.EqualizerBarPitch) + ZuneMetrics.EqualizerBarWidth;
+        var width = ((heights.Count - 1) * BassoonMetrics.EqualizerBarPitch) + BassoonMetrics.EqualizerBarWidth;
         var (x, ox) = px.Split(left);
         var (y, oy) = px.Split(bottom - tallest);
         var builder = new GlyphBuilder(px, ox, oy);
@@ -386,12 +384,12 @@ internal static class ZuneGlyphs
         {
             if (heights[n] > 0)
             {
-                builder.ExactRect(n * ZuneMetrics.EqualizerBarPitch, tallest - heights[n], ZuneMetrics.EqualizerBarWidth, heights[n]);
+                builder.ExactRect(n * BassoonMetrics.EqualizerBarPitch, tallest - heights[n], BassoonMetrics.EqualizerBarWidth, heights[n]);
             }
         }
 
         return (Path2D() with { PathDataString = builder.ToString(), FillRule = FillRule.Nonzero })
-            .Fill(ZuneBrushes.Solid(color))
+            .Fill(BassoonBrushes.Solid(color))
             .Width(Math.Ceiling(((width + ox) * px.Scale) + 1) / px.Scale)
             .Height(Math.Ceiling(((tallest + oy) * px.Scale) + 1) / px.Scale)
             .IsHitTestVisible(false)
@@ -405,57 +403,57 @@ internal static class ZuneGlyphs
     /// and a snapped edge can end up to half a pixel past it. A shape clips to its box, so a
     /// glyph placed on a canvas can take this box instead of its design size.
     /// </summary>
-    public static (double Width, double Height) InkBox(ZuneGlyph glyph, PixelSnap px, double ox, double oy)
+    public static (double Width, double Height) InkBox(BassoonGlyph glyph, PixelSnap px, double ox, double oy)
     {
         var (width, height) = Size(glyph);
         return (Math.Ceiling(((width + ox) * px.Scale) + 1) / px.Scale, Math.Ceiling(((height + oy) * px.Scale) + 1) / px.Scale);
     }
 
-    private static void Build(ZuneGlyph glyph, GlyphLayer layer, GlyphBuilder b)
+    private static void Build(BassoonGlyph glyph, GlyphLayer layer, GlyphBuilder b)
     {
         switch (glyph)
         {
-            case ZuneGlyph.BackRing:
+            case BassoonGlyph.BackRing:
             {
-                var c = ZuneMetrics.BackSize / 2;
-                b.Ring(c, c, ZuneMetrics.BackRingOuter, ZuneMetrics.BackRingOuter - ZuneMetrics.BackRingInner);
+                var c = BassoonMetrics.BackSize / 2;
+                b.Ring(c, c, BassoonMetrics.BackRingOuter, BassoonMetrics.BackRingOuter - BassoonMetrics.BackRingInner);
                 break;
             }
 
             // Not snapped: the 1.5 DIP shaft shares two pixel rows, which is what makes it read
             // lighter than the arms.
-            case ZuneGlyph.BackArrow:
-                b.Polygon(ZuneMetrics.BackArrowOutline);
+            case BassoonGlyph.BackArrow:
+                b.Polygon(BassoonMetrics.BackArrowOutline);
                 break;
 
-            case ZuneGlyph.NowPlayingBackRing:
-                b.Ring(ZuneNowPlaying.BackRingCentreX, ZuneNowPlaying.BackRingCentreY,
-                    ZuneNowPlaying.BackRingOuter, ZuneNowPlaying.BackRingStroke);
+            case BassoonGlyph.NowPlayingBackRing:
+                b.Ring(BassoonNowPlaying.BackRingCentreX, BassoonNowPlaying.BackRingCentreY,
+                    BassoonNowPlaying.BackRingOuter, BassoonNowPlaying.BackRingStroke);
                 break;
 
-            case ZuneGlyph.NowPlayingBackArrow:
-                b.Polygon(ZuneNowPlaying.BackArrowOutline);
+            case BassoonGlyph.NowPlayingBackArrow:
+                b.Polygon(BassoonNowPlaying.BackArrowOutline);
                 break;
 
             // The bullets start on a fraction and the lines end on one; both are left to
             // anti-aliasing, as measured. The rows are whole.
-            case ZuneGlyph.QueueToggle:
-                for (var row = 0; row < ZuneNowPlaying.QueueToggleLineEnds.Length; row++)
+            case BassoonGlyph.QueueToggle:
+                for (var row = 0; row < BassoonNowPlaying.QueueToggleLineEnds.Length; row++)
                 {
-                    var y = row * ZuneNowPlaying.QueueToggleRowPitch;
-                    var lineLeft = ZuneNowPlaying.QueueToggleBullet + ZuneNowPlaying.QueueToggleLineGap;
-                    b.ExactRect(0, y, ZuneNowPlaying.QueueToggleBullet, ZuneNowPlaying.QueueToggleRowHeight);
-                    b.ExactRect(lineLeft, y, ZuneNowPlaying.QueueToggleLineEnds[row] - lineLeft, ZuneNowPlaying.QueueToggleRowHeight);
+                    var y = row * BassoonNowPlaying.QueueToggleRowPitch;
+                    var lineLeft = BassoonNowPlaying.QueueToggleBullet + BassoonNowPlaying.QueueToggleLineGap;
+                    b.ExactRect(0, y, BassoonNowPlaying.QueueToggleBullet, BassoonNowPlaying.QueueToggleRowHeight);
+                    b.ExactRect(lineLeft, y, BassoonNowPlaying.QueueToggleLineEnds[row] - lineLeft, BassoonNowPlaying.QueueToggleRowHeight);
                 }
 
                 break;
 
-            case ZuneGlyph.FullScreen:
+            case BassoonGlyph.FullScreen:
             {
-                const double w = ZuneNowPlaying.FullScreenWidth;
-                const double h = ZuneNowPlaying.FullScreenHeight;
-                const double arm = ZuneNowPlaying.FullScreenArm;
-                const double inset = ZuneNowPlaying.FullScreenInset;
+                const double w = BassoonNowPlaying.FullScreenWidth;
+                const double h = BassoonNowPlaying.FullScreenHeight;
+                const double arm = BassoonNowPlaying.FullScreenArm;
+                const double inset = BassoonNowPlaying.FullScreenInset;
                 b.Rect(0, 0, arm, 1).Rect(0, 1, 1, arm - 1);
                 b.Rect(w - arm, 0, arm, 1).Rect(w - 1, 1, 1, arm - 1);
                 b.Rect(0, h - 1, arm, 1).Rect(0, h - arm, 1, arm - 1);
@@ -465,222 +463,217 @@ internal static class ZuneGlyphs
                 break;
             }
 
-            case ZuneGlyph.NowPlayingClose:
+            case BassoonGlyph.NowPlayingClose:
             {
-                const double c = ZuneNowPlaying.CloseBox / 2;
-                const double r = ZuneNowPlaying.CloseReach;
-                FlatBar(b, c - r, c - r, c + r, c + r, ZuneNowPlaying.CloseStroke);
-                FlatBar(b, c + r, c - r, c - r, c + r, ZuneNowPlaying.CloseStroke);
+                const double c = BassoonNowPlaying.CloseBox / 2;
+                const double r = BassoonNowPlaying.CloseReach;
+                FlatBar(b, c - r, c - r, c + r, c + r, BassoonNowPlaying.CloseStroke);
+                FlatBar(b, c + r, c - r, c - r, c + r, BassoonNowPlaying.CloseStroke);
                 break;
             }
 
-            case ZuneGlyph.CaptionMini:
+            case BassoonGlyph.CaptionMini:
                 MiniFront(b, layer, 8.5);
                 break;
 
-            case ZuneGlyph.CaptionMiniTall:
+            case BassoonGlyph.CaptionMiniTall:
                 MiniFront(b, layer, 9.5);
                 break;
 
-            case ZuneGlyph.CaptionMiniBack:
+            case BassoonGlyph.CaptionMiniBack:
                 MiniBack(b, layer);
                 break;
 
-            case ZuneGlyph.CaptionMinimize:
+            case BassoonGlyph.CaptionMinimize:
                 b.HStroke(0, 7, 1, 2);
                 break;
 
-            case ZuneGlyph.CaptionMaximize:
+            case BassoonGlyph.CaptionMaximize:
                 Window(b, layer, 0.5, 1, 8.5, 7.5);
                 break;
 
-            case ZuneGlyph.CaptionRestore:
+            case BassoonGlyph.CaptionRestore:
                 Restore(b, layer);
                 break;
 
-            case ZuneGlyph.CaptionClose:
+            case BassoonGlyph.CaptionClose:
                 CloseCross(b);
                 break;
 
-            case ZuneGlyph.Search:
+            case BassoonGlyph.Search:
                 // A lens up and to the right, its handle running down to the left.
                 b.Ring(10.87, 7.13, 5.75, 2);
                 b.Bar(6.98, 11.02, 2.67, 15.33, 3);
                 break;
 
-            case ZuneGlyph.SearchFrame:
-                CutFrame(b, layer, ZuneMetrics.SearchWidth, ZuneMetrics.SearchHeight);
+            case BassoonGlyph.SearchFrame:
+                CutFrame(b, layer, BassoonMetrics.SearchWidth, BassoonMetrics.SearchHeight);
                 break;
 
-            case ZuneGlyph.ResizeGrip:
+            case BassoonGlyph.ResizeGrip:
                 // Six plus signs in a 3-2-1 triangle against the bottom-right corner. The two
                 // bars of each plus overlap in its centre square, which nonzero fills once.
-                foreach (var (fromRight, fromBottom) in ZuneMetrics.GripPluses)
+                foreach (var (fromRight, fromBottom) in BassoonMetrics.GripPluses)
                 {
-                    var x = ZuneMetrics.GripBox - fromRight;
-                    var y = ZuneMetrics.GripBox - fromBottom;
+                    var x = BassoonMetrics.GripBox - fromRight;
+                    var y = BassoonMetrics.GripBox - fromBottom;
                     b.Rect(x - 1, y, 3, 1);
                     b.Rect(x, y - 1, 1, 3);
                 }
 
                 break;
 
-            case ZuneGlyph.Avatar:
-                b.Circle(10, 6.5, 4);
-                b.Dome(10, 20, 7.5);
-                break;
-
-            case ZuneGlyph.Device:
+            case BassoonGlyph.Device:
             {
                 // A rounded frame with a dock line near its foot: three runs, the middle one a
                 // row lower. The runs reach in from the frame's inner edges.
-                const double left = ZuneMetrics.DeviceLeft;
-                const double top = ZuneMetrics.DeviceTopFromBottom;
-                const double y = top - ZuneMetrics.DeviceDockTopFromBottom + 0.5;
-                const double middleY = top - ZuneMetrics.DeviceDockMiddleTopFromBottom + 0.5;
-                b.RoundFrame(0, 0, ZuneMetrics.DeviceWidth, ZuneMetrics.DeviceHeight, ZuneMetrics.DeviceCornerRadius, 1);
-                b.HStroke(ZuneMetrics.DeviceDockLeft - left, ZuneMetrics.DeviceDockMiddleLeft - left, y, 1);
-                b.HStroke(ZuneMetrics.DeviceDockMiddleLeft - left, ZuneMetrics.DeviceDockMiddleRight - left, middleY, 1);
-                b.HStroke(ZuneMetrics.DeviceDockMiddleRight - left, ZuneMetrics.DeviceDockRight - left, y, 1);
+                const double left = BassoonMetrics.DeviceLeft;
+                const double top = BassoonMetrics.DeviceTopFromBottom;
+                const double y = top - BassoonMetrics.DeviceDockTopFromBottom + 0.5;
+                const double middleY = top - BassoonMetrics.DeviceDockMiddleTopFromBottom + 0.5;
+                b.RoundFrame(0, 0, BassoonMetrics.DeviceWidth, BassoonMetrics.DeviceHeight, BassoonMetrics.DeviceCornerRadius, 1);
+                b.HStroke(BassoonMetrics.DeviceDockLeft - left, BassoonMetrics.DeviceDockMiddleLeft - left, y, 1);
+                b.HStroke(BassoonMetrics.DeviceDockMiddleLeft - left, BassoonMetrics.DeviceDockMiddleRight - left, middleY, 1);
+                b.HStroke(BassoonMetrics.DeviceDockMiddleRight - left, BassoonMetrics.DeviceDockRight - left, y, 1);
                 break;
             }
 
-            case ZuneGlyph.DiscOuter:
-            case ZuneGlyph.DiscMiddle:
-            case ZuneGlyph.DiscInner:
+            case BassoonGlyph.DiscOuter:
+            case BassoonGlyph.DiscMiddle:
+            case BassoonGlyph.DiscInner:
             {
                 // Three rings on one centre, each its own glyph so each takes its own grey. The
                 // radii run to the middle of a 1 DIP stroke.
-                const double c = ZuneMetrics.DiscBox / 2;
+                const double c = BassoonMetrics.DiscBox / 2;
                 var r = glyph switch
                 {
-                    ZuneGlyph.DiscOuter => ZuneMetrics.DiscOuterRadius,
-                    ZuneGlyph.DiscMiddle => ZuneMetrics.DiscMiddleRadius,
-                    _ => ZuneMetrics.DiscInnerRadius,
+                    BassoonGlyph.DiscOuter => BassoonMetrics.DiscOuterRadius,
+                    BassoonGlyph.DiscMiddle => BassoonMetrics.DiscMiddleRadius,
+                    _ => BassoonMetrics.DiscInnerRadius,
                 };
                 b.Ring(c, c, r + 0.5, 1);
                 break;
             }
 
-            case ZuneGlyph.PlaylistOutline:
+            case BassoonGlyph.PlaylistOutline:
                 PlaylistOutline(b);
                 break;
 
-            case ZuneGlyph.PlaylistFold:
+            case BassoonGlyph.PlaylistFold:
             {
                 // The folded-over corner: a run down from the cut's top end and a run in to its
                 // bottom end. Both ends overlap the outline, which is its own layer.
-                const double x = ZuneMetrics.PlaylistWidth - 0.5 - ZuneMetrics.PlaylistFold;
-                const double y = 0.5 + ZuneMetrics.PlaylistFold;
+                const double x = BassoonMetrics.PlaylistWidth - 0.5 - BassoonMetrics.PlaylistFold;
+                const double y = 0.5 + BassoonMetrics.PlaylistFold;
                 b.VStroke(x, 0, y + 0.5, 1);
-                b.HStroke(x - 0.5, ZuneMetrics.PlaylistWidth, y, 1);
+                b.HStroke(x - 0.5, BassoonMetrics.PlaylistWidth, y, 1);
                 break;
             }
 
-            case ZuneGlyph.PlaylistLines:
+            case BassoonGlyph.PlaylistLines:
             {
                 // Three list lines, each with a bullet, measured from the page's corner.
-                const double left = ZuneMetrics.PlaylistLeft;
-                const double top = ZuneMetrics.PlaylistTopFromBottom;
-                for (var i = 0; i < ZuneMetrics.PlaylistLineRights.Length; i++)
+                const double left = BassoonMetrics.PlaylistLeft;
+                const double top = BassoonMetrics.PlaylistTopFromBottom;
+                for (var i = 0; i < BassoonMetrics.PlaylistLineRights.Length; i++)
                 {
-                    var y = top - ZuneMetrics.PlaylistLineTopsFromBottom[i];
-                    var right = ZuneMetrics.PlaylistLineRights[i];
-                    b.Rect(ZuneMetrics.PlaylistBulletLeft - left, y, ZuneMetrics.PlaylistBulletWidth, ZuneMetrics.PlaylistLineHeight);
-                    b.Rect(ZuneMetrics.PlaylistLineLeft - left, y, right - ZuneMetrics.PlaylistLineLeft, ZuneMetrics.PlaylistLineHeight);
+                    var y = top - BassoonMetrics.PlaylistLineTopsFromBottom[i];
+                    var right = BassoonMetrics.PlaylistLineRights[i];
+                    b.Rect(BassoonMetrics.PlaylistBulletLeft - left, y, BassoonMetrics.PlaylistBulletWidth, BassoonMetrics.PlaylistLineHeight);
+                    b.Rect(BassoonMetrics.PlaylistLineLeft - left, y, right - BassoonMetrics.PlaylistLineLeft, BassoonMetrics.PlaylistLineHeight);
                 }
 
                 break;
             }
 
-            case ZuneGlyph.SkipRing:
+            case BassoonGlyph.SkipRing:
             {
-                var r = ZuneMetrics.SkipSize / 2;
-                b.Ring(r, r, r, ZuneMetrics.SkipRingStroke);
+                var r = BassoonMetrics.SkipSize / 2;
+                b.Ring(r, r, r, BassoonMetrics.SkipRingStroke);
                 break;
             }
 
-            case ZuneGlyph.PlayRing:
+            case BassoonGlyph.PlayRing:
             {
-                var r = ZuneMetrics.PlaySize / 2;
-                b.Ring(r, r, r, ZuneMetrics.PlayRingStroke);
+                var r = BassoonMetrics.PlaySize / 2;
+                b.Ring(r, r, r, BassoonMetrics.PlayRingStroke);
                 break;
             }
 
-            case ZuneGlyph.Previous:
-            case ZuneGlyph.Next:
+            case BassoonGlyph.Previous:
+            case BassoonGlyph.Next:
             {
                 // Two solid triangles, tip to base. Previous is the mirror of next about the
                 // ring's centre. Their edges are left to anti-aliasing, like the rings.
-                var c = ZuneMetrics.SkipSize / 2;
-                var top = c + ZuneMetrics.SkipGlyphCentreY - (ZuneMetrics.SkipTriangleHeight / 2);
-                var bottom = top + ZuneMetrics.SkipTriangleHeight;
+                var c = BassoonMetrics.SkipSize / 2;
+                var top = c + BassoonMetrics.SkipGlyphCentreY - (BassoonMetrics.SkipTriangleHeight / 2);
+                var bottom = top + BassoonMetrics.SkipTriangleHeight;
                 var mid = (top + bottom) / 2;
-                var sign = glyph == ZuneGlyph.Next ? 1 : -1;
+                var sign = glyph == BassoonGlyph.Next ? 1 : -1;
                 for (var n = 0; n < 2; n++)
                 {
                     var (baseX, tipX) = n == 0
-                        ? (ZuneMetrics.SkipBaseA, ZuneMetrics.SkipTipA)
-                        : (ZuneMetrics.SkipBaseB, ZuneMetrics.SkipTipB);
+                        ? (BassoonMetrics.SkipBaseA, BassoonMetrics.SkipTipA)
+                        : (BassoonMetrics.SkipBaseB, BassoonMetrics.SkipTipB);
                     b.Polygon((c + (sign * baseX), top), (c + (sign * tipX), mid), (c + (sign * baseX), bottom));
                 }
 
                 break;
             }
 
-            case ZuneGlyph.Play:
+            case BassoonGlyph.Play:
             {
-                var c = ZuneMetrics.PlaySize / 2;
-                var half = ZuneMetrics.PlayTriangleHalfHeight;
+                var c = BassoonMetrics.PlaySize / 2;
+                var half = BassoonMetrics.PlayTriangleHalfHeight;
                 b.Polygon(
-                    (c + ZuneMetrics.PlayTriangleLeft, c - half),
-                    (c + ZuneMetrics.PlayTriangleRight, c),
-                    (c + ZuneMetrics.PlayTriangleLeft, c + half));
+                    (c + BassoonMetrics.PlayTriangleLeft, c - half),
+                    (c + BassoonMetrics.PlayTriangleRight, c),
+                    (c + BassoonMetrics.PlayTriangleLeft, c + half));
                 break;
             }
 
-            case ZuneGlyph.Pause:
+            case BassoonGlyph.Pause:
             {
                 // Unsnapped: the bars' measured edges fall inside pixels, which is what keeps
                 // them from reading heavier than the rings.
-                var c = ZuneMetrics.PlaySize / 2;
-                var top = c + ZuneMetrics.PauseBarTop;
-                var bottom = top + ZuneMetrics.PauseBarHeight;
+                var c = BassoonMetrics.PlaySize / 2;
+                var top = c + BassoonMetrics.PauseBarTop;
+                var bottom = top + BassoonMetrics.PauseBarHeight;
                 for (var n = 0; n < 2; n++)
                 {
-                    var left = c + ZuneMetrics.PauseBarLeft + (n * ZuneMetrics.PauseBarPitch);
-                    var right = left + ZuneMetrics.PauseBarWidth;
+                    var left = c + BassoonMetrics.PauseBarLeft + (n * BassoonMetrics.PauseBarPitch);
+                    var right = left + BassoonMetrics.PauseBarWidth;
                     b.Polygon((left, top), (right, top), (right, bottom), (left, bottom));
                 }
 
                 break;
             }
 
-            case ZuneGlyph.Repeat:
+            case BassoonGlyph.Repeat:
             {
                 // An open ring with an arrowhead at the start of its arc, left to anti-aliasing.
-                const double cx = ZuneMetrics.RepeatBoxFromRight - ZuneMetrics.RepeatCentreFromRight;
-                const double cy = ZuneMetrics.RepeatBoxFromBottom - ZuneMetrics.RepeatCentreFromBottom;
-                const double half = ZuneMetrics.RepeatStroke / 2;
-                const double start = ZuneMetrics.RepeatArcStart;
-                var head = ZuneMetrics.RepeatHead;
-                b.ArcBand(cx, cy, ZuneMetrics.RepeatRadius - half, ZuneMetrics.RepeatRadius + half, start, start + ZuneMetrics.RepeatArcSweep);
+                const double cx = BassoonMetrics.RepeatBoxFromRight - BassoonMetrics.RepeatCentreFromRight;
+                const double cy = BassoonMetrics.RepeatBoxFromBottom - BassoonMetrics.RepeatCentreFromBottom;
+                const double half = BassoonMetrics.RepeatStroke / 2;
+                const double start = BassoonMetrics.RepeatArcStart;
+                var head = BassoonMetrics.RepeatHead;
+                b.ArcBand(cx, cy, BassoonMetrics.RepeatRadius - half, BassoonMetrics.RepeatRadius + half, start, start + BassoonMetrics.RepeatArcSweep);
                 b.Polygon((cx + head[0].X, cy + head[0].Y), (cx + head[1].X, cy + head[1].Y), (cx + head[2].X, cy + head[2].Y));
                 break;
             }
 
-            case ZuneGlyph.Shuffle:
+            case BassoonGlyph.Shuffle:
             {
                 // Two arrows that cross and both point up, mirror images about the box's middle,
                 // with round caps and joins, left to anti-aliasing.
-                const double axis = ZuneMetrics.ShuffleBoxFromRight - ZuneMetrics.ShuffleAxisFromRight;
-                const double foot = ZuneMetrics.ShuffleBoxFromBottom;
-                var shaft = ZuneMetrics.ShuffleShaft;
-                var head = ZuneMetrics.ShuffleHead;
+                const double axis = BassoonMetrics.ShuffleBoxFromRight - BassoonMetrics.ShuffleAxisFromRight;
+                const double foot = BassoonMetrics.ShuffleBoxFromBottom;
+                var shaft = BassoonMetrics.ShuffleShaft;
+                var head = BassoonMetrics.ShuffleHead;
                 foreach (var side in (ReadOnlySpan<double>)[1, -1])
                 {
                     b.RoundPolyline(
-                        ZuneMetrics.ShuffleStroke,
+                        BassoonMetrics.ShuffleStroke,
                         (axis + (side * shaft[0].X), foot + shaft[0].Y),
                         (axis + (side * shaft[1].X), foot + shaft[1].Y),
                         (axis + (side * shaft[2].X), foot + shaft[2].Y));
@@ -693,17 +686,17 @@ internal static class ZuneGlyphs
                 break;
             }
 
-            case ZuneGlyph.HeaderHeart:
+            case BassoonGlyph.HeaderHeart:
                 // The header's heart is filled, with fuller, narrower lobes, a shallower dip and
                 // lower sides than the row and bar hearts. It sits a fraction of a DIP inside its
                 // element, and its curves are flattened finely so the small lobes keep the edge
                 // coverage of the true curve.
                 Heart(
                     b,
-                    ZuneMetrics.HeaderHeartInsetX,
-                    ZuneMetrics.HeaderHeartInsetY,
-                    ZuneMetrics.HeaderHeartWidth,
-                    ZuneMetrics.HeaderHeartHeight,
+                    BassoonMetrics.HeaderHeartInsetX,
+                    BassoonMetrics.HeaderHeartInsetY,
+                    BassoonMetrics.HeaderHeartWidth,
+                    BassoonMetrics.HeaderHeartHeight,
                     side: 0.75,
                     shoulder: 0.3,
                     notch: 0.46,
@@ -711,105 +704,105 @@ internal static class ZuneGlyphs
                     lobe: 0.2);
                 break;
 
-            case ZuneGlyph.RowHeart:
+            case BassoonGlyph.RowHeart:
                 // A 1 DIP outline, inset by half its width to stay inside the box.
                 b.ClosedStroke(1, h => Heart(h, 0.5, 0.5, 11, 9));
                 break;
 
-            case ZuneGlyph.BarHeart:
+            case BassoonGlyph.BarHeart:
                 // An outline like the row heart's, inset by half its width.
-                b.ClosedStroke(1, h => Heart(h, 0.5, 0.5, ZuneMetrics.BarHeartWidth, ZuneMetrics.BarHeartHeight));
+                b.ClosedStroke(1, h => Heart(h, 0.5, 0.5, BassoonMetrics.BarHeartWidth, BassoonMetrics.BarHeartHeight));
                 break;
 
-            case ZuneGlyph.AlbumHeart:
+            case BassoonGlyph.AlbumHeart:
                 // Now Playing's heart is an outline cut from two straight-edged figures: the inner
                 // one winds the other way, so it is a hole.
-                b.Polygon(Offset(ZuneNowPlaying.HeartOutline, ZuneNowPlaying.HeartReachLeft, ZuneNowPlaying.HeartReachUp));
-                b.Polygon(hole: true, Offset(ZuneNowPlaying.HeartHole, ZuneNowPlaying.HeartReachLeft, ZuneNowPlaying.HeartReachUp));
+                b.Polygon(Offset(BassoonNowPlaying.HeartOutline, BassoonNowPlaying.HeartReachLeft, BassoonNowPlaying.HeartReachUp));
+                b.Polygon(hole: true, Offset(BassoonNowPlaying.HeartHole, BassoonNowPlaying.HeartReachLeft, BassoonNowPlaying.HeartReachUp));
                 break;
 
-            case ZuneGlyph.QueueHeart:
+            case BassoonGlyph.QueueHeart:
             {
-                const double half = ZuneNowPlaying.QueueHeartStroke / 2;
+                const double half = BassoonNowPlaying.QueueHeartStroke / 2;
                 b.ClosedStroke(
-                    ZuneNowPlaying.QueueHeartStroke,
-                    h => Heart(h, half, half, ZuneNowPlaying.QueueHeartWidth, ZuneNowPlaying.QueueHeartHeight));
+                    BassoonNowPlaying.QueueHeartStroke,
+                    h => Heart(h, half, half, BassoonNowPlaying.QueueHeartWidth, BassoonNowPlaying.QueueHeartHeight));
                 break;
             }
 
-            case ZuneGlyph.AlbumHeartRing:
-                RoundButton(b, ZuneNowPlaying.HeartRingSize, ZuneNowPlaying.HeartRingStroke, ring: true);
+            case BassoonGlyph.AlbumHeartRing:
+                RoundButton(b, BassoonNowPlaying.HeartRingSize, BassoonNowPlaying.HeartRingStroke, ring: true);
                 break;
 
-            case ZuneGlyph.AlbumHeartDisc:
-                RoundButton(b, ZuneNowPlaying.HeartRingSize, ZuneNowPlaying.HeartRingStroke, ring: false);
+            case BassoonGlyph.AlbumHeartDisc:
+                RoundButton(b, BassoonNowPlaying.HeartRingSize, BassoonNowPlaying.HeartRingStroke, ring: false);
                 break;
 
-            case ZuneGlyph.QueueHeartRing:
-                RoundButton(b, ZuneNowPlaying.QueueHeartRingSize, ZuneNowPlaying.QueueHeartRingStroke, ring: true);
+            case BassoonGlyph.QueueHeartRing:
+                RoundButton(b, BassoonNowPlaying.QueueHeartRingSize, BassoonNowPlaying.QueueHeartRingStroke, ring: true);
                 break;
 
-            case ZuneGlyph.QueueHeartDisc:
-                RoundButton(b, ZuneNowPlaying.QueueHeartRingSize, ZuneNowPlaying.QueueHeartRingStroke, ring: false);
+            case BassoonGlyph.QueueHeartDisc:
+                RoundButton(b, BassoonNowPlaying.QueueHeartRingSize, BassoonNowPlaying.QueueHeartRingStroke, ring: false);
                 break;
 
-            case ZuneGlyph.QueuePill:
-                b.ExactRoundRect(0, 0, ZuneNowPlaying.QueuePillWidth, ZuneNowPlaying.QueuePillHeight, ZuneNowPlaying.QueuePillRadius);
+            case BassoonGlyph.QueuePill:
+                b.ExactRoundRect(0, 0, BassoonNowPlaying.QueuePillWidth, BassoonNowPlaying.QueuePillHeight, BassoonNowPlaying.QueuePillRadius);
                 break;
 
-            case ZuneGlyph.QueueBox:
+            case BassoonGlyph.QueueBox:
             {
                 // The box and the pointer under it are one figure, so their shared edge has no seam.
-                const double w = ZuneNowPlaying.QueueWidth;
-                const double h = ZuneNowPlaying.QueueHeight;
-                const double c = ZuneNowPlaying.QueuePointerCentre;
-                const double half = ZuneNowPlaying.QueuePointerHalfWidth;
+                const double w = BassoonNowPlaying.QueueWidth;
+                const double h = BassoonNowPlaying.QueueHeight;
+                const double c = BassoonNowPlaying.QueuePointerCentre;
+                const double half = BassoonNowPlaying.QueuePointerHalfWidth;
                 b.Polygon(
-                    (0, 0), (w, 0), (w, h), (c + half, h), (c, h + ZuneNowPlaying.QueuePointerDepth), (c - half, h), (0, h));
+                    (0, 0), (w, 0), (w, h), (c + half, h), (c, h + BassoonNowPlaying.QueuePointerDepth), (c - half, h), (0, h));
                 break;
             }
 
-            case ZuneGlyph.HeaderDevice:
+            case BassoonGlyph.HeaderDevice:
                 HeaderDevice(b);
                 break;
 
             // Three crisp 1-DIP rows, 1, 3 and 5 wide.
-            case ZuneGlyph.ScrollUp:
+            case BassoonGlyph.ScrollUp:
                 b.Rect(2, 0, 1, 1).Rect(1, 1, 3, 1).Rect(0, 2, 5, 1);
                 break;
 
-            case ZuneGlyph.ScrollDown:
+            case BassoonGlyph.ScrollDown:
                 b.Rect(0, 0, 5, 1).Rect(1, 1, 3, 1).Rect(2, 2, 1, 1);
                 break;
 
-            case ZuneGlyph.SortUp:
+            case BassoonGlyph.SortUp:
                 b.Rect(3, 0, 1, 1).Rect(2, 1, 3, 1).Rect(1, 2, 5, 1).Rect(0, 3, 7, 1);
                 break;
 
-            case ZuneGlyph.TilePlay:
+            case BassoonGlyph.TilePlay:
             {
-                var cx = ZuneMetrics.TilePlayCentreX;
-                var cy = ZuneMetrics.TilePlayCentreY;
-                var half = ZuneMetrics.TilePlayTriangleHeight / 2;
-                var left = cx - ZuneMetrics.TilePlayTriangleLeft;
-                b.Ring(cx, cy, ZuneMetrics.TilePlayRadius, 1);
-                b.Polygon((left, cy - half), (cx + ZuneMetrics.TilePlayTriangleRight, cy), (left, cy + half));
+                var cx = BassoonMetrics.TilePlayCentreX;
+                var cy = BassoonMetrics.TilePlayCentreY;
+                var half = BassoonMetrics.TilePlayTriangleHeight / 2;
+                var left = cx - BassoonMetrics.TilePlayTriangleLeft;
+                b.Ring(cx, cy, BassoonMetrics.TilePlayRadius, 1);
+                b.Polygon((left, cy - half), (cx + BassoonMetrics.TilePlayTriangleRight, cy), (left, cy + half));
                 break;
             }
 
-            case ZuneGlyph.Speaker:
-            case ZuneGlyph.SpeakerWaves:
+            case BassoonGlyph.Speaker:
+            case BassoonGlyph.SpeakerWaves:
                 b.Rect(0, 4, 3, 4);
                 b.Polygon((2.5, 4), (7, 0.5), (7, 11.5), (2.5, 8));
                 b.ArcBand(7, 6, 2.25, 3.5, -50, 50);
-                if (glyph == ZuneGlyph.SpeakerWaves)
+                if (glyph == BassoonGlyph.SpeakerWaves)
                 {
                     b.ArcBand(7, 6, 4.75, 6, -50, 50);
                 }
 
                 break;
 
-            case ZuneGlyph.VolumeSpeaker:
+            case BassoonGlyph.VolumeSpeaker:
                 // The cone, then two 1-DIP waves about its mouth with flat ends.
                 b.Polygon((0, 5), (3.5, 5), (6.83, 1.67), (6.83, 14.33), (3.5, 11), (0, 11));
                 b.ArcBand(6.83, 8, 4.0, 5.0, -52, 52);
@@ -1056,9 +1049,9 @@ internal static class ZuneGlyphs
     /// </summary>
     private static void PlaylistOutline(GlyphBuilder b)
     {
-        const double radius = ZuneMetrics.PlaylistCornerRadius;
-        const double right = ZuneMetrics.PlaylistWidth - 0.5;
-        const double bottom = ZuneMetrics.PlaylistHeight - 0.5;
+        const double radius = BassoonMetrics.PlaylistCornerRadius;
+        const double right = BassoonMetrics.PlaylistWidth - 0.5;
+        const double bottom = BassoonMetrics.PlaylistHeight - 0.5;
 
         // Each side's outer and inner edges, on device pixels.
         var left0 = b.StartX(0.5, 1);
@@ -1080,7 +1073,7 @@ internal static class ZuneGlyphs
         var inner = radius - half;
 
         // The cut's centre line is y = x + cut; its edges sit half a stroke either side of it.
-        var cut = ((top0 + top1) / 2) - (((right0 + right1) / 2) - ZuneMetrics.PlaylistFold);
+        var cut = ((top0 + top1) / 2) - (((right0 + right1) / 2) - BassoonMetrics.PlaylistFold);
         var reach = half * Math.Sqrt(2);
 
         b.Move(left0, cornerTop);
@@ -1113,14 +1106,14 @@ internal static class ZuneGlyphs
     /// </summary>
     private static void HeaderDevice(GlyphBuilder b)
     {
-        const double w = ZuneMetrics.HeaderDeviceWidth;
-        const double h = ZuneMetrics.HeaderDeviceHeight;
-        const double r = ZuneMetrics.HeaderDeviceHoleRadius;
-        const double cy = ZuneMetrics.HeaderDeviceHoleCentreY;
-        const double padTop = h - ZuneMetrics.HeaderDevicePad;
+        const double w = BassoonMetrics.HeaderDeviceWidth;
+        const double h = BassoonMetrics.HeaderDeviceHeight;
+        const double r = BassoonMetrics.HeaderDeviceHoleRadius;
+        const double cy = BassoonMetrics.HeaderDeviceHoleCentreY;
+        const double padTop = h - BassoonMetrics.HeaderDevicePad;
         var cx = w / 2;
 
-        b.ExactRoundRect(0, 0, w, h, ZuneMetrics.HeaderDeviceCornerRadius);
+        b.ExactRoundRect(0, 0, w, h, BassoonMetrics.HeaderDeviceCornerRadius);
 
         // Counter-clockwise: down the left side, along the pad's top, round the bottom of the
         // hole and back up the right side.

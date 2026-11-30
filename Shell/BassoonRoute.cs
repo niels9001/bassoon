@@ -1,7 +1,7 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>The pages the top pivots and the bar switch between. These are the shell's routes.</summary>
-internal enum ZunePage
+internal enum BassoonPage
 {
     Quickplay,
     Collection,

@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>A pane's scrollbar. Offsets are in whole rows (list rows or tile rows).</summary>
 internal sealed record PaneScrollbarProps
@@ -57,8 +57,8 @@ internal sealed class PaneScrollbar : Component<PaneScrollbarProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
         var drag = UseMemo(() => new Drag());
         var max = MaxOffset(p.Visible, p.Total);
         if (max == 0)
@@ -67,8 +67,8 @@ internal sealed class PaneScrollbar : Component<PaneScrollbarProps>
         }
 
         var offset = Math.Clamp(p.Offset, 0, max);
-        var trackTop = px.Snap(ZuneMetrics.ScrollThumbTop);
-        var trackBottom = px.Snap(p.Height - (p.TrackBottomFromBottom ?? ZuneMetrics.ScrollTrackBottomFromBottom));
+        var trackTop = px.Snap(BassoonMetrics.ScrollThumbTop);
+        var trackBottom = px.Snap(p.Height - (p.TrackBottomFromBottom ?? BassoonMetrics.ScrollTrackBottomFromBottom));
         var track = Math.Max(0, trackBottom - trackTop);
 
         // Every edge sits on a whole device pixel. The length is snapped once, so it holds while
@@ -76,23 +76,23 @@ internal sealed class PaneScrollbar : Component<PaneScrollbarProps>
         var length = Math.Min(track, px.Snap(ThumbLength(track, p)));
         var travel = track - length;
         var thumbTop = px.Snap(trackTop + (travel * offset / max));
-        var left = ZuneMetrics.ScrollbarLeft(p.PaneRight);
+        var left = BassoonMetrics.ScrollbarLeft(p.PaneRight);
         var x0 = px.Snap(left);
-        var x1 = px.Snap(left + ZuneMetrics.ScrollThumbWidth);
+        var x1 = px.Snap(left + BassoonMetrics.ScrollThumbWidth);
         var thumb = Rectangle()
-            .Paint(ZuneBrushes.Solid(palette.ScrollThumb))
+            .Paint(BassoonBrushes.Solid(palette.ScrollThumb))
             .Width(x1 - x0)
             .Height(length)
             .Canvas(x0, thumbTop)
             .IsHitTestVisible(false);
 
-        var arrowLeft = px.Snap(x0 + ZuneMetrics.ScrollArrowInset);
-        var downTop = px.Snap(p.Height - (p.DownFromBottom ?? ZuneMetrics.ScrollDownFromBottom));
-        var up = Arrow(ZuneGlyph.ScrollUp, px, palette, arrowLeft, px.Snap(ZuneMetrics.ScrollUpTop));
-        var down = Arrow(ZuneGlyph.ScrollDown, px, palette, arrowLeft, downTop);
+        var arrowLeft = px.Snap(x0 + BassoonMetrics.ScrollArrowInset);
+        var downTop = px.Snap(p.Height - (p.DownFromBottom ?? BassoonMetrics.ScrollDownFromBottom));
+        var up = Arrow(BassoonGlyph.ScrollUp, px, palette, arrowLeft, px.Snap(BassoonMetrics.ScrollUpTop));
+        var down = Arrow(BassoonGlyph.ScrollDown, px, palette, arrowLeft, downTop);
 
-        var hitTop = px.Snap(ZuneMetrics.ScrollUpTop);
-        var hitBottom = downTop + ZuneMetrics.ScrollArrowHeight;
+        var hitTop = px.Snap(BassoonMetrics.ScrollUpTop);
+        var hitBottom = downTop + BassoonMetrics.ScrollArrowHeight;
 
         void Scroll(int next)
         {
@@ -104,7 +104,7 @@ internal sealed class PaneScrollbar : Component<PaneScrollbarProps>
         }
 
         var hit = Border(null)
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(x1 - x0)
             .Height(hitBottom - hitTop)
             .Canvas(x0, hitTop)
@@ -170,19 +170,19 @@ internal sealed class PaneScrollbar : Component<PaneScrollbarProps>
             ? (p.LengthVisible, p.LengthContent)
             : (p.Visible, (double)p.Total);
         var share = content > 0 ? Math.Clamp(visible / content, 0, 1) : 1;
-        var minimum = ZuneMetrics.ScrollThumbMinimum;
+        var minimum = BassoonMetrics.ScrollThumbMinimum;
         return Math.Min(track, minimum + (Math.Max(0, track - minimum) * share));
     }
 
-    private static Element Arrow(ZuneGlyph glyph, PixelSnap px, ZunePalette palette, double left, double top)
+    private static Element Arrow(BassoonGlyph glyph, PixelSnap px, BassoonPalette palette, double left, double top)
     {
         var (x, ox) = px.Split(left);
         var (y, oy) = px.Split(top);
 
         // The rows snap to device pixels, which at 150 % ends the widest one half a pixel past
         // the 5 x 3 design box, so the arrow takes the box that holds all of its ink.
-        var (width, height) = ZuneGlyphs.InkBox(glyph, px, ox, oy);
-        return ZuneGlyphs.Draw(glyph, px, palette.ScrollArrow, palette.Page, ox, oy, palette.IsHighContrast)
+        var (width, height) = BassoonGlyphs.InkBox(glyph, px, ox, oy);
+        return BassoonGlyphs.Draw(glyph, px, palette.ScrollArrow, palette.Page, ox, oy, palette.IsHighContrast)
             .Width(width)
             .Height(height)
             .Canvas(x, y);

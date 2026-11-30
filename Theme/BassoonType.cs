@@ -6,7 +6,7 @@ using Windows.UI.Text;
 using static Microsoft.UI.Reactor.Factories;
 using Typography = Microsoft.UI.Xaml.Documents.Typography;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// A text style: Segoe UI at one size and weight, optionally upper-cased.
@@ -19,13 +19,13 @@ namespace Zune;
 internal readonly record struct TypeRole(double Size, FontWeight Weight, bool Upper = false)
 {
     /// <summary>Distance from the text element's top to the top of a capital letter.</summary>
-    public double CapTop => (ZuneType.Ascent - ZuneType.CapHeight) * Size;
+    public double CapTop => (BassoonType.Ascent - BassoonType.CapHeight) * Size;
 
     /// <summary>Distance from the text element's top to the baseline.</summary>
-    public double Baseline => ZuneType.Ascent * Size;
+    public double Baseline => BassoonType.Ascent * Size;
 
     /// <summary>The height of one line.</summary>
-    public double LineHeight => ZuneType.LineBox * Size;
+    public double LineHeight => BassoonType.LineBox * Size;
 
     /// <summary>The text element's top that puts the cap top at <paramref name="capTop"/>.</summary>
     public double TopForCapTop(double capTop) => capTop - CapTop;
@@ -46,7 +46,7 @@ internal readonly record struct TypeRole(double Size, FontWeight Weight, bool Up
 /// DIPs and kerning is off, which is how the original spaces its text; see
 /// <see cref="TextMeasure"/>.
 /// </summary>
-internal static class ZuneType
+internal static class BassoonType
 {
     public const string Family = "Segoe UI";
 
@@ -89,8 +89,6 @@ internal static class ZuneType
     public static readonly TypeRole Search = new(11, Bold, Upper: true);
     public static readonly TypeRole SmallLink = new(9, Bold, Upper: true);
     public static readonly TypeRole Tooltip = new(12, Bold);
-    public static readonly TypeRole SignIn = new(12.5, SemiBold, Upper: true);
-    public static readonly TypeRole CreateAccount = new(9.5, SemiBold, Upper: true);
     public static readonly TypeRole Menu = new(14, Regular);
 
     // Bottom bar
@@ -124,15 +122,15 @@ internal static class ZuneType
     /// <summary>
     /// A single line of <paramref name="content"/> in <paramref name="role"/>. When
     /// <paramref name="fadeWidth"/> is set and the text is wider, the text fades out over the last
-    /// <see cref="ZuneMetrics.CaptionFadeWidth"/> DIPs before that width instead of showing an
+    /// <see cref="BassoonMetrics.CaptionFadeWidth"/> DIPs before that width instead of showing an
     /// ellipsis.
     /// </summary>
     public static RichTextBlockElement Text(string content, TypeRole role, Color color, double? fadeWidth = null)
     {
         var spaced = TextMeasure.Layout(role.Cased(content ?? string.Empty), role);
         Brush brush = fadeWidth is { } limit && spaced.Width > limit
-            ? ZuneBrushes.HorizontalFade(color, Math.Max(0, limit - ZuneMetrics.CaptionFadeWidth), limit, spaced.Width)
-            : ZuneBrushes.Solid(color);
+            ? BassoonBrushes.HorizontalFade(color, Math.Max(0, limit - BassoonMetrics.CaptionFadeWidth), limit, spaced.Width)
+            : BassoonBrushes.Solid(color);
         return Text(spaced, role, brush);
     }
 

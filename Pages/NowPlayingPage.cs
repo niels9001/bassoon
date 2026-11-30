@@ -1,7 +1,7 @@
 using System.Numerics;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Now Playing: the playing album in full-window form. The cover mosaic and its wash fill
@@ -13,12 +13,12 @@ internal sealed class NowPlayingPage : Component
 {
     public override Element Render()
     {
-        var palette = UseContext(ZuneContexts.Palette);
-        var library = UseContext(ZuneContexts.Library);
-        var reduced = UseContext(ZuneContexts.ReducedMotion);
+        var palette = UseContext(BassoonContexts.Palette);
+        var library = UseContext(BassoonContexts.Library);
+        var reduced = UseContext(BassoonContexts.ReducedMotion);
         var options = FidelityOptions.Current;
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
         var (windowWidth, windowHeight) = UseExternalStore(client.Subscribe, () => client.Size);
         var (size, setSize) = UseState((Width: 0.0, Height: 0.0));
         var width = size.Width > 0 ? size.Width : windowWidth;
@@ -26,17 +26,17 @@ internal sealed class NowPlayingPage : Component
 
         // One layout per library: the mosaic keeps its arrangement while the window resizes.
         var layout = UseMemo(() => MosaicLayout.For(library, options.UseFixture), library);
-        var engine = UseContext(ZuneContexts.Playback);
+        var engine = UseContext(BassoonContexts.Playback);
         var playback = UseExternalStore(engine.Subscribe, () => engine.Snapshot);
         var track = playback.Track ?? DemoLibrary.DefaultTrack(library) ?? library.Tracks.FirstOrDefault();
 
         var highContrast = palette.IsHighContrast;
         var noShadow = options.NoShadows || highContrast;
-        var foreground = highContrast ? palette.Text : ZuneNowPlaying.Text;
+        var foreground = highContrast ? palette.Text : BassoonNowPlaying.Text;
 
         // The entry and the track change. Every render reads the motion clock, and the frame
         // effect re-renders until the last of them ends.
-        var entry = UseContext(ZuneContexts.NowPlayingEntry);
+        var entry = UseContext(BassoonContexts.NowPlayingEntry);
         var lastTrack = UseRef<Track?>(null);
         var leaving = UseRef<Track?>(null);
         var changeAt = UseRef<long?>(null);
@@ -45,7 +45,7 @@ internal sealed class NowPlayingPage : Component
             // Only once the info group has started to grow: before that the entry shows the new song anyway.
             if (lastTrack.Current is not null
                 && entry.Active
-                && FrameClock.Since(entry.Start) >= ZuneNowPlaying.InfoScaleFrom)
+                && FrameClock.Since(entry.Start) >= BassoonNowPlaying.InfoScaleFrom)
             {
                 changeAt.Current = MotionClock.Now;
                 leaving.Current = lastTrack.Current;
@@ -56,12 +56,12 @@ internal sealed class NowPlayingPage : Component
 
         var (_, bump) = UseReducer(0);
         var end = Later(
-            entry.Start + MotionClock.Ticks(ZuneNowPlaying.EntrySeconds),
-            changeAt.Current + MotionClock.Ticks(ZuneNowPlaying.ChangeSeconds));
+            entry.Start + MotionClock.Ticks(BassoonNowPlaying.EntrySeconds),
+            changeAt.Current + MotionClock.Ticks(BassoonNowPlaying.ChangeSeconds));
         UseEffect(FrameClock.Until(end, () => bump(static n => n + 1)), end);
 
         // A fixture can hold the ring's tip open, placed for a pointer resting on the ring's centre.
-        var tips = UseContext(ZuneTooltipService.Context);
+        var tips = UseContext(BassoonTooltipService.Context);
         var forcedHeart = options.Tooltip == "heart";
         UseEffect(() =>
         {
@@ -70,15 +70,15 @@ internal sealed class NowPlayingPage : Component
                 return () => { };
             }
 
-            tips.Show(ZuneNowPlaying.HeartTip, new Windows.Foundation.Point(
-                Math.Floor(ZuneNowPlaying.HeartRingCentreX),
-                Math.Floor(height - ZuneNowPlaying.HeartRingCentreFromBottom)));
+            tips.Show(BassoonNowPlaying.HeartTip, new Windows.Foundation.Point(
+                Math.Floor(BassoonNowPlaying.HeartRingCentreX),
+                Math.Floor(height - BassoonNowPlaying.HeartRingCentreFromBottom)));
             return () => { };
         }, forcedHeart, height);
 
         var sinceEntry = FrameClock.Since(entry.Start);
         var sinceChange = FrameClock.Since(changeAt.Current);
-        var changing = sinceChange < ZuneNowPlaying.ChangeSeconds;
+        var changing = sinceChange < BassoonNowPlaying.ChangeSeconds;
 
         // The entry fades the block as one picture and grows it about the frame's top-left
         // corner. A track change brings it in again, even for the same album: it grows about a
@@ -91,23 +91,23 @@ internal sealed class NowPlayingPage : Component
         {
             albumOpacity = 1;
             layerOpacity = Settle(0, FrameClock.SineOut(
-                FrameClock.Progress(sinceChange, 0, ZuneNowPlaying.ChangeFadeSeconds)));
-            albumScale = reduced ? 1f : Settle(ZuneNowPlaying.ChangeStartScale, FrameClock.SineOut(
-                FrameClock.Progress(sinceChange, 0, ZuneNowPlaying.ChangeScaleSeconds)));
+                FrameClock.Progress(sinceChange, 0, BassoonNowPlaying.ChangeFadeSeconds)));
+            albumScale = reduced ? 1f : Settle(BassoonNowPlaying.ChangeStartScale, FrameClock.SineOut(
+                FrameClock.Progress(sinceChange, 0, BassoonNowPlaying.ChangeScaleSeconds)));
             albumCentre = new Vector3(
-                (float)ZuneNowPlaying.ChangeCentreX,
-                (float)(height - ZuneNowPlaying.ChangeCentreFromBottom),
+                (float)BassoonNowPlaying.ChangeCentreX,
+                (float)(height - BassoonNowPlaying.ChangeCentreFromBottom),
                 0);
         }
         else
         {
             albumOpacity = Settle(0, FrameClock.SineOut(
-                FrameClock.Progress(sinceEntry, ZuneNowPlaying.AlbumFadeFrom, ZuneNowPlaying.AlbumFadeSeconds)));
-            albumScale = Settle(ZuneNowPlaying.AlbumStartScale, FrameClock.SineOut(
-                FrameClock.Progress(sinceEntry, ZuneNowPlaying.AlbumScaleFrom, ZuneNowPlaying.AlbumScaleSeconds)));
+                FrameClock.Progress(sinceEntry, BassoonNowPlaying.AlbumFadeFrom, BassoonNowPlaying.AlbumFadeSeconds)));
+            albumScale = Settle(BassoonNowPlaying.AlbumStartScale, FrameClock.SineOut(
+                FrameClock.Progress(sinceEntry, BassoonNowPlaying.AlbumScaleFrom, BassoonNowPlaying.AlbumScaleSeconds)));
             albumCentre = new Vector3(
-                (float)ZuneNowPlaying.FrameLeft,
-                (float)(height - ZuneNowPlaying.FrameFromBottom),
+                (float)BassoonNowPlaying.FrameLeft,
+                (float)(height - BassoonNowPlaying.FrameFromBottom),
                 0);
         }
 
@@ -119,17 +119,17 @@ internal sealed class NowPlayingPage : Component
         double infoOffset;
         if (changing)
         {
-            var arrive = FrameClock.Progress(sinceChange, ZuneNowPlaying.ChangeInFrom, ZuneNowPlaying.ChangeInSeconds);
+            var arrive = FrameClock.Progress(sinceChange, BassoonNowPlaying.ChangeInFrom, BassoonNowPlaying.ChangeInSeconds);
             infoOpacity = Settle(0, arrive);
             infoScale = 1f;
-            infoOffset = reduced ? 0 : ZuneNowPlaying.ChangeInOffset * (1 - arrive);
+            infoOffset = reduced ? 0 : BassoonNowPlaying.ChangeInOffset * (1 - arrive);
         }
         else
         {
             infoOpacity = Settle(0,
-                FrameClock.Progress(sinceEntry, ZuneNowPlaying.InfoFadeFrom, ZuneNowPlaying.InfoFadeSeconds));
-            infoScale = reduced ? 1f : Settle(ZuneNowPlaying.InfoStartScale, FrameClock.QuadOut(
-                FrameClock.Progress(sinceEntry, ZuneNowPlaying.InfoScaleFrom, ZuneNowPlaying.InfoScaleSeconds)));
+                FrameClock.Progress(sinceEntry, BassoonNowPlaying.InfoFadeFrom, BassoonNowPlaying.InfoFadeSeconds));
+            infoScale = reduced ? 1f : Settle(BassoonNowPlaying.InfoStartScale, FrameClock.QuadOut(
+                FrameClock.Progress(sinceEntry, BassoonNowPlaying.InfoScaleFrom, BassoonNowPlaying.InfoScaleSeconds)));
             infoOffset = 0;
         }
 
@@ -154,7 +154,7 @@ internal sealed class NowPlayingPage : Component
                 Album = track?.Album,
                 Height = height,
                 NoShadow = noShadow,
-                FrameColor = highContrast ? palette.Text : ZuneNowPlaying.Frame,
+                FrameColor = highContrast ? palette.Text : BassoonNowPlaying.Frame,
 
                 // One picture while the entry fades and grows it, so the fade doesn't show the
                 // layers through each other. The live layers take over once it is at rest. A
@@ -169,16 +169,16 @@ internal sealed class NowPlayingPage : Component
             .CenterPoint(albumCentre)
             .WithKey("album-group");
 
-        var heartColor = highContrast ? palette.Text : ZuneNowPlaying.Heart;
-        var heartX = ZuneNowPlaying.HeartCentreX;
-        var heartY = height - ZuneNowPlaying.HeartCentreFromBottom;
-        var ringLeft = ZuneNowPlaying.HeartRingCentreX - ZuneNowPlaying.HeartRingRadius;
-        var ringTop = height - ZuneNowPlaying.HeartRingCentreFromBottom - ZuneNowPlaying.HeartRingRadius;
-        var (ringMargin, ringContent, ringX, ringY) = ZuneBar.Place(
-            ringLeft, ringTop, ZuneNowPlaying.HeartRingSize, ZuneNowPlaying.HeartRingSize, ZuneNowPlaying.HeartHitSize, px);
+        var heartColor = highContrast ? palette.Text : BassoonNowPlaying.Heart;
+        var heartX = BassoonNowPlaying.HeartCentreX;
+        var heartY = height - BassoonNowPlaying.HeartCentreFromBottom;
+        var ringLeft = BassoonNowPlaying.HeartRingCentreX - BassoonNowPlaying.HeartRingRadius;
+        var ringTop = height - BassoonNowPlaying.HeartRingCentreFromBottom - BassoonNowPlaying.HeartRingRadius;
+        var (ringMargin, ringContent, ringX, ringY) = BassoonBar.Place(
+            ringLeft, ringTop, BassoonNowPlaying.HeartRingSize, BassoonNowPlaying.HeartRingSize, BassoonNowPlaying.HeartHitSize, px);
         var infoCentre = new Vector3(
-            (float)ZuneNowPlaying.InfoCentreX,
-            (float)(height - ZuneNowPlaying.InfoCentreFromBottom),
+            (float)BassoonNowPlaying.InfoCentreX,
+            (float)(height - BassoonNowPlaying.InfoCentreFromBottom),
             0);
 
         // The song's text and its heart move as one group. Each song has its own, so in a change
@@ -200,23 +200,23 @@ internal sealed class NowPlayingPage : Component
             var ring = Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
                 {
                     Name = "Rating",
-                    Tooltip = ZuneNowPlaying.HeartTip,
-                    ItemStatus = ZuneNowPlaying.HeartTip,
-                    Glyph = ZuneGlyph.AlbumHeartRing,
-                    UnderGlyph = ZuneGlyph.AlbumHeartDisc,
-                    UnderRest = highContrast ? palette.Page : ZuneNowPlaying.HeartRingFill,
-                    Page = ZuneColors.Transparent,
-                    Rest = highContrast ? palette.Text : ZuneNowPlaying.HeartRing,
-                    Hover = highContrast ? palette.Text : ZuneNowPlaying.HeartRingHover,
-                    GlowHover = GlyphGlow.Of(ZuneGlows.HeartHover, px, new GlowSource(ZuneGlyph.AlbumHeartRing, ringX, ringY, 1)),
-                    GlowPressed = GlyphGlow.Of(ZuneGlows.HeartPressed, px, new GlowSource(ZuneGlyph.AlbumHeartRing, ringX, ringY, 1)),
+                    Tooltip = BassoonNowPlaying.HeartTip,
+                    ItemStatus = BassoonNowPlaying.HeartTip,
+                    Glyph = BassoonGlyph.AlbumHeartRing,
+                    UnderGlyph = BassoonGlyph.AlbumHeartDisc,
+                    UnderRest = highContrast ? palette.Page : BassoonNowPlaying.HeartRingFill,
+                    Page = BassoonColors.Transparent,
+                    Rest = highContrast ? palette.Text : BassoonNowPlaying.HeartRing,
+                    Hover = highContrast ? palette.Text : BassoonNowPlaying.HeartRingHover,
+                    GlowHover = GlyphGlow.Of(BassoonGlows.HeartHover, px, new GlowSource(BassoonGlyph.AlbumHeartRing, ringX, ringY, 1)),
+                    GlowPressed = GlyphGlow.Of(BassoonGlows.HeartPressed, px, new GlowSource(BassoonGlyph.AlbumHeartRing, ringX, ringY, 1)),
                     OnClick = static () => { },
                     ExternalHover = current && forcedHeart,
                     IsEnabled = current,
                     IsTabStop = current,
                     Inert = !current,
-                    Width = ZuneNowPlaying.HeartHitSize,
-                    Height = ZuneNowPlaying.HeartHitSize,
+                    Width = BassoonNowPlaying.HeartHitSize,
+                    Height = BassoonNowPlaying.HeartHitSize,
                     Margin = ringMargin,
                     ContentMargin = ringContent,
                     GlyphOffsetX = ringX,
@@ -226,8 +226,8 @@ internal sealed class NowPlayingPage : Component
                 })
                 .WithKey("heart-ring");
             var heart = Canvas(
-                    ZuneGlyphs.At(ZuneGlyph.AlbumHeart, px,
-                        heartX - ZuneNowPlaying.HeartReachLeft, heartY - ZuneNowPlaying.HeartReachUp, heartColor).WithKey("heart"))
+                    BassoonGlyphs.At(BassoonGlyph.AlbumHeart, px,
+                        heartX - BassoonNowPlaying.HeartReachLeft, heartY - BassoonNowPlaying.HeartReachUp, heartColor).WithKey("heart"))
                 .IsHitTestVisible(false)
                 .AccessibilityHidden()
                 .WithKey("album-heart");
@@ -245,10 +245,10 @@ internal sealed class NowPlayingPage : Component
         Element? leavingGroup = null;
         if (leaving.Current is { } gone
             && gone.Id != track?.Id
-            && sinceChange < ZuneNowPlaying.ChangeOutSeconds)
+            && sinceChange < BassoonNowPlaying.ChangeOutSeconds)
         {
-            var travelled = ZuneNowPlaying.ChangeOutOffset(sinceChange);
-            leavingGroup = InfoGroup(gone, current: false, ZuneNowPlaying.ChangeOutAlpha(travelled), 1f, reduced ? 0 : travelled);
+            var travelled = BassoonNowPlaying.ChangeOutOffset(sinceChange);
+            leavingGroup = InfoGroup(gone, current: false, BassoonNowPlaying.ChangeOutAlpha(travelled), 1f, reduced ? 0 : travelled);
         }
 
         var info = InfoGroup(track, current: true, infoOpacity, infoScale, infoOffset);
@@ -256,7 +256,7 @@ internal sealed class NowPlayingPage : Component
         // The page colour shows until the mosaic's first frame is up, and wherever it has no plate
         // or tile, as in a library with no covers.
         return Grid([GridSize.Star()], [GridSize.Star()], mosaic, albumGroup, leavingGroup, info)
-            .Bg(highContrast ? palette.Page : ZuneColors.DarkBase)
+            .Bg(highContrast ? palette.Page : BassoonColors.DarkBase)
             .OnSizeChanged((_, e) => setSize((e.NewSize.Width, e.NewSize.Height)));
     }
 

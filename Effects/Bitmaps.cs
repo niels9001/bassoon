@@ -2,7 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Turns pixel buffers built off the UI thread into brushes. Call on the UI thread.</summary>
 internal static class Bitmaps

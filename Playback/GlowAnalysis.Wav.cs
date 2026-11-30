@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 
-namespace Zune;
+namespace Bassoon;
 
 internal static partial class GlowAnalysis
 {

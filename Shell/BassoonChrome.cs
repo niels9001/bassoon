@@ -5,10 +5,10 @@ using Windows.Foundation;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What the chrome shows, and where its commands go.</summary>
-internal sealed record ZuneChromeProps
+internal sealed record BassoonChromeProps
 {
     public bool CanGoBack { get; init; }
 
@@ -74,7 +74,7 @@ internal sealed record ZuneChromeProps
 /// Items on the left keep their distance from the left edge; the links, the search box, the
 /// caption glyphs and the grip keep theirs from the right.
 /// </summary>
-internal sealed class ZuneChrome : Component<ZuneChromeProps>
+internal sealed class BassoonChrome : Component<BassoonChromeProps>
 {
     // Minimise, maximise and close live in non-client regions, so XAML never sees the pointer
     // over them; these stand in as their tooltip owners.
@@ -85,13 +85,13 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
+        var palette = UseContext(BassoonContexts.Palette);
         var regions = UseContext(NonClientRegions.Context);
-        var tips = UseContext(ZuneTooltipService.Context);
+        var tips = UseContext(BassoonTooltipService.Context);
         var window = UseWindow();
         var maximized = UseWindowState() == WindowState.Maximized || p.ForceMaximized;
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
         var (windowWidth, _) = UseExternalStore(client.Subscribe, () => client.Size);
         var (caption, setCaption) = UseState(default(CaptionState), threadSafe: true);
         var maximizeText = UseRef("Maximize");
@@ -226,7 +226,7 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
         if (line is { } leftLine)
         {
             var width = px.StrokeWidth(1);
-            children.Add(EdgeRule(ZuneBrushes.Solid(EdgeLineInk(leftLine, palette, px)))
+            children.Add(EdgeRule(BassoonBrushes.Solid(EdgeLineInk(leftLine, palette, px)))
                 .Width(width)
                 .HAlign(HorizontalAlignment.Left)
                 .VAlign(VerticalAlignment.Stretch)
@@ -253,12 +253,12 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
         var cp = np && !palette.IsHighContrast
             ? palette with
             {
-                Link = ZuneNowPlaying.Link,
-                LinkHover = ZuneNowPlaying.LinkHover,
-                CaptionGlyph = ZuneNowPlaying.CaptionGlyph,
-                CaptionHover = ZuneNowPlaying.CaptionHover,
-                CaptionGlyphDim = ZuneNowPlaying.CaptionGlyphDim,
-                CaptionHoverDim = ZuneNowPlaying.CaptionHoverDim,
+                Link = BassoonNowPlaying.Link,
+                LinkHover = BassoonNowPlaying.LinkHover,
+                CaptionGlyph = BassoonNowPlaying.CaptionGlyph,
+                CaptionHover = BassoonNowPlaying.CaptionHover,
+                CaptionGlyphDim = BassoonNowPlaying.CaptionGlyphDim,
+                CaptionHoverDim = BassoonNowPlaying.CaptionHoverDim,
             }
             : palette;
         controls.Add(RightCluster(p, cp, px).WithKey("right"));
@@ -281,14 +281,14 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     }
 
     /// <summary>The resize grip, the same on every mood.</summary>
-    private static Element Grip(ZunePalette palette, PixelSnap px)
+    private static Element Grip(BassoonPalette palette, PixelSnap px)
     {
         // The grip box sits against the window's corner, which is always on a whole device
         // pixel, so its plus signs snap the same way at every scale.
-        var (gx, gox) = px.SplitFromEnd(ZuneMetrics.GripBox);
-        var (gy, goy) = px.SplitFromEnd(ZuneMetrics.GripBox);
+        var (gx, gox) = px.SplitFromEnd(BassoonMetrics.GripBox);
+        var (gy, goy) = px.SplitFromEnd(BassoonMetrics.GripBox);
         return Canvas([
-                ZuneGlyphs.Draw(ZuneGlyph.ResizeGrip, px, palette.Grip, palette.Page, gox, goy, palette.IsHighContrast)
+                BassoonGlyphs.Draw(BassoonGlyph.ResizeGrip, px, palette.Grip, palette.Page, gox, goy, palette.IsHighContrast)
                     .Canvas(-gx, -gy),
             ])
             .Width(0)
@@ -303,26 +303,26 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     /// The accent bar. Where the window has a left edge line, the bar carries the stretch of it
     /// that runs over the bar, blended over the gradient.
     /// </summary>
-    private static Element AccentBar(ZunePalette palette, Color? line, PixelSnap px)
+    private static Element AccentBar(BassoonPalette palette, Color? line, PixelSnap px)
     {
         Element bar = Rectangle()
-            .Paint(palette.IsHighContrast ? ZuneBrushes.Solid(palette.Accent) : ZuneBrushes.AccentBar);
+            .Paint(palette.IsHighContrast ? BassoonBrushes.Solid(palette.Accent) : BassoonBrushes.AccentBar);
         if (line is { } color)
         {
             bar = Grid([GridSize.Star()], [GridSize.Star()], [
                 bar,
-                EdgeRule(ZuneBrushes.AccentUnderLine(color, px.StrokeStrength(1)))
+                EdgeRule(BassoonBrushes.AccentUnderLine(color, px.StrokeStrength(1)))
                     .Width(px.StrokeWidth(1))
                     .HAlign(HorizontalAlignment.Left),
             ]);
         }
 
         return bar
-            .Width(ZuneMetrics.AccentBarWidth)
-            .Height(ZuneMetrics.AccentBarHeight)
+            .Width(BassoonMetrics.AccentBarWidth)
+            .Height(BassoonMetrics.AccentBarHeight)
             .HAlign(HorizontalAlignment.Left)
             .VAlign(VerticalAlignment.Top)
-            .Margin(new Thickness(0, ZuneMetrics.AccentBarTop, 0, 0))
+            .Margin(new Thickness(0, BassoonMetrics.AccentBarTop, 0, 0))
             .IsHitTestVisible(false)
             .AccessibilityHidden();
     }
@@ -332,41 +332,41 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     /// strength that keeps its ink, two pixels at three quarters at 150 %. Drawn as that solid
     /// colour, it can't drift with the compositor's rounding of a translucent one.
     /// </summary>
-    private static Color EdgeLineInk(Color line, ZunePalette palette, PixelSnap px)
-        => ZuneColors.Ink(line, palette.Page, px.StrokeStrength(1));
+    private static Color EdgeLineInk(Color line, BassoonPalette palette, PixelSnap px)
+        => BassoonColors.Ink(line, palette.Page, px.StrokeStrength(1));
 
     /// <summary>
     /// The window edges, apart from the left line, which <see cref="Render"/> draws below the
     /// accent bar. The right and bottom lines and the corner pixel are one device pixel thick at
     /// every scale; the top line, where the mood has one, is one DIP.
     /// </summary>
-    private static void AddEdges(List<Element> children, EdgeStyle style, ZunePalette palette, PixelSnap px)
+    private static void AddEdges(List<Element> children, EdgeStyle style, BassoonPalette palette, PixelSnap px)
     {
         var hair = px.Hairline;
         var dip = 0.0;
         if (style.TopLeft is { } topLeft)
         {
             dip = px.StrokeWidth(1);
-            children.Add(EdgeRule(ZuneBrushes.Solid(EdgeLineInk(topLeft, palette, px)))
+            children.Add(EdgeRule(BassoonBrushes.Solid(EdgeLineInk(topLeft, palette, px)))
                 .Height(dip)
                 .HAlign(HorizontalAlignment.Stretch)
                 .VAlign(VerticalAlignment.Top)
                 .WithKey("edge-top"));
         }
 
-        children.Add(EdgeRule(ZuneBrushes.Solid(style.Right))
+        children.Add(EdgeRule(BassoonBrushes.Solid(style.Right))
             .Width(hair)
             .HAlign(HorizontalAlignment.Right)
             .VAlign(VerticalAlignment.Stretch)
             .Margin(new Thickness(0, dip, 0, hair))
             .WithKey("edge-right"));
-        children.Add(EdgeRule(ZuneBrushes.Solid(style.Bottom))
+        children.Add(EdgeRule(BassoonBrushes.Solid(style.Bottom))
             .Height(hair)
             .HAlign(HorizontalAlignment.Stretch)
             .VAlign(VerticalAlignment.Bottom)
             .Margin(new Thickness(dip, 0, hair, 0))
             .WithKey("edge-bottom"));
-        children.Add(EdgeRule(ZuneBrushes.Solid(style.Corner))
+        children.Add(EdgeRule(BassoonBrushes.Solid(style.Corner))
             .Width(hair)
             .Height(hair)
             .HAlign(HorizontalAlignment.Right)
@@ -377,15 +377,15 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     private static RectangleElement EdgeRule(Microsoft.UI.Xaml.Media.Brush brush)
         => Rectangle().Paint(brush).IsHitTestVisible(false).AccessibilityHidden();
 
-    private static Element Back(ZuneChromeProps p, ZunePalette palette, PixelSnap px, ForcedState force)
+    private static Element Back(BassoonChromeProps p, BassoonPalette palette, PixelSnap px, ForcedState force)
     {
         // The hit box starts on a whole device pixel; the glyph draws the rest of the way to
         // the measured ring position itself.
-        var inset = (ZuneMetrics.BackHitSize - ZuneMetrics.BackSize) / 2;
-        var hitLeft = px.Split(ZuneMetrics.BackLeft - inset).Aligned;
-        var hitTop = px.Split(ZuneMetrics.BackTop - inset).Aligned;
-        var (contentLeft, ox) = px.Split(ZuneMetrics.BackLeft - hitLeft);
-        var (contentTop, oy) = px.Split(ZuneMetrics.BackTop - hitTop);
+        var inset = (BassoonMetrics.BackHitSize - BassoonMetrics.BackSize) / 2;
+        var hitLeft = px.Split(BassoonMetrics.BackLeft - inset).Aligned;
+        var hitTop = px.Split(BassoonMetrics.BackTop - inset).Aligned;
+        var (contentLeft, ox) = px.Split(BassoonMetrics.BackLeft - hitLeft);
+        var (contentTop, oy) = px.Split(BassoonMetrics.BackTop - hitTop);
 
         // With no history the button is drawn dim and ignores the pointer.
         var enabled = p.CanGoBack;
@@ -403,8 +403,8 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
                 Tooltip = enabled ? "Back" : null,
                 TipFadesOnPress = palette.IsDark,
                 HelpText = "Alt+Left",
-                Glyph = ZuneGlyph.BackArrow,
-                UnderGlyph = ZuneGlyph.BackRing,
+                Glyph = BassoonGlyph.BackArrow,
+                UnderGlyph = BassoonGlyph.BackRing,
                 Rest = arrow,
                 Hover = hover,
                 Pressed = hover,
@@ -412,32 +412,32 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
                 UnderHover = enabled ? palette.BackHover : ring,
                 Glow = glows
                     ? GlyphGlow.Of(
-                        ZuneGlows.Back,
+                        BassoonGlows.Back,
                         px,
-                        new(ZuneGlyph.BackArrow, ox, oy, 1),
-                        new(ZuneGlyph.BackRing, ox, oy, ZuneGlows.BackRingStrength))
+                        new(BassoonGlyph.BackArrow, ox, oy, 1),
+                        new(BassoonGlyph.BackRing, ox, oy, BassoonGlows.BackRingStrength))
                     : null,
                 GlowHover = glows
                     ? GlyphGlow.Of(
-                        ZuneGlows.BackHover,
+                        BassoonGlows.BackHover,
                         px,
-                        new(ZuneGlyph.BackArrow, ox, oy, 1),
-                        new(ZuneGlyph.BackRing, ox, oy, 1))
+                        new(BassoonGlyph.BackArrow, ox, oy, 1),
+                        new(BassoonGlyph.BackRing, ox, oy, 1))
                     : null,
                 GlowPressed = glows
                     ? GlyphGlow.Of(
-                        ZuneGlows.BackPressed,
+                        BassoonGlows.BackPressed,
                         px,
-                        new(ZuneGlyph.BackArrow, ox, oy, 1),
-                        new(ZuneGlyph.BackRing, ox, oy, 1))
+                        new(BassoonGlyph.BackArrow, ox, oy, 1),
+                        new(BassoonGlyph.BackRing, ox, oy, 1))
                     : null,
                 OnClick = enabled ? p.OnBack : null,
                 Inert = !enabled,
                 HoldsChrome = true,
                 ExternalHover = force.Hovers(ChromeKey.Back),
                 ExternalPressed = force.Presses(ChromeKey.Back),
-                Width = ZuneMetrics.BackHitSize,
-                Height = ZuneMetrics.BackHitSize,
+                Width = BassoonMetrics.BackHitSize,
+                Height = BassoonMetrics.BackHitSize,
                 Margin = new Thickness(hitLeft, hitTop, 0, 0),
                 ContentMargin = new Thickness(contentLeft, contentTop, 0, 0),
                 GlyphOffsetX = ox,
@@ -453,12 +453,12 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     /// Now Playing's Back: a large ring around the arrow, drawn straight over the picture. Only
     /// the window's top edge cuts the ring and its glow; both run past the hit box elsewhere.
     /// </summary>
-    private static Element NowPlayingBack(ZuneChromeProps p, PixelSnap px, ForcedState force)
+    private static Element NowPlayingBack(BassoonChromeProps p, PixelSnap px, ForcedState force)
     {
-        var hitLeft = px.Split(ZuneNowPlaying.BackLeft).Aligned;
-        var hitTop = px.Split(ZuneNowPlaying.BackTop).Aligned;
-        var (contentLeft, ox) = px.Split(ZuneNowPlaying.BackLeft - hitLeft);
-        var (contentTop, oy) = px.Split(ZuneNowPlaying.BackTop - hitTop);
+        var hitLeft = px.Split(BassoonNowPlaying.BackLeft).Aligned;
+        var hitTop = px.Split(BassoonNowPlaying.BackTop).Aligned;
+        var (contentLeft, ox) = px.Split(BassoonNowPlaying.BackLeft - hitLeft);
+        var (contentTop, oy) = px.Split(BassoonNowPlaying.BackTop - hitTop);
         var enabled = p.CanGoBack;
         return Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
             {
@@ -466,42 +466,42 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
                 Tooltip = enabled ? "Back" : null,
                 TipFadesOnPress = true,
                 HelpText = "Alt+Left",
-                Glyph = ZuneGlyph.NowPlayingBackArrow,
-                UnderGlyph = ZuneGlyph.NowPlayingBackRing,
-                Page = ZuneColors.Transparent,
-                Rest = ZuneNowPlaying.BackArrow,
-                Hover = ZuneNowPlaying.BackHover,
-                Pressed = ZuneNowPlaying.BackHover,
-                UnderRest = ZuneNowPlaying.BackRing,
-                UnderHover = enabled ? ZuneNowPlaying.BackHover : ZuneNowPlaying.BackRing,
+                Glyph = BassoonGlyph.NowPlayingBackArrow,
+                UnderGlyph = BassoonGlyph.NowPlayingBackRing,
+                Page = BassoonColors.Transparent,
+                Rest = BassoonNowPlaying.BackArrow,
+                Hover = BassoonNowPlaying.BackHover,
+                Pressed = BassoonNowPlaying.BackHover,
+                UnderRest = BassoonNowPlaying.BackRing,
+                UnderHover = enabled ? BassoonNowPlaying.BackHover : BassoonNowPlaying.BackRing,
                 Glow = enabled
                     ? GlyphGlow.Of(
-                        ZuneGlows.NowPlayingBack,
+                        BassoonGlows.NowPlayingBack,
                         px,
-                        new(ZuneGlyph.NowPlayingBackArrow, ox, oy, 1),
-                        new(ZuneGlyph.NowPlayingBackRing, ox, oy, ZuneGlows.BackRingStrength))
+                        new(BassoonGlyph.NowPlayingBackArrow, ox, oy, 1),
+                        new(BassoonGlyph.NowPlayingBackRing, ox, oy, BassoonGlows.BackRingStrength))
                     : null,
                 GlowHover = enabled
                     ? GlyphGlow.Of(
-                        ZuneGlows.NowPlayingBackHover,
+                        BassoonGlows.NowPlayingBackHover,
                         px,
-                        new(ZuneGlyph.NowPlayingBackArrow, ox, oy, 1),
-                        new(ZuneGlyph.NowPlayingBackRing, ox, oy, 1))
+                        new(BassoonGlyph.NowPlayingBackArrow, ox, oy, 1),
+                        new(BassoonGlyph.NowPlayingBackRing, ox, oy, 1))
                     : null,
                 GlowPressed = enabled
                     ? GlyphGlow.Of(
-                        ZuneGlows.BackPressed,
+                        BassoonGlows.BackPressed,
                         px,
-                        new(ZuneGlyph.NowPlayingBackArrow, ox, oy, 1),
-                        new(ZuneGlyph.NowPlayingBackRing, ox, oy, 1))
+                        new(BassoonGlyph.NowPlayingBackArrow, ox, oy, 1),
+                        new(BassoonGlyph.NowPlayingBackRing, ox, oy, 1))
                     : null,
                 OnClick = enabled ? p.OnBack : null,
                 Inert = !enabled,
                 HoldsChrome = true,
                 ExternalHover = force.Hovers(ChromeKey.Back),
                 ExternalPressed = force.Presses(ChromeKey.Back),
-                Width = ZuneNowPlaying.BackWidth,
-                Height = ZuneNowPlaying.BackHeight,
+                Width = BassoonNowPlaying.BackWidth,
+                Height = BassoonNowPlaying.BackHeight,
                 DrawsPastBox = true,
                 Margin = new Thickness(hitLeft, hitTop, 0, 0),
                 ContentMargin = new Thickness(contentLeft, contentTop, 0, 0),
@@ -518,53 +518,53 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     /// SETTINGS, HELP and the search box, placed by their distance from the right edge on a
     /// zero-size canvas pinned to the top-right corner.
     /// </summary>
-    private static Element RightCluster(ZuneChromeProps p, ZunePalette palette, PixelSnap px)
+    private static Element RightCluster(BassoonChromeProps p, BassoonPalette palette, PixelSnap px)
     {
-        const double linkPad = ZuneMetrics.ChromePad;
+        const double linkPad = BassoonMetrics.ChromePad;
         var hc = palette.IsHighContrast;
         if (p.NowPlaying)
         {
-            var helpTop = ZuneType.SmallLink.TopForBaseline(ZuneNowPlaying.LinksBaseline) - linkPad;
-            return Canvas(Link("Help", ZuneMetrics.HelpFromRight, helpTop, linkPad, p.OnHelp, palette))
+            var helpTop = BassoonType.SmallLink.TopForBaseline(BassoonNowPlaying.LinksBaseline) - linkPad;
+            return Canvas(Link("Help", BassoonMetrics.HelpFromRight, helpTop, linkPad, p.OnHelp, palette))
                 .Width(0)
                 .Height(0)
                 .HAlign(HorizontalAlignment.Right)
                 .VAlign(VerticalAlignment.Top);
         }
 
-        var linkTop = ZuneType.SmallLink.TopForBaseline(ZuneMetrics.LinksBaseline) - linkPad;
+        var linkTop = BassoonType.SmallLink.TopForBaseline(BassoonMetrics.LinksBaseline) - linkPad;
         var items = new List<Element>(6)
         {
-            Link("Settings", ZuneMetrics.SettingsFromRight, linkTop, linkPad, p.OnSettings, palette),
+            Link("Settings", BassoonMetrics.SettingsFromRight, linkTop, linkPad, p.OnSettings, palette),
 
             // Placed by its centre and inked for the scale, like every other hairline.
             Rectangle()
-                .Paint(ZuneBrushes.Solid(ZuneColors.Ink(palette.LinkSeparator, palette.Page, hc ? 1 : px.StrokeInk(1))))
+                .Paint(BassoonBrushes.Solid(BassoonColors.Ink(palette.LinkSeparator, palette.Page, hc ? 1 : px.StrokeInk(1))))
                 .Width(px.StrokeWidth(1))
-                .Height(ZuneMetrics.LinkSeparatorHeight)
-                .Canvas(px.StrokeStart(-ZuneMetrics.LinkSeparatorCentreFromRight, 1), ZuneMetrics.LinkSeparatorTop)
+                .Height(BassoonMetrics.LinkSeparatorHeight)
+                .Canvas(px.StrokeStart(-BassoonMetrics.LinkSeparatorCentreFromRight, 1), BassoonMetrics.LinkSeparatorTop)
                 .IsHitTestVisible(false)
                 .AccessibilityHidden()
                 .WithKey("separator"),
-            Link("Help", ZuneMetrics.HelpFromRight, linkTop, linkPad, p.OnHelp, palette),
+            Link("Help", BassoonMetrics.HelpFromRight, linkTop, linkPad, p.OnHelp, palette),
         };
 
         if (p.ShowSearch)
         {
             // The frame and the lens start on a whole device pixel and draw the measured
             // fraction themselves; the placeholder pen comes straight from its design value.
-            var (frameLeft, frameX) = px.SplitFromEnd(ZuneMetrics.SearchFromRight);
-            var (frameTop, frameY) = px.Split(ZuneMetrics.SearchTop);
-            items.Add(ZuneGlyphs.Draw(ZuneGlyph.SearchFrame, px, palette.SearchBorder, palette.SearchFill, frameX, frameY, hc)
+            var (frameLeft, frameX) = px.SplitFromEnd(BassoonMetrics.SearchFromRight);
+            var (frameTop, frameY) = px.Split(BassoonMetrics.SearchTop);
+            items.Add(BassoonGlyphs.Draw(BassoonGlyph.SearchFrame, px, palette.SearchBorder, palette.SearchFill, frameX, frameY, hc)
                 .Canvas(-frameLeft, frameTop)
                 .WithKey("search-box"));
-            items.Add(ZuneType.Text("Search", ZuneType.Search, palette.SearchPlaceholder)
-                .Canvas(-ZuneMetrics.SearchTextFromRight, px.TopForBaseline(ZuneType.Search, ZuneMetrics.SearchBaseline))
+            items.Add(BassoonType.Text("Search", BassoonType.Search, palette.SearchPlaceholder)
+                .Canvas(-BassoonMetrics.SearchTextFromRight, px.TopForBaseline(BassoonType.Search, BassoonMetrics.SearchBaseline))
                 .AccessibilityHidden()
                 .WithKey("search-text"));
-            var (lensLeft, lensX) = px.SplitFromEnd(ZuneMetrics.SearchGlyphFromRight);
-            var (lensTop, lensY) = px.Split(ZuneMetrics.SearchGlyphTop);
-            items.Add(ZuneGlyphs.Draw(ZuneGlyph.Search, px, palette.SearchGlyph, palette.SearchFill, lensX, lensY, hc)
+            var (lensLeft, lensX) = px.SplitFromEnd(BassoonMetrics.SearchGlyphFromRight);
+            var (lensTop, lensY) = px.Split(BassoonMetrics.SearchGlyphTop);
+            items.Add(BassoonGlyphs.Draw(BassoonGlyph.Search, px, palette.SearchGlyph, palette.SearchFill, lensX, lensY, hc)
                 .Canvas(-lensLeft, lensTop)
                 .WithKey("search-glyph"));
         }
@@ -576,12 +576,12 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
             .VAlign(VerticalAlignment.Top);
     }
 
-    private static Element Link(string text, double fromRight, double top, double pad, Action? onClick, ZunePalette palette)
+    private static Element Link(string text, double fromRight, double top, double pad, Action? onClick, BassoonPalette palette)
         => Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
             {
                 Name = text,
                 Label = text,
-                Role = ZuneType.SmallLink,
+                Role = BassoonType.SmallLink,
                 Rest = palette.Link,
                 Hover = palette.LinkHover,
                 Pressed = palette.LinkHover,
@@ -595,15 +595,15 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
             .WithKey(text);
 
     private static IEnumerable<Element> CaptionButtons(
-        ZuneChromeProps p,
-        ZunePalette palette,
+        BassoonChromeProps p,
+        BassoonPalette palette,
         CaptionState caption,
         ForcedState force,
         bool maximized,
         ReactorWindow? window,
         PixelSnap px)
     {
-        Color? page = p.NowPlaying ? ZuneColors.Transparent : null;
+        Color? page = p.NowPlaying ? BassoonColors.Transparent : null;
 
         // Dark pages and Now Playing glow. Their mini player's front window is a row taller at
         // rest and takes the white pages' shape on hover.
@@ -611,17 +611,17 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
         if (!force.Hides(ChromeKey.Mini))
         {
             yield return CaptionButton(
-                "mini", "Mini Player", palette.IsDark ? ZuneGlyph.CaptionMiniTall : ZuneGlyph.CaptionMini,
-                ZuneMetrics.MiniPlayerSlot, NonClientRegionKind.Passthrough, ChromeKey.Mini,
+                "mini", "Mini Player", palette.IsDark ? BassoonGlyph.CaptionMiniTall : BassoonGlyph.CaptionMini,
+                BassoonMetrics.MiniPlayerSlot, NonClientRegionKind.Passthrough, ChromeKey.Mini,
                 palette, caption, force, px, p.OnMini, tooltip: "Mini Player",
-                under: (ZuneGlyph.CaptionMiniBack, palette.CaptionGlyphDim, palette.CaptionHoverDim), page: page,
-                glow: glow, hoverGlyph: palette.IsDark ? ZuneGlyph.CaptionMini : null);
+                under: (BassoonGlyph.CaptionMiniBack, palette.CaptionGlyphDim, palette.CaptionHoverDim), page: page,
+                glow: glow, hoverGlyph: palette.IsDark ? BassoonGlyph.CaptionMini : null);
         }
 
         if (!force.Hides(ChromeKey.Minimize))
         {
             yield return CaptionButton(
-                "minimize", "Minimize", ZuneGlyph.CaptionMinimize, ZuneMetrics.MinimizeSlot, NonClientRegionKind.Minimize, ChromeKey.Minimize,
+                "minimize", "Minimize", BassoonGlyph.CaptionMinimize, BassoonMetrics.MinimizeSlot, NonClientRegionKind.Minimize, ChromeKey.Minimize,
                 palette, caption, force, px, () => Presenter(window)?.Minimize(), page: page, glow: glow);
         }
 
@@ -629,15 +629,15 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
         {
             yield return CaptionButton(
                 "maximize", maximized ? "Restore" : "Maximize",
-                maximized ? ZuneGlyph.CaptionRestore : ZuneGlyph.CaptionMaximize,
-                maximized ? ZuneMetrics.RestoreSlot : ZuneMetrics.MaximizeSlot, NonClientRegionKind.Maximize, ChromeKey.Maximize,
+                maximized ? BassoonGlyph.CaptionRestore : BassoonGlyph.CaptionMaximize,
+                maximized ? BassoonMetrics.RestoreSlot : BassoonMetrics.MaximizeSlot, NonClientRegionKind.Maximize, ChromeKey.Maximize,
                 palette, caption, force, px, () => ToggleMaximize(window), page: page, glow: glow);
         }
 
         if (!force.Hides(ChromeKey.Close))
         {
             yield return CaptionButton(
-                "close", "Close", ZuneGlyph.CaptionClose, ZuneMetrics.CloseSlot, NonClientRegionKind.Close, ChromeKey.Close,
+                "close", "Close", BassoonGlyph.CaptionClose, BassoonMetrics.CloseSlot, NonClientRegionKind.Close, ChromeKey.Close,
                 palette, caption, force, px, () => window?.Close(), page: page, glow: glow);
         }
     }
@@ -645,20 +645,20 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
     private static Element CaptionButton(
         string key,
         string name,
-        ZuneGlyph glyph,
+        BassoonGlyph glyph,
         CaptionSlot slot,
         NonClientRegionKind region,
         ChromeKey self,
-        ZunePalette palette,
+        BassoonPalette palette,
         CaptionState caption,
         ForcedState force,
         PixelSnap px,
         Action? onClick,
         string? tooltip = null,
-        (ZuneGlyph Glyph, Color Idle, Color Hover)? under = null,
+        (BassoonGlyph Glyph, Color Idle, Color Hover)? under = null,
         Color? page = null,
         bool glow = false,
-        ZuneGlyph? hoverGlyph = null)
+        BassoonGlyph? hoverGlyph = null)
     {
         // Minimise, maximise and close sit in non-client regions, which report the pointer to
         // the chrome rather than to the button.
@@ -674,7 +674,7 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
 
         // The whole glyph casts the glow at the button's strength, the dimmer back window of
         // the mini player included.
-        GlyphGlowDef CaptionGlow(GlowSpec spec, ZuneGlyph shape, double strength) => under is { } u
+        GlyphGlowDef CaptionGlow(GlowSpec spec, BassoonGlyph shape, double strength) => under is { } u
             ? GlyphGlow.Of(spec, px, new(shape, glyphX, glyphY, strength), new(u.Glyph, glyphX, glyphY, strength))
             : GlyphGlow.Of(spec, px, new GlowSource(shape, glyphX, glyphY, strength));
 
@@ -687,9 +687,9 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
                 UnderGlyph = under?.Glyph,
                 UnderRest = under?.Idle,
                 UnderHover = under?.Hover,
-                Glow = glow ? CaptionGlow(ZuneGlows.Caption, glyph, ZuneGlows.CaptionStrength) : null,
-                GlowHover = glow ? CaptionGlow(ZuneGlows.CaptionHover, hoverGlyph ?? glyph, ZuneGlows.CaptionHoverStrength) : null,
-                GlowPressed = glow ? CaptionGlow(ZuneGlows.CaptionPressed, hoverGlyph ?? glyph, ZuneGlows.CaptionHoverStrength) : null,
+                Glow = glow ? CaptionGlow(BassoonGlows.Caption, glyph, BassoonGlows.CaptionStrength) : null,
+                GlowHover = glow ? CaptionGlow(BassoonGlows.CaptionHover, hoverGlyph ?? glyph, BassoonGlows.CaptionHoverStrength) : null,
+                GlowPressed = glow ? CaptionGlow(BassoonGlows.CaptionPressed, hoverGlyph ?? glyph, BassoonGlows.CaptionHoverStrength) : null,
                 Tooltip = tooltip,
                 TipFadesOnPress = glow,
                 Rest = palette.CaptionGlyph,
@@ -699,7 +699,7 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
                 Inert = onClick is null,
                 HoldsChrome = true,
                 Width = slotLeft - slotRight,
-                Height = ZuneMetrics.CaptionHitHeight,
+                Height = BassoonMetrics.CaptionHitHeight,
                 Margin = new Thickness(0, 0, slotRight, 0),
                 HAlign = HorizontalAlignment.Right,
                 ContentMargin = new Thickness(slotLeft - glyphLeft, glyphTop, 0, 0),
@@ -724,24 +724,24 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
         var (x, y) = (at.X, at.Y);
         if (nowPlaying)
         {
-            if (x >= ZuneNowPlaying.BackLeft && x < ZuneNowPlaying.BackLeft + ZuneNowPlaying.BackWidth
-                && y >= ZuneNowPlaying.BackTop && y < ZuneNowPlaying.BackTop + ZuneNowPlaying.BackHeight)
+            if (x >= BassoonNowPlaying.BackLeft && x < BassoonNowPlaying.BackLeft + BassoonNowPlaying.BackWidth
+                && y >= BassoonNowPlaying.BackTop && y < BassoonNowPlaying.BackTop + BassoonNowPlaying.BackHeight)
             {
                 return ChromeKey.Back;
             }
         }
         else
         {
-            var inset = (ZuneMetrics.BackHitSize - ZuneMetrics.BackSize) / 2;
-            var left = ZuneMetrics.BackLeft - inset;
-            var top = ZuneMetrics.BackTop - inset;
-            if (x >= left && x < left + ZuneMetrics.BackHitSize && y >= top && y < top + ZuneMetrics.BackHitSize)
+            var inset = (BassoonMetrics.BackHitSize - BassoonMetrics.BackSize) / 2;
+            var left = BassoonMetrics.BackLeft - inset;
+            var top = BassoonMetrics.BackTop - inset;
+            if (x >= left && x < left + BassoonMetrics.BackHitSize && y >= top && y < top + BassoonMetrics.BackHitSize)
             {
                 return ChromeKey.Back;
             }
         }
 
-        if (y < 0 || y >= ZuneMetrics.CaptionHitHeight)
+        if (y < 0 || y >= BassoonMetrics.CaptionHitHeight)
         {
             return ChromeKey.None;
         }
@@ -751,10 +751,10 @@ internal sealed class ZuneChrome : Component<ZuneChromeProps>
 
         return x switch
         {
-            _ when In(x, width, ZuneMetrics.MiniPlayerSlot) => ChromeKey.Mini,
-            _ when In(x, width, ZuneMetrics.MinimizeSlot) => ChromeKey.Minimize,
-            _ when In(x, width, ZuneMetrics.MaximizeSlot) => ChromeKey.Maximize,
-            _ when In(x, width, ZuneMetrics.CloseSlot) => ChromeKey.Close,
+            _ when In(x, width, BassoonMetrics.MiniPlayerSlot) => ChromeKey.Mini,
+            _ when In(x, width, BassoonMetrics.MinimizeSlot) => ChromeKey.Minimize,
+            _ when In(x, width, BassoonMetrics.MaximizeSlot) => ChromeKey.Maximize,
+            _ when In(x, width, BassoonMetrics.CloseSlot) => ChromeKey.Close,
             _ => ChromeKey.None,
         };
     }

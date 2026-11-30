@@ -3,7 +3,7 @@ using Microsoft.UI.Dispatching;
 using Windows.Foundation;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// What the tooltip layer draws: the text, the cursor it opened at, and whether it shows.
@@ -14,16 +14,16 @@ internal readonly record struct TooltipState(string? Text, Point At, bool Visibl
 
 /// <summary>
 /// Owns the one custom tooltip in the window. Controls report pointer enter, move and leave;
-/// the service runs the hover delay and publishes what <see cref="ZuneTooltipLayer"/> draws.
+/// the service runs the hover delay and publishes what <see cref="BassoonTooltipLayer"/> draws.
 /// </summary>
 /// <remarks>
 /// The look is not the WinUI <c>ToolTip</c>: a flat box with a warm border and a soft glow,
 /// opened above and right of the cursor, or below it when there's no room above. Call it from
 /// the UI thread.
 /// </remarks>
-internal sealed class ZuneTooltipService
+internal sealed class BassoonTooltipService
 {
-    public static readonly Context<ZuneTooltipService?> Context = new(null, "ZuneTooltips");
+    public static readonly Context<BassoonTooltipService?> Context = new(null, "BassoonTooltips");
 
     private static readonly object Pinned = new();
 
@@ -32,11 +32,11 @@ internal sealed class ZuneTooltipService
     private string? _text;
     private Point _at;
 
-    public ZuneTooltipService(DispatcherQueue dispatcher)
+    public BassoonTooltipService(DispatcherQueue dispatcher)
     {
         _timer = dispatcher.CreateTimer();
         _timer.IsRepeating = false;
-        _timer.Interval = ZuneMotion.Ms(ZuneMotion.TooltipDelayMs);
+        _timer.Interval = BassoonMotion.Ms(BassoonMotion.TooltipDelayMs);
         _timer.Tick += OnTick;
     }
 
@@ -143,15 +143,15 @@ internal sealed class ZuneTooltipService
 /// Draws the window's tooltip above everything else. It never takes input and is hidden from
 /// UI Automation, because each control already exposes the same text as its name.
 /// </summary>
-internal sealed class ZuneTooltipLayer : Component
+internal sealed class BassoonTooltipLayer : Component
 {
     public override Element Render()
     {
-        var service = UseContext(ZuneTooltipService.Context);
-        var palette = UseContext(ZuneContexts.Palette);
-        var reduced = UseContext(ZuneContexts.ReducedMotion);
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
+        var service = UseContext(BassoonTooltipService.Context);
+        var palette = UseContext(BassoonContexts.Palette);
+        var reduced = UseContext(BassoonContexts.ReducedMotion);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
         var (windowWidth, windowHeight) = UseExternalStore(client.Subscribe, () => client.Size);
         var (tip, setTip) = UseState(service?.Current ?? default);
         var (_, bump) = UseReducer(0);
@@ -170,7 +170,7 @@ internal sealed class ZuneTooltipLayer : Component
 
         // A press fades the tip out linearly, read from the motion clock every frame: an
         // implicit transition can't run linear.
-        var pressSeconds = (reduced ? ZuneMotion.ReducedMs : ZuneMotion.TooltipPressFadeMs) / 1000.0;
+        var pressSeconds = (reduced ? BassoonMotion.ReducedMs : BassoonMotion.TooltipPressFadeMs) / 1000.0;
         long? pressEnd = tip.PressedAt is { } pressedAt ? pressedAt + MotionClock.Ticks(pressSeconds) : null;
         UseEffect(FrameClock.Until(pressEnd, () => bump(static n => n + 1)), pressEnd);
         var pressOpacity = tip.PressedAt is { } from ? 1 - FrameClock.Progress(FrameClock.Since(from), 0, pressSeconds) : 1;
@@ -178,7 +178,7 @@ internal sealed class ZuneTooltipLayer : Component
 
         var text = tip.Text ?? string.Empty;
         var width = TooltipBox.Width(text);
-        var height = ZuneMetrics.TooltipHeight;
+        var height = BassoonMetrics.TooltipHeight;
         var (left, top) = TooltipBox.Place(tip.At, width, height, windowWidth, windowHeight);
         left = px.Snap(left);
         top = px.Snap(top);
@@ -187,18 +187,18 @@ internal sealed class ZuneTooltipLayer : Component
         var pad = glow is null ? 0 : -glow.Left;
 
         var frame = Border(null)
-            .Background(ZuneBrushes.Solid(palette.TooltipFill))
-            .BorderBrush(ZuneBrushes.Solid(palette.TooltipBorder))
-            .BorderThickness(px.Stroke(ZuneMetrics.TooltipBorder))
+            .Background(BassoonBrushes.Solid(palette.TooltipFill))
+            .BorderBrush(BassoonBrushes.Solid(palette.TooltipBorder))
+            .BorderThickness(px.Stroke(BassoonMetrics.TooltipBorder))
             .Width(width)
             .Height(height)
             .Canvas(pad, pad)
             .WithKey("frame");
 
-        var label = ZuneType.Text(text, ZuneType.Tooltip, palette.TooltipText)
+        var label = BassoonType.Text(text, BassoonType.Tooltip, palette.TooltipText)
             .Canvas(
-                pad + ZuneMetrics.TooltipTextPen,
-                pad + px.TopForBaseline(ZuneType.Tooltip, top + ZuneMetrics.TooltipBaseline) - top)
+                pad + BassoonMetrics.TooltipTextPen,
+                pad + px.TopForBaseline(BassoonType.Tooltip, top + BassoonMetrics.TooltipBaseline) - top)
             .WithKey("label");
 
         Element[] layers = glow is null
@@ -210,8 +210,8 @@ internal sealed class ZuneTooltipLayer : Component
                 label,
             ];
 
-        var fadeIn = reduced ? ZuneMotion.ReducedMs : ZuneMotion.TooltipFadeInMs;
-        var fadeOut = reduced ? ZuneMotion.ReducedMs : ZuneMotion.TooltipFadeOutMs;
+        var fadeIn = reduced ? BassoonMotion.ReducedMs : BassoonMotion.TooltipFadeInMs;
+        var fadeOut = reduced ? BassoonMotion.ReducedMs : BassoonMotion.TooltipFadeOutMs;
         var opacity = on ? 1.0 : 0.0;
 
         // Two faders: the outer one is quick, so a tip closes quickly; the inner one is slow, so
@@ -221,12 +221,12 @@ internal sealed class ZuneTooltipLayer : Component
             .Width(width + (2 * pad))
             .Height(height + (2 * pad))
             .Opacity(opacity)
-            .OpacityTransition(ZuneMotion.Ms(fadeIn))
+            .OpacityTransition(BassoonMotion.Ms(fadeIn))
             .WithKey("box");
 
         var fader = Border(box)
             .Opacity(opacity)
-            .OpacityTransition(ZuneMotion.Ms(fadeOut))
+            .OpacityTransition(BassoonMotion.Ms(fadeOut))
             .WithKey("fader");
 
         // A pooled border can arrive still carrying another element's opacity transition, which
@@ -253,25 +253,25 @@ internal static class TooltipBox
 {
     /// <summary>The box's width, in DIPs: the text's whole-DIP advance plus the padding.</summary>
     public static double Width(string text)
-        => Math.Round(TextMeasure.Width(text, ZuneType.Tooltip), MidpointRounding.AwayFromZero) + ZuneMetrics.TooltipWidthPad;
+        => Math.Round(TextMeasure.Width(text, BassoonType.Tooltip), MidpointRounding.AwayFromZero) + BassoonMetrics.TooltipWidthPad;
 
     /// <summary>
     /// The box's top-left corner for a cursor at <paramref name="at"/>: right of the cursor and
     /// below it, or above it when the box would reach past
-    /// <see cref="ZuneMetrics.TooltipEdgeMargin"/> from the window's bottom edge. It never
+    /// <see cref="BassoonMetrics.TooltipEdgeMargin"/> from the window's bottom edge. It never
     /// reaches past that margin on the right either.
     /// </summary>
     public static (double Left, double Top) Place(Point at, double width, double height, double windowWidth, double windowHeight)
     {
-        var margin = ZuneMetrics.TooltipEdgeMargin;
-        var top = at.Y + ZuneMetrics.TooltipBelow;
+        var margin = BassoonMetrics.TooltipEdgeMargin;
+        var top = at.Y + BassoonMetrics.TooltipBelow;
         if (top + height > windowHeight - margin)
         {
-            top = at.Y - ZuneMetrics.TooltipAbove;
+            top = at.Y - BassoonMetrics.TooltipAbove;
         }
 
         top = Math.Max(margin, top);
-        var left = Math.Max(margin, Math.Min(at.X + ZuneMetrics.TooltipOffsetX, windowWidth - margin - width));
+        var left = Math.Max(margin, Math.Min(at.X + BassoonMetrics.TooltipOffsetX, windowWidth - margin - width));
         return (left, top);
     }
 }
@@ -301,19 +301,19 @@ internal static class TooltipGlow
             return glow;
         }
 
-        var border = px.StrokePixels(ZuneMetrics.TooltipBorder);
+        var border = px.StrokePixels(BassoonMetrics.TooltipBorder);
         var kernel = Kernel(scale);
         var pad = Math.Max(0, (kernel.Length / 2) - border);
         var across = Profile(columns, border, pad, kernel);
         var down = Profile(rows, border, pad, kernel);
-        var color = ZuneColors.TooltipGlow;
+        var color = BassoonColors.TooltipGlow;
         var pixels = new byte[across.Length * down.Length * 4];
         var o = 0;
         foreach (var y in down)
         {
             foreach (var x in across)
             {
-                var a = ZuneColors.TooltipGlowOpacity * x * y;
+                var a = BassoonColors.TooltipGlowOpacity * x * y;
                 pixels[o++] = Channel(color.B, a);
                 pixels[o++] = Channel(color.G, a);
                 pixels[o++] = Channel(color.R, a);
@@ -337,7 +337,7 @@ internal static class TooltipGlow
     /// </summary>
     private static double[] Kernel(double scale)
     {
-        var taps = ZuneMetrics.TooltipGlowBlur;
+        var taps = BassoonMetrics.TooltipGlowBlur;
         var centre = (taps.Length - 1) / 2.0;
         var radius = (int)Math.Ceiling(Math.Round((centre + 1) * scale, 9)) - 1;
         var weights = new double[(2 * radius) + 1];

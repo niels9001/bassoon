@@ -4,7 +4,7 @@ using Windows.Storage;
 using Windows.Storage.FileProperties;
 using Windows.Storage.Streams;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Album covers for the Music folder library, saved as small square JPEGs. A page of tiles

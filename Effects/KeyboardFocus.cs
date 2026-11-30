@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Decides when a focus outline shows. WinUI's system focus visual also draws for the focus it

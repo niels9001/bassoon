@@ -6,7 +6,7 @@ using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 using VirtualKey = Windows.System.VirtualKey;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed record HeaderRowProps
 {
@@ -35,7 +35,7 @@ internal sealed record HeaderRowProps
     public double? DeviceLeft { get; init; }
 
     /// <summary>The orders the sort link offers. Without them the link does nothing.</summary>
-    public IReadOnlyList<ZuneMenuItem>? SortItems { get; init; }
+    public IReadOnlyList<BassoonMenuItem>? SortItems { get; init; }
 
     /// <summary>The sort menu's accessible name.</summary>
     public string SortName { get; init; } = "Sort";
@@ -65,9 +65,9 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
-        var menus = UseContext(ZuneMenuService.Context);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var menus = UseContext(BassoonMenuService.Context);
         var (cell, setCell) = UseState(NoCell);
         var (link, setLink) = UseState(false);
         var (ring, setRing) = UseState(false);
@@ -84,10 +84,10 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
             }
         }, []);
 
-        var top = ZuneMetrics.HeaderBandTop;
-        var bottom = top + ZuneMetrics.HeaderBandHeight;
-        var linkPen = p.Pen + TextMeasure.Width(p.Count, ZuneType.ColumnHeader) + ZuneMetrics.SortLinkGap;
-        var linkRight = linkPen + TextMeasure.Width(p.SortLink, ZuneType.SortLink);
+        var top = BassoonMetrics.HeaderBandTop;
+        var bottom = top + BassoonMetrics.HeaderBandHeight;
+        var linkPen = p.Pen + TextMeasure.Width(p.Count, BassoonType.ColumnHeader) + BassoonMetrics.SortLinkGap;
+        var linkRight = linkPen + TextMeasure.Width(p.SortLink, BassoonType.SortLink);
         var rights = p.CellRights;
         var banded = cell != NoCell && rights.Count > 0;
         var children = new List<Element?>((rights.Count * 2) + 5);
@@ -127,21 +127,21 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
 
         if (p.HeartLeft is { } heartLeft)
         {
-            children.Add(Glyph(px, palette, ZuneGlyph.HeaderHeart, heartLeft, ZuneMetrics.HeaderHeartTop, CellUnder(heartLeft))
+            children.Add(Glyph(px, palette, BassoonGlyph.HeaderHeart, heartLeft, BassoonMetrics.HeaderHeartTop, CellUnder(heartLeft))
                 .WithKey("heart"));
         }
 
         if (p.DeviceLeft is { } deviceLeft)
         {
-            children.Add(Glyph(px, palette, ZuneGlyph.HeaderDevice, deviceLeft, ZuneMetrics.HeaderDeviceTop, CellUnder(deviceLeft))
+            children.Add(Glyph(px, palette, BassoonGlyph.HeaderDevice, deviceLeft, BassoonMetrics.HeaderDeviceTop, CellUnder(deviceLeft))
                 .WithKey("device"));
         }
 
-        children.Add(ZuneType.Text(p.Count, ZuneType.ColumnHeader, palette.ColumnHeader)
-            .Canvas(p.Pen, px.TopForBaseline(ZuneType.ColumnHeader, ZuneMetrics.HeaderBaseline))
+        children.Add(BassoonType.Text(p.Count, BassoonType.ColumnHeader, palette.ColumnHeader)
+            .Canvas(p.Pen, px.TopForBaseline(BassoonType.ColumnHeader, BassoonMetrics.HeaderBaseline))
             .WithKey("count"));
-        children.Add(ZuneType.Text(p.SortLink, ZuneType.SortLink, link ? palette.SortLinkHover : palette.SortLink)
-            .Canvas(linkPen, px.TopForBaseline(ZuneType.SortLink, ZuneMetrics.HeaderBaseline))
+        children.Add(BassoonType.Text(p.SortLink, BassoonType.SortLink, link ? palette.SortLinkHover : palette.SortLink)
+            .Canvas(linkPen, px.TopForBaseline(BassoonType.SortLink, BassoonMetrics.HeaderBaseline))
             .WithKey("link"));
 
         int CellAt(double x)
@@ -187,7 +187,7 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
                 return;
             }
 
-            menus.Open(new ZuneMenuRequest(new Point(linkPen, bottom), sortItems)
+            menus.Open(new BassoonMenuRequest(new Point(linkPen, bottom), sortItems)
             {
                 Name = p.SortName,
                 FromKeyboard = fromKeyboard,
@@ -197,7 +197,7 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
 
         openMenu.Current = OpenMenu;
 
-        var pad = ZuneMetrics.SortLinkFocusPad;
+        var pad = BassoonMetrics.SortLinkFocusPad;
         var ringLeft = px.Snap(linkPen - pad);
         var ringRight = px.Snap(linkRight + pad);
         var bandTop = px.Snap(top);
@@ -205,8 +205,8 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
         if (ring && sortItems is not null)
         {
             children.Add(Border(null)
-                .BorderThickness(px.Stroke(palette.IsHighContrast ? ZuneMetrics.FocusRingHighContrast : ZuneMetrics.FocusRing))
-                .BorderBrush(ZuneBrushes.Solid(palette.FocusRing))
+                .BorderThickness(px.Stroke(palette.IsHighContrast ? BassoonMetrics.FocusRingHighContrast : BassoonMetrics.FocusRing))
+                .BorderBrush(BassoonBrushes.Solid(palette.FocusRing))
                 .Width(ringRight - ringLeft)
                 .Height(bandBottom - bandTop)
                 .Canvas(ringLeft, bandTop)
@@ -218,7 +218,7 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
         var hitLeft = px.Snap(rights.Count > 0 ? p.CellsLeft : linkPen);
         var hitRight = px.Snap(rights.Count > 0 ? rights[^1] + 1 : linkRight);
         var hit = Border(null)
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(Math.Max(0, hitRight - hitLeft))
             .Height(bandBottom - bandTop)
             .Canvas(hitLeft, bandTop)
@@ -282,28 +282,28 @@ internal sealed class HeaderRow : Component<HeaderRowProps>
         var x1 = px.Snap(right);
         var y0 = px.Snap(top);
         var y1 = px.Snap(bottom);
-        return Rectangle().Paint(ZuneBrushes.Solid(color)).Width(Math.Max(0, x1 - x0)).Height(y1 - y0).Canvas(x0, y0)
+        return Rectangle().Paint(BassoonBrushes.Solid(color)).Width(Math.Max(0, x1 - x0)).Height(y1 - y0).Canvas(x0, y0)
             .IsHitTestVisible(false);
     }
 
-    private static Element Separator(PixelSnap px, ZunePalette palette, double centre, double top, double bottom)
+    private static Element Separator(PixelSnap px, BassoonPalette palette, double centre, double top, double bottom)
     {
         var y0 = px.Snap(top);
         var y1 = px.Snap(bottom);
         var ink = palette.IsHighContrast ? 1 : px.StrokeInk(1);
         return Rectangle()
-            .Paint(ZuneBrushes.Solid(ZuneColors.Ink(palette.HeaderCellSeparator, palette.HeaderCell, ink)))
+            .Paint(BassoonBrushes.Solid(BassoonColors.Ink(palette.HeaderCellSeparator, palette.HeaderCell, ink)))
             .Width(px.StrokeWidth(1))
             .Height(y1 - y0)
             .Canvas(px.StrokeStart(centre, 1), y0)
             .IsHitTestVisible(false);
     }
 
-    private static Element Glyph(PixelSnap px, ZunePalette palette, ZuneGlyph glyph, double left, double top, Color background)
+    private static Element Glyph(PixelSnap px, BassoonPalette palette, BassoonGlyph glyph, double left, double top, Color background)
     {
         var (x, ox) = px.Split(left);
         var (y, oy) = px.Split(top);
-        return ZuneGlyphs.Draw(glyph, px, palette.HeaderGlyph, background, ox, oy, palette.IsHighContrast)
+        return BassoonGlyphs.Draw(glyph, px, palette.HeaderGlyph, background, ox, oy, palette.IsHighContrast)
             .Canvas(x, y)
             .IsHitTestVisible(false);
     }

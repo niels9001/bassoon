@@ -1,10 +1,10 @@
-namespace Zune;
+namespace Bassoon;
 
 internal static partial class GlowAnalysis
 {
-    private const int Block = ZuneMetrics.GlowBlockSamples;
-    private const int FftSize = ZuneMetrics.GlowFftSize;
-    private const int Hop = ZuneMetrics.GlowFftHop;
+    private const int Block = BassoonMetrics.GlowBlockSamples;
+    private const int FftSize = BassoonMetrics.GlowFftSize;
+    private const int Hop = BassoonMetrics.GlowFftHop;
     private const int FramesPerBlock = Block / Hop;
 
     // Frame i of block k is centred on the middle of hop i: 4096k + 256 + 512i. The window
@@ -32,7 +32,7 @@ internal static partial class GlowAnalysis
 
         var re = new double[FftSize];
         var im = new double[FftSize];
-        var power = new double[ZuneMetrics.GlowBars];
+        var power = new double[BassoonMetrics.GlowBars];
         var buffer = new float[Window];
         var heights = new List<float>(1 << 14);
         long total = Fill(reader, buffer.AsSpan(Lead));
@@ -84,20 +84,20 @@ internal static partial class GlowAnalysis
     {
         if (power <= 0)
         {
-            return ZuneMetrics.GlowFloorHeight;
+            return BassoonMetrics.GlowFloorHeight;
         }
 
-        var level = 10 * Math.Log10(power / ZuneMetrics.GlowReferencePower);
-        return Math.Max(ZuneMetrics.GlowFloorHeight, ZuneMetrics.GlowGain * (level - ZuneMetrics.GlowThresholds[bar]));
+        var level = 10 * Math.Log10(power / BassoonMetrics.GlowReferencePower);
+        return Math.Max(BassoonMetrics.GlowFloorHeight, BassoonMetrics.GlowGain * (level - BassoonMetrics.GlowThresholds[bar]));
     }
 
     /// <summary>The FFT bins of each octave band: from f/√2 to f·√2 around 190·1.22^j Hz.</summary>
     private static (int First, int Last)[] Bands(int rate)
     {
-        var bands = new (int First, int Last)[ZuneMetrics.GlowBars];
+        var bands = new (int First, int Last)[BassoonMetrics.GlowBars];
         for (var j = 0; j < bands.Length; j++)
         {
-            var centre = ZuneMetrics.GlowBandBase * Math.Pow(ZuneMetrics.GlowBandRatio, j);
+            var centre = BassoonMetrics.GlowBandBase * Math.Pow(BassoonMetrics.GlowBandRatio, j);
             var low = centre / Math.Sqrt(2);
             var high = centre * Math.Sqrt(2);
             int first = int.MaxValue, last = int.MinValue;

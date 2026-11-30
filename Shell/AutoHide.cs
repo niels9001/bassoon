@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>The opacity of each group of Now Playing's controls at one instant.</summary>
 /// <param name="Fast">Back, HELP, the caption glyphs, the bar's contents and the bottom glow.</param>
@@ -53,7 +53,7 @@ internal sealed class AutoHide
         _phase = Phase.Visible;
         _from = ChromeOpacity.Shown;
         _timed = timed;
-        _deadline = timed ? shownAt + MotionClock.Ticks(ZuneNowPlaying.HideAfterSeconds) : null;
+        _deadline = timed ? shownAt + MotionClock.Ticks(BassoonNowPlaying.HideAfterSeconds) : null;
         _scripted = null;
     }
 
@@ -71,7 +71,7 @@ internal sealed class AutoHide
     {
         switch (_phase)
         {
-            case Phase.Hiding when Seconds(at - _since) < ZuneNowPlaying.ReversalWindowSeconds:
+            case Phase.Hiding when Seconds(at - _since) < BassoonNowPlaying.ReversalWindowSeconds:
                 _from = Evaluate(at);
                 _phase = Phase.Reversing;
                 _since = at;
@@ -83,7 +83,7 @@ internal sealed class AutoHide
                 break;
         }
 
-        _deadline = _timed ? at + MotionClock.Ticks(ZuneNowPlaying.HideAfterSeconds) : null;
+        _deadline = _timed ? at + MotionClock.Ticks(BassoonNowPlaying.HideAfterSeconds) : null;
     }
 
     /// <summary>Queues an input that counts for <paramref name="at"/>, applied once the clock reaches it.</summary>
@@ -98,7 +98,7 @@ internal sealed class AutoHide
     {
         if (_deadline is { } deadline)
         {
-            _deadline = deadline + MotionClock.Ticks(ZuneNowPlaying.HideAfterSeconds);
+            _deadline = deadline + MotionClock.Ticks(BassoonNowPlaying.HideAfterSeconds);
         }
     }
 
@@ -123,12 +123,12 @@ internal sealed class AutoHide
         var seconds = Seconds(now - _since);
         switch (_phase)
         {
-            case Phase.Showing when seconds >= ZuneNowPlaying.ShowContentsSeconds:
+            case Phase.Showing when seconds >= BassoonNowPlaying.ShowContentsSeconds:
             case Phase.Reversing when seconds >= ReversalSeconds:
                 _phase = Phase.Visible;
                 _from = ChromeOpacity.Shown;
                 break;
-            case Phase.Hiding when seconds >= ZuneNowPlaying.HideSlowSeconds:
+            case Phase.Hiding when seconds >= BassoonNowPlaying.HideSlowSeconds:
                 _phase = Phase.Hidden;
                 _from = ChromeOpacity.None;
                 break;
@@ -142,28 +142,28 @@ internal sealed class AutoHide
         return _phase switch
         {
             Phase.Showing => new ChromeOpacity(
-                ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowFastSeconds),
-                ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowBoxSeconds),
-                ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowScrimSeconds),
-                ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowContentsSeconds)),
+                BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowFastSeconds),
+                BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowBoxSeconds),
+                BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowScrimSeconds),
+                BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowContentsSeconds)),
             Phase.Hiding => new ChromeOpacity(
-                _from.Fast * ZuneNowPlaying.HideFast(s),
-                _from.Box * ZuneNowPlaying.HideSlow(s),
-                _from.Scrim * ZuneNowPlaying.HideSlow(s),
+                _from.Fast * BassoonNowPlaying.HideFast(s),
+                _from.Box * BassoonNowPlaying.HideSlow(s),
+                _from.Scrim * BassoonNowPlaying.HideSlow(s),
                 0),
             Phase.Reversing => new ChromeOpacity(
-                Toward(_from.Fast, ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ReverseFastSeconds)),
-                Toward(_from.Box, ZuneNowPlaying.SineInOut(s, ZuneNowPlaying.ReverseBoxSeconds)),
-                Toward(_from.Scrim, ZuneNowPlaying.SineOut(s - ZuneNowPlaying.ReverseScrimHoldSeconds, ZuneNowPlaying.ReverseScrimSeconds)),
-                ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ReverseContentsSeconds)),
+                Toward(_from.Fast, BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ReverseFastSeconds)),
+                Toward(_from.Box, BassoonNowPlaying.SineInOut(s, BassoonNowPlaying.ReverseBoxSeconds)),
+                Toward(_from.Scrim, BassoonNowPlaying.SineOut(s - BassoonNowPlaying.ReverseScrimHoldSeconds, BassoonNowPlaying.ReverseScrimSeconds)),
+                BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ReverseContentsSeconds)),
             Phase.Hidden => ChromeOpacity.None,
             _ => ChromeOpacity.Shown,
         };
     }
 
     private static double ReversalSeconds => Math.Max(
-        Math.Max(ZuneNowPlaying.ReverseFastSeconds, ZuneNowPlaying.ReverseBoxSeconds),
-        Math.Max(ZuneNowPlaying.ReverseScrimHoldSeconds + ZuneNowPlaying.ReverseScrimSeconds, ZuneNowPlaying.ReverseContentsSeconds));
+        Math.Max(BassoonNowPlaying.ReverseFastSeconds, BassoonNowPlaying.ReverseBoxSeconds),
+        Math.Max(BassoonNowPlaying.ReverseScrimHoldSeconds + BassoonNowPlaying.ReverseScrimSeconds, BassoonNowPlaying.ReverseContentsSeconds));
 
     private static double Toward(double from, double progress) => from + ((1 - from) * progress);
 
@@ -213,7 +213,7 @@ internal sealed class QueueToggle
     /// <summary>Settles a finished fade.</summary>
     public void Advance(long now)
     {
-        var done = Open ? ZuneNowPlaying.ShowContentsSeconds : ZuneNowPlaying.HideSlowSeconds;
+        var done = Open ? BassoonNowPlaying.ShowContentsSeconds : BassoonNowPlaying.HideSlowSeconds;
         if (_moving && Seconds(now - _since) >= done)
         {
             _moving = false;
@@ -231,9 +231,9 @@ internal sealed class QueueToggle
 
         var s = Seconds(now - _since);
         return Open
-            ? (_box + ((1 - _box) * ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowBoxSeconds)),
-               _contents + ((1 - _contents) * ZuneNowPlaying.SineOut(s, ZuneNowPlaying.ShowContentsSeconds)))
-            : (_box * ZuneNowPlaying.HideSlow(s), 0);
+            ? (_box + ((1 - _box) * BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowBoxSeconds)),
+               _contents + ((1 - _contents) * BassoonNowPlaying.SineOut(s, BassoonNowPlaying.ShowContentsSeconds)))
+            : (_box * BassoonNowPlaying.HideSlow(s), 0);
     }
 
     private static double Seconds(long ticks) => ticks / (double)System.Diagnostics.Stopwatch.Frequency;

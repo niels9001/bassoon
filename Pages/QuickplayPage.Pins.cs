@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayPage
 {
@@ -25,10 +25,10 @@ internal sealed partial class QuickplayPage
     /// </summary>
     private static PinnedTiles Pinned(MusicLibrary library, IReadOnlyList<QuickplayPin> pins)
     {
-        var tiles = new List<PinnedTile>(ZuneQuickplay.PinTiles.Length);
+        var tiles = new List<PinnedTile>(BassoonQuickplay.PinTiles.Length);
         foreach (var pin in pins)
         {
-            if (tiles.Count == ZuneQuickplay.PinTiles.Length)
+            if (tiles.Count == BassoonQuickplay.PinTiles.Length)
             {
                 break;
             }

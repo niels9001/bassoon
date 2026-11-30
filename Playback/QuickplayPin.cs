@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What a Quickplay pin points at.</summary>
 internal enum QuickplayPinKind

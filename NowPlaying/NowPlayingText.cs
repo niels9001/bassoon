@@ -6,7 +6,7 @@ using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 using Colors = Microsoft.UI.Colors;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="NowPlayingText"/>.</summary>
 internal sealed record NowPlayingTextProps
@@ -20,7 +20,7 @@ internal sealed record NowPlayingTextProps
 
     public bool NoShadow { get; init; }
 
-    public Color Foreground { get; init; } = ZuneNowPlaying.Text;
+    public Color Foreground { get; init; } = BassoonNowPlaying.Text;
 }
 
 /// <summary>
@@ -37,7 +37,7 @@ internal sealed class NowPlayingText : Component<NowPlayingTextProps>
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
+        var px = UseContext(BassoonContexts.Pixels);
         var scale = px.Scale;
         var (host, setHost) = UseState<FrameworkElement?>(null);
         var (shadow, setShadow) = UseState<PlacedBrush?>(null);
@@ -46,16 +46,16 @@ internal sealed class NowPlayingText : Component<NowPlayingTextProps>
         var album = p.Track?.Album.Title ?? string.Empty;
         var title = p.Track?.Title ?? string.Empty;
 
-        var artistTop = ZuneType.NowPlayingArtist.TopForBaseline(p.Height - ZuneNowPlaying.ArtistBaselineFromBottom);
-        var albumTop = ZuneType.NowPlayingAlbum.TopForBaseline(p.Height - ZuneNowPlaying.AlbumBaselineFromBottom);
-        var trackTop = ZuneType.NowPlayingTrack.TopForBaseline(p.Height - ZuneNowPlaying.TrackBaselineFromBottom);
-        var right = p.Width - ZuneNowPlaying.TextRightMargin;
+        var artistTop = BassoonType.NowPlayingArtist.TopForBaseline(p.Height - BassoonNowPlaying.ArtistBaselineFromBottom);
+        var albumTop = BassoonType.NowPlayingAlbum.TopForBaseline(p.Height - BassoonNowPlaying.AlbumBaselineFromBottom);
+        var trackTop = BassoonType.NowPlayingTrack.TopForBaseline(p.Height - BassoonNowPlaying.TrackBaselineFromBottom);
+        var right = p.Width - BassoonNowPlaying.TextRightMargin;
 
         // The box sits on the device grid, so its capture lines up with the lines on screen.
-        var left = px.Snap(Math.Min(ZuneNowPlaying.ArtistPen, Math.Min(ZuneNowPlaying.AlbumPen, ZuneNowPlaying.TrackPen)));
+        var left = px.Snap(Math.Min(BassoonNowPlaying.ArtistPen, Math.Min(BassoonNowPlaying.AlbumPen, BassoonNowPlaying.TrackPen)));
         var top = Math.Floor(artistTop * scale) / scale;
         var boxWidth = Math.Max(0, Math.Ceiling(right * scale) / scale - left);
-        var boxHeight = Math.Max(0, Math.Ceiling((trackTop + ZuneType.NowPlayingTrack.LineHeight) * scale) / scale - top);
+        var boxHeight = Math.Max(0, Math.Ceiling((trackTop + BassoonType.NowPlayingTrack.LineHeight) * scale) / scale - top);
 
         // The host starts out null, which is a valid dependency: dependencies compare with
         // object.Equals, although the parameter is annotated non-null.
@@ -79,7 +79,7 @@ internal sealed class NowPlayingText : Component<NowPlayingTextProps>
 
         // Long names fade out before the right margin rather than ending in an ellipsis.
         Element Line(string text, TypeRole role, double pen, double lineTop, string key)
-            => ZuneType.Text(text, role, p.Foreground, fadeWidth: Math.Max(0, right - pen))
+            => BassoonType.Text(text, role, p.Foreground, fadeWidth: Math.Max(0, right - pen))
                 .Canvas(pen - left, lineTop - top)
                 .WithKey(key);
 
@@ -90,9 +90,9 @@ internal sealed class NowPlayingText : Component<NowPlayingTextProps>
         // inside a Canvas when its Width or Height changes, so a resize would keep a stale box.
         var lines = Border(
                 Canvas(
-                    Line(artist, ZuneType.NowPlayingArtist, ZuneNowPlaying.ArtistPen, artistTop, "artist"),
-                    Line(album, ZuneType.NowPlayingAlbum, ZuneNowPlaying.AlbumPen, albumTop, "album"),
-                    Line(title, ZuneType.NowPlayingTrack, ZuneNowPlaying.TrackPen, trackTop, "track")))
+                    Line(artist, BassoonType.NowPlayingArtist, BassoonNowPlaying.ArtistPen, artistTop, "artist"),
+                    Line(album, BassoonType.NowPlayingAlbum, BassoonNowPlaying.AlbumPen, albumTop, "album"),
+                    Line(title, BassoonType.NowPlayingTrack, BassoonNowPlaying.TrackPen, trackTop, "track")))
             .Bg(Colors.Transparent)
             .Width(boxWidth)
             .Height(boxHeight)
@@ -151,9 +151,9 @@ internal sealed class NowPlayingText : Component<NowPlayingTextProps>
                     return;
                 }
 
-                var sigma = ZuneNowPlaying.TextShadowSigma * scale;
+                var sigma = BassoonNowPlaying.TextShadowSigma * scale;
                 var buffer = await Task.Run(
-                    () => Shadows.GaussianAlpha(box.Pixels, box.Width, box.Height, sigma, ZuneNowPlaying.TextShadowOpacity),
+                    () => Shadows.GaussianAlpha(box.Pixels, box.Width, box.Height, sigma, BassoonNowPlaying.TextShadowOpacity),
                     cancel);
 
                 // Back on the UI thread, where the bitmap has to be created.

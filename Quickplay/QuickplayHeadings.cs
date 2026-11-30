@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Quickplay's headings while they're on screen (pins, welcome, new and history), so a picture

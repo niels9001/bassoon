@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Fictional demo library for the Zune sample. Audio is downloaded by scripts/fetch-demo-audio.ps1; sources are listed in ATTRIBUTION.md.",
+  "description": "Fictional demo library for Bassoon. Audio is downloaded by scripts/fetch-demo-audio.ps1; sources are listed in ATTRIBUTION.md.",
   "artists": [
     {
       "id": "opal-relay",

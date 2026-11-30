@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>How the pointer relates to one album tile.</summary>
 internal enum TileState
@@ -52,9 +52,9 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
-        var reducedMotion = UseContext(ZuneContexts.ReducedMotion);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var reducedMotion = UseContext(BassoonContexts.ReducedMotion);
         var g = p.Geometry;
         var decodeSize = (int)Math.Round(g.Size * px.Scale);
         var path = p.Album.CoverPath;
@@ -105,12 +105,12 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
         if (p.Selected)
         {
             // The frame is a hairline placed by its centre, 5.5 DIP outside the art.
-            var outset = ZuneMetrics.TileSelectionGap + (ZuneMetrics.TileSelectionFrame / 2);
+            var outset = BassoonMetrics.TileSelectionGap + (BassoonMetrics.TileSelectionFrame / 2);
             var fx0 = px.StrokeStart(p.Left - outset, 1);
             var fy0 = px.StrokeStart(p.Top - outset, 1);
             var fx1 = px.StrokeStart(p.Left + size + outset, 1) + stroke;
             var fy1 = px.StrokeStart(p.Top + size + outset, 1) + stroke;
-            frame = Box(fx0, fy0, fx1, fy1, ZuneColors.Ink(palette.TileSelectionFrame, palette.Page, ink)).WithKey("frame");
+            frame = Box(fx0, fy0, fx1, fy1, BassoonColors.Ink(palette.TileSelectionFrame, palette.Page, ink)).WithKey("frame");
             gap = Box(fx0 + stroke, fy0 + stroke, fx1 - stroke, fy1 - stroke, palette.Page).WithKey("gap");
         }
 
@@ -118,7 +118,7 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
         if (hover)
         {
             var color = p.Selected ? palette.TileSelectedHoverBorder : palette.TileHoverBorder;
-            border = Box(ax0 - stroke, ay0 - stroke, ax1 + stroke, ay1 + stroke, ZuneColors.Ink(color, palette.Page, ink))
+            border = Box(ax0 - stroke, ay0 - stroke, ax1 + stroke, ay1 + stroke, BassoonColors.Ink(color, palette.Page, ink))
                 .WithKey("border");
         }
 
@@ -132,16 +132,16 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
         Element? darken = null;
         if (lit)
         {
-            var overlay = Box(ax0, ay0, ax1, ay1, ZuneColors.TileOverlay).Opacity(pressed ? 0 : 1);
-            darken = (reducedMotion ? overlay : overlay.OpacityTransition(TimeSpan.FromMilliseconds(ZuneMotion.PressDarkenFadeMs)))
+            var overlay = Box(ax0, ay0, ax1, ay1, BassoonColors.TileOverlay).Opacity(pressed ? 0 : 1);
+            darken = (reducedMotion ? overlay : overlay.OpacityTransition(TimeSpan.FromMilliseconds(BassoonMotion.PressDarkenFadeMs)))
                 .WithKey("darken");
         }
 
         var wash = pressed
-            ? Rectangle().Paint(ZuneBrushes.PressWash).Width(ax1 - ax0).Height(ay1 - ay0).Canvas(ax0, ay0).WithKey("wash")
+            ? Rectangle().Paint(BassoonBrushes.PressWash).Width(ax1 - ax0).Height(ay1 - ay0).Canvas(ax0, ay0).WithKey("wash")
             : null;
         var glow = hover && palette.ShowGlow
-            ? Rectangle().Paint(ZuneBrushes.TileGlow).Width(ax1 - ax0).Height(ay1 - ay0).Canvas(ax0, ay0).WithKey("glow")
+            ? Rectangle().Paint(BassoonBrushes.TileGlow).Width(ax1 - ax0).Height(ay1 - ay0).Canvas(ax0, ay0).WithKey("glow")
             : null;
 
         Element? play = null;
@@ -149,20 +149,20 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
         {
             var (gx, gox) = px.Split(p.Left + g.PlayLeft);
             var (gy, goy) = px.Split(p.Top + g.PlayTop);
-            play = ZuneGlyphs.Draw(ZuneGlyph.TilePlay, px, ZuneColors.TilePlay, palette.Page, gox, goy, palette.IsHighContrast)
+            play = BassoonGlyphs.Draw(BassoonGlyph.TilePlay, px, BassoonColors.TilePlay, palette.Page, gox, goy, palette.IsHighContrast)
                 .Canvas(gx, gy).WithKey("play");
         }
 
         // The caption box hangs past the cover by the pen offset on both sides.
-        var pen = p.Left + ZuneMetrics.TileCaptionPenOffset;
-        var fadeWidth = size - (2 * ZuneMetrics.TileCaptionPenOffset);
+        var pen = p.Left + BassoonMetrics.TileCaptionPenOffset;
+        var fadeWidth = size - (2 * BassoonMetrics.TileCaptionPenOffset);
         var titleBaseline = p.Top + g.TitleBaseline;
-        var title = ZuneType.Text(p.Album.Title, ZuneType.AlbumTitle, lit ? palette.AlbumCaptionHover : palette.AlbumTitle, fadeWidth)
-            .Canvas(pen, px.TopForBaseline(ZuneType.AlbumTitle, titleBaseline)).WithKey("title");
+        var title = BassoonType.Text(p.Album.Title, BassoonType.AlbumTitle, lit ? palette.AlbumCaptionHover : palette.AlbumTitle, fadeWidth)
+            .Canvas(pen, px.TopForBaseline(BassoonType.AlbumTitle, titleBaseline)).WithKey("title");
         var second = p.SecondLine.Length == 0
             ? null
-            : ZuneType.Text(p.SecondLine, ZuneType.AlbumSubLine, lit ? palette.AlbumCaptionHover : palette.SubLine, fadeWidth)
-                .Canvas(pen, px.TopForBaseline(ZuneType.AlbumSubLine, titleBaseline + ZuneMetrics.CaptionLinePitch))
+            : BassoonType.Text(p.SecondLine, BassoonType.AlbumSubLine, lit ? palette.AlbumCaptionHover : palette.SubLine, fadeWidth)
+                .Canvas(pen, px.TopForBaseline(BassoonType.AlbumSubLine, titleBaseline + BassoonMetrics.CaptionLinePitch))
                 .WithKey("second");
 
         var tile = Canvas(shadow, frame, gap, border, cover, darken, wash, glow, play, title, second)
@@ -171,11 +171,11 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
 
         // A switch into Collection brings the tile in on top of its pane's slide.
         var k = p.MotionIndex;
-        var slide = ZuneMotion.TileSlide(k);
-        var fade = ZuneMotion.TileFade(k);
+        var slide = BassoonMotion.TileSlide(k);
+        var fade = BassoonMotion.TileFade(k);
         return Component<Clocked, ClockedProps>(new ClockedProps
         {
-            Start = k < ZuneMotion.TileEntranceLimit ? p.MotionStart : null,
+            Start = k < BassoonMotion.TileEntranceLimit ? p.MotionStart : null,
             EndMs = Math.Max(slide.EndMs, fade.EndMs),
             Content = t => t >= slide.EndMs && t >= fade.EndMs
                 ? tile
@@ -184,7 +184,7 @@ internal sealed class AlbumTile : Component<AlbumTileProps>
     }
 
     private static RectangleElement Box(double x0, double y0, double x1, double y1, Color fill) =>
-        Rectangle().Paint(ZuneBrushes.Solid(fill)).Width(x1 - x0).Height(y1 - y0).Canvas(x0, y0);
+        Rectangle().Paint(BassoonBrushes.Solid(fill)).Width(x1 - x0).Height(y1 - y0).Canvas(x0, y0);
 
     private static async Task LoadArtAsync(string path, int size, Action<Brush?> publish, IDisposable gate, CancellationToken cancel)
     {

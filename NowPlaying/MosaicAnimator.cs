@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Plays the Now Playing mosaic on the <see cref="MotionClock"/>. It prepares the scene for
@@ -47,7 +47,7 @@ internal sealed class MosaicAnimator : IDisposable
     private bool _entering;
     private double _lastWash = double.NegativeInfinity;
 
-    private double _nextSwap = ZuneNowPlaying.SwapEverySeconds;
+    private double _nextSwap = BassoonNowPlaying.SwapEverySeconds;
     private Swap? _swap;
 
     private Action? _stopTicker;
@@ -123,25 +123,25 @@ internal sealed class MosaicAnimator : IDisposable
         {
             _entering = false;
             _origin = MotionClock.Now;
-            _nextSwap = ZuneNowPlaying.SwapEverySeconds;
+            _nextSwap = BassoonNowPlaying.SwapEverySeconds;
             Draw();
             return;
         }
 
         _origin = from;
-        _palette = new WashPalette(_fixture ? ZuneNowPlaying.FixtureSeed : Random.Shared.Next());
-        var random = _fixture ? new Random(ZuneNowPlaying.FixtureSeed) : Random.Shared;
+        _palette = new WashPalette(_fixture ? BassoonNowPlaying.FixtureSeed : Random.Shared.Next());
+        var random = _fixture ? new Random(BassoonNowPlaying.FixtureSeed) : Random.Shared;
         _starts = new double[_tiles.Length];
         for (var i = 0; i < _starts.Length; i++)
         {
-            _starts[i] = ZuneNowPlaying.TileStartEarliest
-                + random.NextDouble() * (ZuneNowPlaying.TileStartLatest - ZuneNowPlaying.TileStartEarliest);
+            _starts[i] = BassoonNowPlaying.TileStartEarliest
+                + random.NextDouble() * (BassoonNowPlaying.TileStartLatest - BassoonNowPlaying.TileStartEarliest);
         }
 
-        var tilesIn = (_starts.Length > 0 ? _starts.Max() : 0) + ZuneNowPlaying.TileEntrySeconds;
-        _entryEnd = Math.Max(tilesIn, Math.Max(ZuneNowPlaying.EntryTintTo, ZuneNowPlaying.PlateInTo));
+        var tilesIn = (_starts.Length > 0 ? _starts.Max() : 0) + BassoonNowPlaying.TileEntrySeconds;
+        _entryEnd = Math.Max(tilesIn, Math.Max(BassoonNowPlaying.EntryTintTo, BassoonNowPlaying.PlateInTo));
         _entering = true;
-        _nextSwap = ZuneNowPlaying.EntrySeconds + ZuneNowPlaying.SwapEverySeconds;
+        _nextSwap = BassoonNowPlaying.EntrySeconds + BassoonNowPlaying.SwapEverySeconds;
         PublishSchedule();
         Draw();
     }
@@ -168,7 +168,7 @@ internal sealed class MosaicAnimator : IDisposable
         }
         else
         {
-            _stopTicker = Ticker.Start(ZuneNowPlaying.FrameInterval, Tick);
+            _stopTicker = Ticker.Start(BassoonNowPlaying.FrameInterval, Tick);
         }
 
         Draw();
@@ -246,7 +246,7 @@ internal sealed class MosaicAnimator : IDisposable
         {
             StepSwap(swap, t);
             var tile = _scene.Tiles[swap.Tile];
-            var reach = ZuneNowPlaying.TileBacking * _scene.Scale;
+            var reach = BassoonNowPlaying.TileBacking * _scene.Scale;
             _frame.Opacity[swap.Tile] = swap.Opacity;
             MosaicRenderer.DrawShade(
                 _scene, _frame, _pixels!, (int)Math.Floor(tile.Y0 - reach), (int)Math.Ceiling(tile.Y1 + reach));
@@ -299,28 +299,28 @@ internal sealed class MosaicAnimator : IDisposable
             return (1, 1, 1);
         }
 
-        frame.Plate = (float)ZuneNowPlaying.PlateIn(t);
+        frame.Plate = (float)BassoonNowPlaying.PlateIn(t);
         for (var j = 0; j < scene.Tiles.Length; j++)
         {
             var index = scene.Tiles[j].Index;
             var start = index < _starts.Length ? _starts[index] : double.NegativeInfinity;
-            var p = Math.Clamp((t - start) / ZuneNowPlaying.TileEntrySeconds, 0, 1);
+            var p = Math.Clamp((t - start) / BassoonNowPlaying.TileEntrySeconds, 0, 1);
             var u = 1 - (1 - p) * (1 - p);
             frame.Opacity[j] = (float)u;
             frame.Backing[j] = (float)u;
             frame.Size[j] = p >= 1
                 ? 1f
-                : (float)(ZuneNowPlaying.TileStartScale + (1 - ZuneNowPlaying.TileStartScale) * u);
+                : (float)(BassoonNowPlaying.TileStartScale + (1 - BassoonNowPlaying.TileStartScale) * u);
         }
 
         var f = Math.Clamp(
-            (t - ZuneNowPlaying.EntryTintFrom) / (ZuneNowPlaying.EntryTintTo - ZuneNowPlaying.EntryTintFrom), 0, 1);
+            (t - BassoonNowPlaying.EntryTintFrom) / (BassoonNowPlaying.EntryTintTo - BassoonNowPlaying.EntryTintFrom), 0, 1);
         if (f >= 1)
         {
             return (1, 1, 1);
         }
 
-        var tint = ZuneNowPlaying.EntryTint;
+        var tint = BassoonNowPlaying.EntryTint;
         return (tint.R + (1 - tint.R) * f, tint.G + (1 - tint.G) * f, tint.B + (1 - tint.B) * f);
     }
 
@@ -427,7 +427,7 @@ internal sealed class MosaicAnimator : IDisposable
     private void StartSwap(double t)
     {
         var scene = _scene!;
-        _nextSwap = t + ZuneNowPlaying.SwapEverySeconds;
+        _nextSwap = t + BassoonNowPlaying.SwapEverySeconds;
         var shown = new List<int>();
         for (var j = 0; j < scene.Tiles.Length; j++)
         {
@@ -447,7 +447,7 @@ internal sealed class MosaicAnimator : IDisposable
         var random = Random.Shared;
         var large = shown.Where(j => scene.Tiles[j].Tile.Span > 1).ToList();
         var small = shown.Where(j => scene.Tiles[j].Tile.Span == 1).ToList();
-        var pool = large.Count > 0 && (small.Count == 0 || random.NextDouble() < ZuneNowPlaying.SwapLargeShare)
+        var pool = large.Count > 0 && (small.Count == 0 || random.NextDouble() < BassoonNowPlaying.SwapLargeShare)
             ? large
             : small;
         var swap = new Swap
@@ -471,9 +471,9 @@ internal sealed class MosaicAnimator : IDisposable
         var into = t - swap.Start;
         if (swap.InStart is null)
         {
-            if (into < ZuneNowPlaying.SwapOutSeconds)
+            if (into < BassoonNowPlaying.SwapOutSeconds)
             {
-                swap.Opacity = (float)(1 - into / ZuneNowPlaying.SwapOutSeconds);
+                swap.Opacity = (float)(1 - into / BassoonNowPlaying.SwapOutSeconds);
                 return;
             }
 
@@ -498,7 +498,7 @@ internal sealed class MosaicAnimator : IDisposable
             swap.InStart = into;
         }
 
-        var p = (into - swap.InStart.Value) / ZuneNowPlaying.SwapInSeconds;
+        var p = (into - swap.InStart.Value) / BassoonNowPlaying.SwapInSeconds;
         if (p >= 1)
         {
             swap.Opacity = 1;

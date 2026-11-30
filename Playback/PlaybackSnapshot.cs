@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What the player is doing.</summary>
 internal enum PlaybackState
@@ -135,11 +135,11 @@ internal sealed record PlaybackSnapshot
 
     /// <summary>
     /// True when the bar shows "Opening..." in place of the elapsed time at
-    /// <paramref name="now"/>: the song is still opening <see cref="ZuneMotion.OpeningAfter"/>
+    /// <paramref name="now"/>: the song is still opening <see cref="BassoonMotion.OpeningAfter"/>
     /// after it started.
     /// </summary>
     public bool IsOpeningAt(long now) =>
-        State == PlaybackState.Loading && !Pinned && Stopwatch.GetElapsedTime(OpeningStarted, now) >= ZuneMotion.OpeningAfter;
+        State == PlaybackState.Loading && !Pinned && Stopwatch.GetElapsedTime(OpeningStarted, now) >= BassoonMotion.OpeningAfter;
 
     /// <summary>The position at <paramref name="now"/>, a <see cref="Stopwatch"/> timestamp.</summary>
     public TimeSpan PositionAt(long now)
@@ -177,7 +177,7 @@ internal sealed record PlaybackSnapshot
     };
 
     /// <summary>The bar title's text at <paramref name="now"/>.</summary>
-    public string TitleAt(long now) => TitleStage((int)((long)(CycleAt(now) / ZuneMotion.BarTitleStage) % 3));
+    public string TitleAt(long now) => TitleStage((int)((long)(CycleAt(now) / BassoonMotion.BarTitleStage) % 3));
 
     /// <summary>
     /// The bar title at <paramref name="now"/>: the current text, the text it is fading from
@@ -192,11 +192,11 @@ internal sealed record PlaybackSnapshot
         }
 
         var cycle = CycleAt(now);
-        var stageIndex = (long)(cycle / ZuneMotion.BarTitleStage);
+        var stageIndex = (long)(cycle / BassoonMotion.BarTitleStage);
         var stage = (int)(stageIndex % 3);
-        var into = cycle - (stageIndex * ZuneMotion.BarTitleStage);
+        var into = cycle - (stageIndex * BassoonMotion.BarTitleStage);
         var from = stageIndex == 0 ? FadeFrom : TitleStage((stage + 2) % 3);
-        return (TitleStage(stage), from, ZuneMotion.BarTitleFade(into.TotalSeconds));
+        return (TitleStage(stage), from, BassoonMotion.BarTitleFade(into.TotalSeconds));
     }
 
     /// <summary>
@@ -206,12 +206,12 @@ internal sealed record PlaybackSnapshot
     public int PoseAt(long now)
     {
         var clock = Pinned ? Position : PlayClockAt(now);
-        return (int)(clock.Ticks / ZuneMotion.EqualizerPose.Ticks % 10);
+        return (int)(clock.Ticks / BassoonMotion.EqualizerPose.Ticks % 10);
     }
 
     // Time into the title cycle, which starts at the track change. A pinned reading uses its fixed
     // position plus the cycle's lead on the song, so a capture shows the same stage every time.
-    private TimeSpan CycleAt(long now) => Pinned ? Position + ZuneMotion.BarTitleLead : Stopwatch.GetElapsedTime(TrackStarted, now);
+    private TimeSpan CycleAt(long now) => Pinned ? Position + BassoonMotion.BarTitleLead : Stopwatch.GetElapsedTime(TrackStarted, now);
 
     // m:ss, whole seconds rounded down.
     private static string Clock(TimeSpan time)

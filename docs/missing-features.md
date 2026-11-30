@@ -1,4 +1,4 @@
-# Zune – Missing Framework Features
+# Bassoon – Missing Framework Features
 
 Features this sample needs that Reactor does not provide yet. Each one is implemented as a small
 sample-local helper (mostly in `Effects/`) and is a candidate for the framework.
@@ -8,53 +8,53 @@ sample-local helper (mostly in `Effects/`) and is a candidate for the framework.
 | [`CompositionHost`](#compositionhostsetup-update) | None; the mosaic is one bitmap (`NowPlaying/MosaicRenderer.cs`) | Not used |
 | [`.Rotation3D` / `.Perspective`](#rotation3dx-y-z--perspectivedistance) | None | Not needed |
 | [`UseInterval` / `UseAnimationFrame`](#useintervalms-callback--useanimationframecallback) | `Effects/Ticker.cs` | In use |
-| [`UseIdle`](#useidletimespan-timeout) | Input handlers in `Shell/ZuneShell.cs` | In use |
+| [`UseIdle`](#useidletimespan-timeout) | Input handlers in `Shell/BassoonShell.cs` | In use |
 | [`UseMediaPlayer`](#usemediaplayer--media-session-hook) | `Playback/PlaybackEngine.cs` | In use |
 | [`.DecodeSize`](#decodesizewidth-height-on-image) | `Effects/ImagePipeline.cs` | In use (Now Playing) |
 | [Images from pixel buffers](#images-from-pixel-buffers) | `Effects/Bitmaps.cs` | In use |
 | [Soft shadows](#soft-shadows-with-a-set-blur) | `Effects/Shadows.cs` | In use |
-| [Glows around glyphs](#glows-around-glyphs) | `Effects/GlyphGlow.cs`, `Theme/ZuneGlows.cs` | In use |
+| [Glows around glyphs](#glows-around-glyphs) | `Effects/GlyphGlow.cs`, `Theme/BassoonGlows.cs` | In use |
 | [Text shadows](#text-shadows) | `NowPlaying/NowPlayingText.cs` | In use |
-| [Device-pixel snapping](#device-pixel-snapping) | `Theme/PixelSnap.cs`, `Theme/ZuneEdges.cs` | In use |
+| [Device-pixel snapping](#device-pixel-snapping) | `Theme/PixelSnap.cs`, `Theme/BassoonEdges.cs` | In use |
 | [Non-client regions](#nonclientregionkind-for-custom-chrome) | `Effects/NonClientRegions.cs` | In use |
 | [Client-size `WindowSpec`](#client-size-windowspec) | `Effects/WindowFrame.cs` | In use |
 | [System border color](#system-window-border-color) | `Effects/WindowFrame.cs` | In use |
-| [Window commands](#window-commands-on-reactorwindow) | `Shell/ZuneChrome.cs` | In use |
+| [Window commands](#window-commands-on-reactorwindow) | `Shell/BassoonChrome.cs` | In use |
 | [Corner resize grip](#corner-resize-grip) | None | Open |
 | [Pointer events that were handled](#pointer-modifiers-that-see-handled-events) | `Shell/ChromeButton.cs`, `Quickplay/QuickplayPointer.cs` | In use |
-| [Custom tooltips](#custom-tooltips) | `Shell/ZuneTooltip.cs` | In use |
-| [Text without kerning on whole-DIP advances](#text-without-kerning-on-whole-dip-advances) | `Effects/TextMeasure.cs`, `Theme/ZuneType.cs` | In use |
+| [Custom tooltips](#custom-tooltips) | `Shell/BassoonTooltip.cs` | In use |
+| [Text without kerning on whole-DIP advances](#text-without-kerning-on-whole-dip-advances) | `Effects/TextMeasure.cs`, `Theme/BassoonType.cs` | In use |
 | [Effects after the subtree mounts](#effects-that-run-after-the-subtree-mounts) | Root element in state | In use |
 | [Window capture](#window-capture-for-fidelity-checks) | `Diagnostics/FidelityCapture.cs` | In use (Debug) |
 | [Fixed-scale rendering](#fixed-scale-rendering) | `Diagnostics/FidelityScale.cs` | In use (Debug) |
-| [Page transitions without a visual handoff](#page-transitions-without-a-visual-handoff) | `NavigationTransition.None` in `Shell/ZuneShell.cs` | In use |
+| [Page transitions without a visual handoff](#page-transitions-without-a-visual-handoff) | `NavigationTransition.None` in `Shell/BassoonShell.cs` | In use |
 | [Keyframes with a start delay](#keyframes-with-a-start-delay) | `Effects/Clocked.cs`, `Effects/SwitchMotion.cs` | In use |
 | [Cached pages that see new props](#cached-pages-that-see-new-props) | Pages take no props | In use |
-| [Back navigation from the mouse](#back-navigation-from-the-mouse) | `Shell/ZuneShell.cs` | In use |
+| [Back navigation from the mouse](#back-navigation-from-the-mouse) | `Shell/BassoonShell.cs` | In use |
 | [Selection state for custom items](#selection-state-for-custom-items) | `Shell/ChromeButton.cs` | In use |
-| [Draw order separate from tree order](#draw-order-separate-from-tree-order) | `Layer` in `Shell/ZuneShell.cs` | In use |
+| [Draw order separate from tree order](#draw-order-separate-from-tree-order) | `Layer` in `Shell/BassoonShell.cs` | In use |
 | [Keyboard-only focus visuals](#keyboard-only-focus-visuals) | `Effects/KeyboardFocus.cs` | In use |
 | [Clipping to a rectangle](#clipping-to-a-rectangle) | `Effects/Clipping.cs` | In use |
 | [Lists that scroll by whole rows](#lists-that-scroll-by-whole-rows) | `Collection/ListPane.cs`, `Collection/AlbumGrid.cs`, `Collection/PaneScrollbar.cs` | In use |
 | [Items inside a one-surface list](#items-inside-a-one-surface-list) | `.ItemStatus(...)` on the pane | In use |
-| [Text fades in DIPs](#text-fades-in-dips) | `Theme/ZuneBrushes.cs`, `Theme/ZuneType.cs` | In use |
+| [Text fades in DIPs](#text-fades-in-dips) | `Theme/BassoonBrushes.cs`, `Theme/BassoonType.cs` | In use |
 | [Sized boxes inside a Canvas](#sized-boxes-inside-a-canvas) | `Border` wrapper in `NowPlaying/NowPlayingText.cs` | In use |
-| [Opacity masks](#opacity-masks) | Page-coloured overlays in `Shell/ZuneShell.cs` | In use |
-| [Font features on text runs](#font-features-on-text-runs) | `Effects/TextMeasure.cs`, `Theme/ZuneType.cs` | In use |
-| [Lines and boxes at fractional positions](#lines-and-boxes-at-fractional-positions) | `ZuneGlyphs.ExactRect` in `Glyphs/ZuneGlyphs.cs` | In use |
+| [Opacity masks](#opacity-masks) | Page-coloured overlays in `Shell/BassoonShell.cs` | In use |
+| [Font features on text runs](#font-features-on-text-runs) | `Effects/TextMeasure.cs`, `Theme/BassoonType.cs` | In use |
+| [Lines and boxes at fractional positions](#lines-and-boxes-at-fractional-positions) | `BassoonGlyphs.ExactRect` in `Glyphs/BassoonGlyphs.cs` | In use |
 | [Curves at small radii](#curves-at-small-radii) | `GlyphBuilder.FlattenCurves` in `Glyphs/GlyphBuilder.cs` | In use |
 | [Strokes that draw the same every time](#strokes-that-draw-the-same-every-time) | `GlyphBuilder.ClosedStroke` in `Glyphs/GlyphBuilder.cs` | In use |
-| [Setters that keep skip-equality](#setters-that-keep-skip-equality) | Shared template in `Theme/ZuneType.cs` | In use |
+| [Setters that keep skip-equality](#setters-that-keep-skip-equality) | Shared template in `Theme/BassoonType.cs` | In use |
 | [Text antialiasing mode](#text-antialiasing-mode) | None | Open |
 | [Audio levels for visualisers](#audio-levels-for-visualisers) | `Playback/GlowAnalysis.cs`, `Shell/BottomGlow.cs` | In use |
 | [Reading the cursor position](#reading-the-cursor-position) | `Effects/CursorPosition.cs` | In use |
 | [Blend modes](#blend-modes) | `NowPlaying/MosaicAnimator.cs`, `NowPlaying/WashField.cs` | In use |
 | [A shared motion clock](#a-shared-motion-clock) | `Effects/MotionClock.cs`, `Effects/FrameClock.cs` | In use |
 | [Shape fills that update](#shape-fills-that-update) | `Effects/ShapeFill.cs` | In use |
-| [Popup menus](#popup-menus) | `Shell/ZuneMenu.cs` | In use |
+| [Popup menus](#popup-menus) | `Shell/BassoonMenu.cs` | In use |
 | [Context menu requests](#context-menu-requests) | `Shell/ContextMenus.cs` | In use |
 | [Graphics capability and remote sessions](#graphics-capability-and-remote-sessions) | `Effects/GraphicsCapability.cs` | In use |
-| [Implicit transitions that reset](#implicit-transitions-that-reset) | `.Set(...)` in `Shell/ZuneTooltip.cs` | In use |
+| [Implicit transitions that reset](#implicit-transitions-that-reset) | `.Set(...)` in `Shell/BassoonTooltip.cs` | In use |
 | [Text that moves by fractions of a DIP](#text-that-moves-by-fractions-of-a-dip) | None | Open |
 | [Shape edges with exact coverage](#shape-edges-with-exact-coverage) | `Effects/ExactInk.cs`, `Effects/Coverage.cs` | In use (Now Playing's Back) |
 | [Group opacity](#group-opacity) | `Flatten` in `NowPlaying/AlbumBlock.cs` | In use (Now Playing) |
@@ -290,10 +290,10 @@ the first pass left, P·(1 − o·b)², which one shadow at a higher opacity doe
 of one glyph can also cast at different strengths: the Back ring casts a lighter glow than its
 arrow.
 
-**Workaround:** `Effects/GlyphGlow.cs` rasterises the same figures `Glyphs/ZuneGlyphs.cs` draws at
+**Workaround:** `Effects/GlyphGlow.cs` rasterises the same figures `Glyphs/BassoonGlyphs.cs` draws at
 device resolution, eight scanlines to a pixel row (`Effects/Coverage.cs`), blurs their coverage with a separable Gaussian
 and draws the result as a [pixel buffer](#images-from-pixel-buffers) under the glyph. Only the
-part outside the ink shows. The bitmaps are cached per glow and scale. `Theme/ZuneGlows.cs` holds
+part outside the ink shows. The bitmaps are cached per glow and scale. `Theme/BassoonGlows.cs` holds
 the values, and `Shell/ChromeButton.cs` picks the glow for each state. In high contrast there is no
 glow.
 
@@ -356,10 +356,10 @@ Some lines are one device pixel at every scale instead, with a colour per scale.
 are an example.
 
 **Workaround:** `Theme/PixelSnap.cs` snaps coordinates and stroke widths and gives each stroke's
-ink strength, which `ZuneColors.Ink` turns into a colour. The shell builds it from the content's
+ink strength, which `BassoonColors.Ink` turns into a colour. The shell builds it from the content's
 `XamlRoot.RasterizationScale`, which can differ from the window's DPI (see
 [Fixed-scale rendering](#fixed-scale-rendering)), and provides it through a context. The chrome
-glyphs, the dividers and the Now Playing frame use it. `Theme/ZuneEdges.cs` holds the window edge
+glyphs, the dividers and the Now Playing frame use it. `Theme/BassoonEdges.cs` holds the window edge
 lines per mood and scale. The right and bottom lines are one device pixel thick; the dark pages'
 top and left line is one DIP, drawn like any other stroke in its mixed, opaque colour. Where the
 left line crosses the accent bar, the bar carries that stretch as a gradient whose stops are mixed
@@ -463,7 +463,7 @@ window.Restore();
 app code can't change it. The commands would call the `OverlappedPresenter`, and `StateChanged`
 would follow as usual.
 
-**Workaround:** `Shell/ZuneChrome.cs` casts `window.AppWindow.Presenter` to `OverlappedPresenter`
+**Workaround:** `Shell/BassoonChrome.cs` casts `window.AppWindow.Presenter` to `OverlappedPresenter`
 and calls `Minimize`, `Maximize` and `Restore` directly.
 
 ---
@@ -526,8 +526,8 @@ placement. Tooltips must also work over caption-button regions, where elements r
 pointer events. On some buttons a press fades the tip out linearly, and the tip stays closed
 while the button is held.
 
-**Workaround:** `Shell/ZuneTooltip.cs`. `ZuneTooltipService` tracks enter, move and leave per
-owner and shows the tooltip after a delay with a `DispatcherQueueTimer`. `ZuneTooltipLayer` draws
+**Workaround:** `Shell/BassoonTooltip.cs`. `BassoonTooltipService` tracks enter, move and leave per
+owner and shows the tooltip after a delay with a `DispatcherQueueTimer`. `BassoonTooltipLayer` draws
 it in an overlay at the cursor offset, clamped to the window. Caption buttons feed it from the
 non-client pointer events. An implicit transition can't run linear, so the press fade sets the
 tip's opacity each frame from the [motion clock](#a-shared-motion-clock), on a wrapper that
@@ -564,7 +564,7 @@ the same layout as the control, so a measured width matches what renders, and ca
 then splits the line into runs where the needed spacing changes. Each run gets the
 `CharacterSpacing`, in whole 1/1000 em, that moves its glyphs onto the rounded pens, and a carry
 keeps every pen within half a thousandth of an em of its target. Advances are cached per glyph and
-lines per text and style. `ZuneType.Text` renders the runs in a `RichTextBlock` and adds a mount
+lines per text and style. `BassoonType.Text` renders the runs in a `RichTextBlock` and adds a mount
 action (`OnMountAdd`, so it composes with others) that turns off kerning, ligatures and contextual
 forms through `Typography`. The probe turns them off too. Costs and caveats:
 
@@ -615,7 +615,7 @@ composition visuals attached outside the XAML tree, so a complete capture would 
 `Windows.Graphics.Capture` path as well.
 
 **Workaround:** `Diagnostics/FidelityCapture.cs` and `Diagnostics/FidelityOptions.cs`, Debug
-builds only. Ctrl+Shift+F11 saves a PNG to `Pictures\Zune fidelity`, and
+builds only. Ctrl+Shift+F11 saves a PNG to `Pictures\Bassoon fidelity`, and
 `--page quickplay|collection|nowplaying --view artists|albums|songs --size WxH --mood dark|white
 --capture PATH --capture-delay MS --exit` starts the app in a fixed state, captures it once it
 settles, and exits. Captures are at the display scale, so a 1012 × 693 window at 150% is
@@ -688,7 +688,7 @@ laptop.
 
 **Expected API:**
 ```csharp
-new WindowSpec { Title = "Zune", RasterizationScale = 1.5 }
+new WindowSpec { Title = "Bassoon", RasterizationScale = 1.5 }
 ```
 
 **Behavior:** The content would lay out in DIPs and rasterize at the given scale, with the window
@@ -852,7 +852,7 @@ Border(chrome).ZIndex(1)
 **Behavior:** Sets `Canvas.ZIndex`, which every panel uses for draw order and hit testing. Tab
 order still follows the tree.
 
-**Workaround:** `Layer` in `Shell/ZuneShell.cs` calls `Canvas.SetZIndex` from `.Set(...)`.
+**Workaround:** `Layer` in `Shell/BassoonShell.cs` calls `Canvas.SetZIndex` from `.Set(...)`.
 
 ---
 
@@ -978,8 +978,8 @@ TextBlock(name).FadeOut(solidUntil: 52, clearAt: 84)
 52–84 DIP landed at about 35–56 DIP, both in a normal window and in a `DesktopWindowXamlSource`
 island. A modifier would keep the stops in DIPs at every scale.
 
-**Workaround:** `Theme/ZuneBrushes.cs` builds the fade with `RelativeToBoundingBox` stops, set as
-fractions of the measured text width that `Theme/ZuneType.cs` passes in. Relative stops scale
+**Workaround:** `Theme/BassoonBrushes.cs` builds the fade with `RelativeToBoundingBox` stops, set as
+fractions of the measured text width that `Theme/BassoonType.cs` passes in. Relative stops scale
 correctly, and they use the bounds of the whole text block even when it is built from one run per
 character.
 
@@ -1025,8 +1025,8 @@ Reactor-managed element turns off its implicit transitions and keeps it out of t
 A modifier could own the sibling visual and the surface. The masked result would also have to
 show up in `RenderTargetBitmap` captures.
 
-**Workaround:** `Shell/ZuneShell.cs` covers each side of the window with a 10-DIP rectangle
-filled with a gradient from the page colour to transparent (`ZuneBrushes.EdgeFade`, drawn by
+**Workaround:** `Shell/BassoonShell.cs` covers each side of the window with a 10-DIP rectangle
+filled with a gradient from the page colour to transparent (`BassoonBrushes.EdgeFade`, drawn by
 `QuickplayPage.EdgeFade`). Over a solid page colour this gives exactly what a mask would:
 page + f × (content − page). The fade belongs to the window, not the page, so content that slides
 in darkens under it. During a switch the gradient takes the colour of the wash under it, which is
@@ -1073,7 +1073,7 @@ it. It would write the off state as well as the on state, so a run that is patch
 never keeps a feature from before.
 
 **Workaround:** `Effects/TextMeasure.cs` splits a line so that a run needing a feature holds only
-those glyphs. A setter on the label (`ZuneType.Text`) walks the paragraphs after each mount and
+those glyphs. A setter on the label (`BassoonType.Text`) walks the paragraphs after each mount and
 update and writes both stylistic sets on every run. The width probe turns on the same features,
 so the measured advances match what renders.
 
@@ -1099,7 +1099,7 @@ right for most lines (see [Device-pixel snapping](#device-pixel-snapping)), but 
 modifier for WinUI's `UseLayoutRounding` on one element, or a shape that keeps an exact position,
 would cover them.
 
-**Workaround:** `ZuneGlyphs.ExactRect` puts a `Path` on the whole device pixel at or before the
+**Workaround:** `BassoonGlyphs.ExactRect` puts a `Path` on the whole device pixel at or before the
 target and draws the box inside it at the remaining fraction, so the path geometry carries the
 fractional part and the renderer anti-aliases the edges. A picture can't use that trick, because
 an image brush is snapped with its element. `Quickplay/QuickplayTiles.cs` resamples each
@@ -1168,7 +1168,7 @@ the callback is the same cached static lambda, so the reconciler patches the con
 setter every time. Comparing the arrays item by item would let unchanged elements skip, because
 the delegates of a static lambda are equal.
 
-**Workaround:** `Theme/ZuneType.cs` builds one template `RichTextBlockElement` with its setter
+**Workaround:** `Theme/BassoonType.cs` builds one template `RichTextBlockElement` with its setter
 and mount action, and every label is a `with` copy of it. A record copy keeps the same setter
 array, so a label whose text, size and brush haven't changed still compares equal and is
 skipped.
@@ -1329,7 +1329,7 @@ A shape with a `.Set(...)` callback never compares equal (see
 
 **Workaround:** `Effects/ShapeFill.cs` adds `.Paint(brush)`. It sets the fill and also stamps the
 brush into the element's attached data, which the comparison does check. The same brush still
-compares equal, so an unchanged shape keeps its skip; `Theme/ZuneBrushes.cs` caches one solid
+compares equal, so an unchanged shape keeps its skip; `Theme/BassoonBrushes.cs` caches one solid
 brush per colour for that reason. Every rectangle and ellipse in the sample uses `.Paint`. Before
 it, the Now Playing cover stayed black after its art loaded, the window's corner pixel kept the
 previous mood's colour after a page switch, and Quickplay tiles that moved after their first
@@ -1359,8 +1359,8 @@ root leaves it out and a [fidelity capture](#window-capture-for-fidelity-checks)
 A framework menu would take a look record or a row template, and either render inside the window
 or offer a capture path that includes open popups.
 
-**Workaround:** `Shell/ZuneMenu.cs`. `ZuneMenuService`, provided through a context, holds the one
-open menu, and `ZuneMenuLayer` draws it in the window above every page, over a transparent layer
+**Workaround:** `Shell/BassoonMenu.cs`. `BassoonMenuService`, provided through a context, holds the one
+open menu, and `BassoonMenuLayer` draws it in the window above every page, over a transparent layer
 that closes it on a press outside. The box is one focusable surface. The pointer highlights and
 invokes rows; the arrow keys, Home, End and an item's first letter move the highlight; Enter or
 Space invokes it. Escape, Tab, a press outside, losing the focus, deactivating the window and
@@ -1397,7 +1397,7 @@ modifier for it.
 right-click and for a touch or pen press-and-hold, opens the menu at the pointer for the row or
 tile under it. The surface's key handler opens it under the focused item when
 `ContextMenus.IsMenuKey` sees the menu key or Shift+F10. Both paths go through `ContextMenus` in
-`Shell/ContextMenus.cs`, which builds the items and tells `ZuneMenuService` which element gets the
+`Shell/ContextMenus.cs`, which builds the items and tells `BassoonMenuService` which element gets the
 focus back.
 
 ---
@@ -1451,7 +1451,7 @@ set, so the next element to rent that control animates every opacity change with
 timing.
 
 **Workaround:** The tooltip's press fade sets its opacity every frame on a `Border` that sets
-`OpacityTransition = null` through `.Set(...)` on every render (`Shell/ZuneTooltip.cs`), so a
+`OpacityTransition = null` through `.Set(...)` on every render (`Shell/BassoonTooltip.cs`), so a
 stale transition can't smooth the linear fade into a lagging curve.
 
 ---

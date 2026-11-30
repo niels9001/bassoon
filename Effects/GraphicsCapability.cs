@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>How much graphics work the app may do, as asked for with <c>--graphics</c>.</summary>
 internal enum GraphicsMode

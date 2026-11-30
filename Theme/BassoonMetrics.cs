@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Layout metrics in logical pixels, measured on a 1012 × 693 window. Text positions are pens
@@ -6,7 +6,7 @@ namespace Zune;
 /// <c>...FromBottom</c> are offsets from that window edge; functions of the window width
 /// interpolate between anchors and are provisional until a second window size is measured.
 /// </summary>
-internal static class ZuneMetrics
+internal static class BassoonMetrics
 {
     public const double ReferenceWidth = 1012;
     public const double ReferenceHeight = 693;

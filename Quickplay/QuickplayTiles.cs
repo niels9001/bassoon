@@ -2,13 +2,13 @@ using System.Globalization;
 using Microsoft.UI.Xaml.Media;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="QuickplayTiles"/>.</summary>
 internal sealed record QuickplayTilesProps
 {
     /// <summary>Where the tiles go, the large tile first.</summary>
-    public required IReadOnlyList<ZuneQuickplay.Box> Boxes { get; init; }
+    public required IReadOnlyList<BassoonQuickplay.Box> Boxes { get; init; }
 
     /// <summary>The albums to show, in tile order. Boxes beyond the last album stay empty.</summary>
     public required IReadOnlyList<Album> Albums { get; init; }
@@ -84,8 +84,8 @@ internal sealed partial class QuickplayTiles : Component<QuickplayTilesProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
         var count = Math.Min(p.Boxes.Count, p.Albums.Count);
         var (hover, setHover) = UseState<int?>(null);
         var (pressed, setPressed) = UseState<int?>(null);
@@ -163,7 +163,7 @@ internal sealed partial class QuickplayTiles : Component<QuickplayTilesProps>
         return Canvas([.. children]);
     }
 
-    private static TilePlan Plan(PixelSnap px, ZuneQuickplay.Box box, double offsetX, string? path)
+    private static TilePlan Plan(PixelSnap px, BassoonQuickplay.Box box, double offsetX, string? path)
     {
         var left = box.Left + offsetX;
         var right = left + box.Width;

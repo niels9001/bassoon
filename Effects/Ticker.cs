@@ -1,7 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Windows.Foundation;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// A repeating timer on the calling thread's dispatcher, for use inside <c>UseEffect</c>.

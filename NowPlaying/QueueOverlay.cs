@@ -1,6 +1,6 @@
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="QueueOverlay"/>.</summary>
 internal sealed record QueueOverlayProps
@@ -25,27 +25,27 @@ internal sealed class QueueOverlay : Component<QueueOverlayProps>
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
-        var library = UseContext(ZuneContexts.Library);
-        var engine = UseContext(ZuneContexts.Playback);
-        var client = UseContext(ZuneContexts.Client);
+        var px = UseContext(BassoonContexts.Pixels);
+        var library = UseContext(BassoonContexts.Library);
+        var engine = UseContext(BassoonContexts.Playback);
+        var client = UseContext(BassoonContexts.Client);
         var snap = UseExternalStore(engine.Subscribe, () => engine.Snapshot);
         var (width, height) = UseExternalStore(client.Subscribe, () => client.Size);
 
         // The entry: the box fades in first, then its contents.
         var (_, bump) = UseReducer(0);
-        var end = p.EntryStart + MotionClock.Ticks(ZuneNowPlaying.QueueContentsFadeTo);
+        var end = p.EntryStart + MotionClock.Ticks(BassoonNowPlaying.QueueContentsFadeTo);
         UseEffect(FrameClock.Until(end, () => bump(static n => n + 1)), end);
         var t = FrameClock.Since(p.EntryStart);
-        var boxFade = FrameClock.Progress(t, ZuneNowPlaying.QueueBoxFadeFrom,
-            ZuneNowPlaying.QueueBoxFadeTo - ZuneNowPlaying.QueueBoxFadeFrom);
-        var contentsFade = FrameClock.CubicOut(FrameClock.Progress(t, ZuneNowPlaying.QueueContentsFadeFrom,
-            ZuneNowPlaying.QueueContentsFadeTo - ZuneNowPlaying.QueueContentsFadeFrom));
+        var boxFade = FrameClock.Progress(t, BassoonNowPlaying.QueueBoxFadeFrom,
+            BassoonNowPlaying.QueueBoxFadeTo - BassoonNowPlaying.QueueBoxFadeFrom);
+        var contentsFade = FrameClock.CubicOut(FrameClock.Progress(t, BassoonNowPlaying.QueueContentsFadeFrom,
+            BassoonNowPlaying.QueueContentsFadeTo - BassoonNowPlaying.QueueContentsFadeFrom));
 
         // The box is anchored to the bottom-right corner, over the bar's queue button.
-        var left = width - ZuneNowPlaying.QueueLeftFromRight;
-        var top = height - ZuneNowPlaying.QueueTopFromBottom;
-        var box = ZuneGlyphs.At(ZuneGlyph.QueueBox, px, left, top, ZuneNowPlaying.QueueBox)
+        var left = width - BassoonNowPlaying.QueueLeftFromRight;
+        var top = height - BassoonNowPlaying.QueueTopFromBottom;
+        var box = BassoonGlyphs.At(BassoonGlyph.QueueBox, px, left, top, BassoonNowPlaying.QueueBox)
             .Opacity(p.BoxOpacity * boxFade)
             .WithKey("box");
 
@@ -79,64 +79,64 @@ internal sealed class QueueOverlay : Component<QueueOverlayProps>
 
     private static Element Contents(PixelSnap px, double left, double top, Track track, Track? next)
     {
-        var pen = left + ZuneNowPlaying.QueuePen;
-        var fade = ZuneNowPlaying.QueueTextWidth;
+        var pen = left + BassoonNowPlaying.QueuePen;
+        var fade = BassoonNowPlaying.QueueTextWidth;
 
         Element Line(string text, TypeRole role, Windows.UI.Color color, double baseline, string key)
-            => ZuneType.Text(text, role, color, fade)
+            => BassoonType.Text(text, role, color, fade)
                 .Canvas(pen, px.TopForBaseline(role, top + baseline))
                 .WithKey(key);
 
-        var band = ZuneGlyphs.ExactRect(
+        var band = BassoonGlyphs.ExactRect(
             px,
-            left + ZuneNowPlaying.QueueBandLeft,
-            top + ZuneNowPlaying.QueueBandTop,
-            ZuneNowPlaying.QueueBandWidth,
-            ZuneNowPlaying.QueueBandHeight,
-            ZuneNowPlaying.QueueBand).WithKey("band");
+            left + BassoonNowPlaying.QueueBandLeft,
+            top + BassoonNowPlaying.QueueBandTop,
+            BassoonNowPlaying.QueueBandWidth,
+            BassoonNowPlaying.QueueBandHeight,
+            BassoonNowPlaying.QueueBand).WithKey("band");
 
-        var bars = ZuneGlyphs.Bars(
+        var bars = BassoonGlyphs.Bars(
             px,
-            left + ZuneNowPlaying.QueueBarsLeft,
-            top + ZuneNowPlaying.QueueBarsBottom,
-            ZuneMetrics.PlayingRowBars,
-            ZuneColors.OverlayEqualizer).WithKey("bars");
+            left + BassoonNowPlaying.QueueBarsLeft,
+            top + BassoonNowPlaying.QueueBarsBottom,
+            BassoonMetrics.PlayingRowBars,
+            BassoonColors.OverlayEqualizer).WithKey("bars");
 
-        var ringLeft = left + ZuneNowPlaying.QueueHeartRingLeft;
-        var ringTop = top + ZuneNowPlaying.QueueHeartRingTop;
-        var disc = ZuneGlyphs.At(ZuneGlyph.QueueHeartDisc, px, ringLeft, ringTop, ZuneNowPlaying.QueueHeartRingFill)
+        var ringLeft = left + BassoonNowPlaying.QueueHeartRingLeft;
+        var ringTop = top + BassoonNowPlaying.QueueHeartRingTop;
+        var disc = BassoonGlyphs.At(BassoonGlyph.QueueHeartDisc, px, ringLeft, ringTop, BassoonNowPlaying.QueueHeartRingFill)
             .WithKey("heart-disc");
-        var ring = ZuneGlyphs.At(ZuneGlyph.QueueHeartRing, px, ringLeft, ringTop, ZuneNowPlaying.QueueHeartRing)
+        var ring = BassoonGlyphs.At(BassoonGlyph.QueueHeartRing, px, ringLeft, ringTop, BassoonNowPlaying.QueueHeartRing)
             .WithKey("heart-ring");
 
         // The heart's box is centred on the measured centre; the glyph keeps half its stroke
         // clear on every side.
-        var heartLeft = left + ZuneNowPlaying.QueueHeartCentreX - (ZuneNowPlaying.QueueHeartWidth / 2) - (ZuneNowPlaying.QueueHeartStroke / 2);
-        var heartTop = top + ZuneNowPlaying.QueueHeartCentreY - (ZuneNowPlaying.QueueHeartHeight / 2) - (ZuneNowPlaying.QueueHeartStroke / 2);
-        var heart = ZuneGlyphs.At(ZuneGlyph.QueueHeart, px, heartLeft, heartTop, ZuneNowPlaying.QueuePlaying)
+        var heartLeft = left + BassoonNowPlaying.QueueHeartCentreX - (BassoonNowPlaying.QueueHeartWidth / 2) - (BassoonNowPlaying.QueueHeartStroke / 2);
+        var heartTop = top + BassoonNowPlaying.QueueHeartCentreY - (BassoonNowPlaying.QueueHeartHeight / 2) - (BassoonNowPlaying.QueueHeartStroke / 2);
+        var heart = BassoonGlyphs.At(BassoonGlyph.QueueHeart, px, heartLeft, heartTop, BassoonNowPlaying.QueuePlaying)
             .WithKey("heart");
 
-        var pillLeft = left + ZuneNowPlaying.QueuePillLeft;
-        var pillTop = top + ZuneNowPlaying.QueuePillTop;
-        var pill = ZuneGlyphs.At(ZuneGlyph.QueuePill, px, pillLeft, pillTop, ZuneBrushes.QueuePill).WithKey("pill");
-        var pillText = ZuneType.Text("Save as playlist", ZuneType.QueuePill, ZuneNowPlaying.QueuePillText)
-            .Canvas(left + ZuneNowPlaying.QueuePillPen, px.TopForBaseline(ZuneType.QueuePill, top + ZuneNowPlaying.QueuePillBaseline))
+        var pillLeft = left + BassoonNowPlaying.QueuePillLeft;
+        var pillTop = top + BassoonNowPlaying.QueuePillTop;
+        var pill = BassoonGlyphs.At(BassoonGlyph.QueuePill, px, pillLeft, pillTop, BassoonBrushes.QueuePill).WithKey("pill");
+        var pillText = BassoonType.Text("Save as playlist", BassoonType.QueuePill, BassoonNowPlaying.QueuePillText)
+            .Canvas(left + BassoonNowPlaying.QueuePillPen, px.TopForBaseline(BassoonType.QueuePill, top + BassoonNowPlaying.QueuePillBaseline))
             .WithKey("pill-text");
 
         return Canvas(
             band,
             bars,
-            Line(track.Title, ZuneType.QueueSongTitle, ZuneNowPlaying.QueuePlaying, ZuneNowPlaying.QueueTitleBaseline, "title"),
-            Line(track.Artist.Name, ZuneType.QueueArtist, ZuneNowPlaying.QueuePlaying, ZuneNowPlaying.QueueArtistBaseline, "artist"),
+            Line(track.Title, BassoonType.QueueSongTitle, BassoonNowPlaying.QueuePlaying, BassoonNowPlaying.QueueTitleBaseline, "title"),
+            Line(track.Artist.Name, BassoonType.QueueArtist, BassoonNowPlaying.QueuePlaying, BassoonNowPlaying.QueueArtistBaseline, "artist"),
             disc,
             ring,
             heart,
             next is null
                 ? null
-                : Line(next.Title, ZuneType.QueueSongTitle, ZuneNowPlaying.QueueNextTitle, ZuneNowPlaying.QueueNextTitleBaseline, "next-title"),
+                : Line(next.Title, BassoonType.QueueSongTitle, BassoonNowPlaying.QueueNextTitle, BassoonNowPlaying.QueueNextTitleBaseline, "next-title"),
             next is null
                 ? null
-                : Line(next.Artist.Name, ZuneType.QueueArtist, ZuneNowPlaying.QueueNextArtist, ZuneNowPlaying.QueueNextArtistBaseline, "next-artist"),
+                : Line(next.Artist.Name, BassoonType.QueueArtist, BassoonNowPlaying.QueueNextArtist, BassoonNowPlaying.QueueNextArtistBaseline, "next-artist"),
             pill,
             pillText);
     }

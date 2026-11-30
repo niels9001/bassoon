@@ -1,4 +1,4 @@
-# Zune sample — design notes
+# Bassoon — design notes
 
 This document describes how the sample is put together and the rules it follows. It is written for
 contributors who want to change a screen, tune a value, or lift a helper into the framework.
@@ -7,7 +7,7 @@ contributors who want to change a screen, tune a value, or lift a helper into th
 
 | In scope | Out of scope |
 |---|---|
-| Quickplay (Smart DJ row, pinned items, new and recent history) | Marketplace, social, device sync |
+| Quickplay (Smart DJ row, pinned items, new and recent history) | Online services (store, sign-in, social), device sync |
 | Collection > Music: artists, albums and songs views | Videos, pictures, podcasts, channels (shown, inert) |
 | Now Playing: mosaic, optional artist slideshow (off by default), track text, queue | Visualizations, lyrics, switching to Now Playing on its own when idle |
 | Bottom player bar in dark and white variants | Settings pages |
@@ -18,26 +18,26 @@ contributors who want to change a screen, tune a value, or lift a helper into th
 The app has two moods. Collection pages use a **white** mood: white background, black selected
 text, grey unselected text. Quickplay and Now Playing use a **dark** mood: a near-black purple base
 with white text. The window chrome and the player bar follow the mood of the current page; on Now
-Playing the bar sits over the picture with white text. `Theme/ZuneColors.cs` holds the raw colour
-values, and `Theme/ZunePalette.cs` maps each colour role to a value per mood. When Windows uses a
+Playing the bar sits over the picture with white text. `Theme/BassoonColors.cs` holds the raw colour
+values, and `Theme/BassoonPalette.cs` maps each colour role to a value per mood. When Windows uses a
 contrast theme, a high-contrast palette built from the system colours replaces both moods.
 
 ## Values live in `Theme/`
 
 Views never hard-code a colour, size, weight or duration. They read from:
 
-- `ZuneColors` — the raw colour values.
-- `ZunePalette` — the colour roles per mood and for high contrast, and the contexts the shell
+- `BassoonColors` — the raw colour values.
+- `BassoonPalette` — the colour roles per mood and for high contrast, and the contexts the shell
   provides to every screen.
-- `ZuneBrushes` — brushes created once per thread and shared, so a render never allocates one.
-- `ZuneEdges` — the window's edge lines at each display scale.
-- `ZuneType` — the type ramp (size and weight per role) and baseline helpers.
-- `ZuneMetrics` — margins, bands, pens and baselines, row pitches, tile sizes and the player-bar
+- `BassoonBrushes` — brushes created once per thread and shared, so a render never allocates one.
+- `BassoonEdges` — the window's edge lines at each display scale.
+- `BassoonType` — the type ramp (size and weight per role) and baseline helpers.
+- `BassoonMetrics` — margins, bands, pens and baselines, row pitches, tile sizes and the player-bar
   geometry.
-- `ZuneQuickplay` — the Quickplay page: tile positions, headings, copy, the glow and the pan.
-- `ZuneNowPlaying` — Now Playing: the mosaic and its wash, the album block, the track text, the
+- `BassoonQuickplay` — the Quickplay page: tile positions, headings, copy, the glow and the pan.
+- `BassoonNowPlaying` — Now Playing: the mosaic and its wash, the album block, the track text, the
   queue and the auto-hide timings.
-- `ZuneMotion` — durations, curves and each item's start time.
+- `BassoonMotion` — durations, curves and each item's start time.
 - `PixelSnap` — puts 1-pixel lines and box edges on whole device pixels at every display scale.
 
 This keeps the visual tuning in one place: when a measured value changes, one line changes.
@@ -47,7 +47,7 @@ This keeps the visual tuning in one place: when a measured value changes, one li
 The shell is a fixed set of horizontal bands, measured from the top of the window: the caption
 row, the back button, the top-level pivots, the second-level pivots, the view pivots, the column
 headers and the content. The player bar is a fixed-height band at the bottom. Content columns that
-scale with the window width use simple linear rules defined in `ZuneMetrics`, so the layout reflows
+scale with the window width use simple linear rules defined in `BassoonMetrics`, so the layout reflows
 the same way at every window size.
 
 ## Effects and threading
@@ -116,6 +116,6 @@ sessions and on slow GPUs, turns it on.
 
 The sample hasn't had a brand or legal review yet. Items for that review:
 
-- The app's name and window title, "Zune".
-- Copy that names Zune products. The Quickplay welcome text mentions Zune Music Marketplace and
-  Zune Music Pass, as the original first-run screen does.
+- The look, which follows the Zune desktop software closely. The README names Zune to describe
+  that look and to note the trademark.
+- The app's name and window title, "Bassoon".

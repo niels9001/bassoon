@@ -1,14 +1,14 @@
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The raw colour values. Screens never use these directly: they read the role names on
-/// <see cref="ZunePalette"/>, which maps each role to a value per mood. White-page values are
+/// <see cref="BassoonPalette"/>, which maps each role to a value per mood. White-page values are
 /// measured against the reference app at 1:1; dark-page values not yet measured carry over
 /// from the first survey.
 /// </summary>
-internal static class ZuneColors
+internal static class BassoonColors
 {
     public static Color Rgb(uint rgb) => Color.FromArgb(0xFF, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
@@ -66,7 +66,6 @@ internal static class ZuneColors
         Rgb(0xEC3A46), Rgb(0xEB4431), Rgb(0xEA4D20), Rgb(0xE95313),
     ];
 
-    public static readonly Color AvatarTile = Rgb(0xF10EA2);
     public static readonly Color SelectionBand = Rgb(0xE71AA0);
 
     /// <summary>The title of the playing song in a list.</summary>
@@ -230,7 +229,7 @@ internal static class ZuneColors
 
     /// <summary>
     /// The centre of the white spot on hovered album art (45% white), fading in a straight line
-    /// to nothing at <see cref="ZuneMetrics.TileGlowRadius"/>. It sits at a fixed point on the
+    /// to nothing at <see cref="BassoonMetrics.TileGlowRadius"/>. It sits at a fixed point on the
     /// art and doesn't follow the pointer.
     /// </summary>
     public static readonly Color TileGlow = WithAlpha(White, 115);

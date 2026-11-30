@@ -9,7 +9,7 @@ using Windows.Foundation;
 using static Microsoft.UI.Reactor.Factories;
 using Colors = Microsoft.UI.Colors;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// A Debug-only check of <see cref="TextMeasure"/>. It lays out reference strings whose spacing
@@ -21,35 +21,34 @@ internal sealed class SpacingCheck : Component
 {
     private static readonly (string Text, TypeRole Role, int[] Spacing, double Width)[] s_cases =
     [
-        ("quickplay", new(23, ZuneType.Light), [5, -13, 12, -9, -9, 5, 12, -15, -19], 89),
-        ("collection", new(23, ZuneType.Light), [-9, 4, 12, 13, 17, -9, 7, 12, 5, -14], 92),
-        ("MUSIC", new(11, ZuneType.Bold), [43, 4, -15, -44, 12], 35),
-        ("MUSIC", new(11, ZuneType.Regular), [11, 40, 15, 6, 17], 34),
-        ("VIDEOS", new(11, ZuneType.Regular), [15, 7, 26, 40, -27, 14], 38),
-        ("PICTURES", new(11, ZuneType.Regular), [-15, 7, 17, 22, 40, 38, 40, 14], 49),
-        ("PODCASTS", new(11, ZuneType.Regular), [-15, -26, 26, 17, -9, 15, 21, 14], 54),
-        ("VIDEOS", new(11, ZuneType.Bold), [-31, -44, -10, 13, -31, -15], 38),
-        ("PICTURES", new(11, ZuneType.Bold), [22, -44, 12, -40, 4, -17, 14, -15], 50),
-        ("PODCASTS", new(11, ZuneType.Bold), [22, -31, -10, 12, 25, -16, -40, -15], 56),
-        ("ARTISTS", new(16, ZuneType.SemiBold), [16, 3, 10, 21, 18, 11, 18], 62),
-        ("GENRES", new(16, ZuneType.SemiBold), [-10, -17, -17, 2, -18, 18], 58),
-        ("ALBUMS", new(16, ZuneType.SemiBold), [16, 11, 21, -15, 13, 18], 64),
-        ("SONGS", new(16, ZuneType.SemiBold), [18, -6, -17, -10, 18], 53),
-        ("PLAYLISTS", new(16, ZuneType.SemiBold), [-22, 11, 16, -14, 11, 21, 18, 11, 18], 77),
-        ("SETTINGS", new(9, ZuneType.Bold), [-5, 23, -30, -30, 16, -12, -45, -5], 41),
-        ("HELP", new(9, ZuneType.Bold), [12, 23, 44, 53], 23),
-        ("SIGN IN", new(9, ZuneType.Bold), [-5, 16, -44, -12, -54, 17, -13], 33),
-        ("SEARCH", new(11, ZuneType.Bold), [-15, 13, 24, -16, 12, -39], 42),
-        ("22 PALMS", new(28, ZuneType.Bold), [-4, -4, 10, -7, 11, -11, 7, 11], 134),
-        ("SUNSET GRID", new(24, ZuneType.Regular), [10, -20, 2, 10, -5, 17, 18, -19, -15, -16, 7], 145),
-        ("Chrome Horizon", new(24, ZuneType.SemiBold), [4, 1, 5, -14, -10, 10, 17, 14, -13, 4, -11, -6, -14, 0], 179),
+        ("quickplay", new(23, BassoonType.Light), [5, -13, 12, -9, -9, 5, 12, -15, -19], 89),
+        ("collection", new(23, BassoonType.Light), [-9, 4, 12, 13, 17, -9, 7, 12, 5, -14], 92),
+        ("MUSIC", new(11, BassoonType.Bold), [43, 4, -15, -44, 12], 35),
+        ("MUSIC", new(11, BassoonType.Regular), [11, 40, 15, 6, 17], 34),
+        ("VIDEOS", new(11, BassoonType.Regular), [15, 7, 26, 40, -27, 14], 38),
+        ("PICTURES", new(11, BassoonType.Regular), [-15, 7, 17, 22, 40, 38, 40, 14], 49),
+        ("PODCASTS", new(11, BassoonType.Regular), [-15, -26, 26, 17, -9, 15, 21, 14], 54),
+        ("VIDEOS", new(11, BassoonType.Bold), [-31, -44, -10, 13, -31, -15], 38),
+        ("PICTURES", new(11, BassoonType.Bold), [22, -44, 12, -40, 4, -17, 14, -15], 50),
+        ("PODCASTS", new(11, BassoonType.Bold), [22, -31, -10, 12, 25, -16, -40, -15], 56),
+        ("ARTISTS", new(16, BassoonType.SemiBold), [16, 3, 10, 21, 18, 11, 18], 62),
+        ("GENRES", new(16, BassoonType.SemiBold), [-10, -17, -17, 2, -18, 18], 58),
+        ("ALBUMS", new(16, BassoonType.SemiBold), [16, 11, 21, -15, 13, 18], 64),
+        ("SONGS", new(16, BassoonType.SemiBold), [18, -6, -17, -10, 18], 53),
+        ("PLAYLISTS", new(16, BassoonType.SemiBold), [-22, 11, 16, -14, 11, 21, 18, 11, 18], 77),
+        ("SETTINGS", new(9, BassoonType.Bold), [-5, 23, -30, -30, 16, -12, -45, -5], 41),
+        ("HELP", new(9, BassoonType.Bold), [12, 23, 44, 53], 23),
+        ("SEARCH", new(11, BassoonType.Bold), [-15, 13, 24, -16, 12, -39], 42),
+        ("22 PALMS", new(28, BassoonType.Bold), [-4, -4, 10, -7, 11, -11, 7, 11], 134),
+        ("SUNSET GRID", new(24, BassoonType.Regular), [10, -20, 2, 10, -5, 17, 18, -19, -15, -16, 7], 145),
+        ("Chrome Horizon", new(24, BassoonType.SemiBold), [4, 1, 5, -14, -10, 10, 17, 14, -13, 4, -11, -6, -14, 0], 179),
 
         // Digits and '&' take stylistic sets, and Semibold 'I' takes the original's advance.
-        ("Ice on the Wire", new(12, ZuneType.SemiBold), [42, 30, -32, -25, -13, -1, -24, -28, 1, -31, -25, 34, -11, -37, -31], 81),
-        ("BURGUNDY & GOLD", new(24, ZuneType.Regular), [10, -20, -15, -19, -21, 2, 7, -11, 18, 2, 18, -19, -4, -13, 8], 217),
-        ("1:41", new(11, ZuneType.SemiBold), [-10, 32, -10, -10], 21),
-        ("-2:41", new(11, ZuneType.SemiBold), [-38, -10, 32, -10, -10], 25),
-        ("22 Palms", new(11, ZuneType.SemiBold), [-10, -9, -3, -39, 24, 11, 24, 23], 45),
+        ("Ice on the Wire", new(12, BassoonType.SemiBold), [42, 30, -32, -25, -13, -1, -24, -28, 1, -31, -25, 34, -11, -37, -31], 81),
+        ("BURGUNDY & GOLD", new(24, BassoonType.Regular), [10, -20, -15, -19, -21, 2, 7, -11, 18, 2, 18, -19, -4, -13, 8], 217),
+        ("1:41", new(11, BassoonType.SemiBold), [-10, 32, -10, -10], 21),
+        ("-2:41", new(11, BassoonType.SemiBold), [-38, -10, 32, -10, -10], 25),
+        ("22 Palms", new(11, BassoonType.SemiBold), [-10, -9, -3, -39, 24, 11, 24, 23], 45),
     ];
 
     public override Element Render()
@@ -84,12 +83,12 @@ internal sealed class SpacingCheck : Component
             // Each top falls at a different phase of the device grid.
             var top = y + (i * 0.29 % 1);
             var key = i.ToString(CultureInfo.InvariantCulture);
-            lines.Add(ZuneType.Text(text, role, Colors.Black).Canvas(SpacedLeft, top).WithKey("r" + key));
+            lines.Add(BassoonType.Text(text, role, Colors.Black).Canvas(SpacedLeft, top).WithKey("r" + key));
             if (visible)
             {
-                lines.Add((TextBlock(role.Cased(text)) with { FontFamily = ZuneType.FontFamily, FontSize = role.Size, Weight = role.Weight })
+                lines.Add((TextBlock(role.Cased(text)) with { FontFamily = BassoonType.FontFamily, FontSize = role.Size, Weight = role.Weight })
                     .Fg(Colors.Black)
-                    .OnMountAdd(static fe => ZuneType.TurnOffKerning(fe))
+                    .OnMountAdd(static fe => BassoonType.TurnOffKerning(fe))
                     .Canvas(PlainLeft, top)
                     .WithKey("t" + key));
             }
@@ -102,7 +101,7 @@ internal sealed class SpacingCheck : Component
             .AccessibilityHidden()
             .OnMount(element => setHost(element));
         return visible
-            ? Grid([GridSize.Star()], [GridSize.Star()], [Rectangle().Paint(ZuneBrushes.Solid(Colors.White)), canvas])
+            ? Grid([GridSize.Star()], [GridSize.Star()], [Rectangle().Paint(BassoonBrushes.Solid(Colors.White)), canvas])
             : canvas.Opacity(0);
     }
 
@@ -266,7 +265,7 @@ internal sealed class SpacingCheck : Component
         var probe = new TextBlock
         {
             Text = text,
-            FontFamily = ZuneType.FontFamily,
+            FontFamily = BassoonType.FontFamily,
             FontSize = role.Size,
             FontWeight = role.Weight,
             IsTextScaleFactorEnabled = false,

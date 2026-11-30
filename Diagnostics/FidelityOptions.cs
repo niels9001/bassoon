@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Command-line switches that start the app in a fixed, repeatable state, so a capture can be
@@ -9,7 +9,7 @@ namespace Zune;
 /// </summary>
 /// <remarks>
 /// <code>
-/// Zune.exe --size 1012x693 --mood white --capture shot.png --capture-delay 2500 --exit
+/// Bassoon.exe --size 1012x693 --mood white --capture shot.png --capture-delay 2500 --exit
 /// </code>
 /// <list type="table">
 /// <item><term>--size WxH</term><description>Client area in DIPs. Defaults to the size every value in Theme/ was measured at.</description></item>
@@ -58,12 +58,12 @@ namespace Zune;
 /// </remarks>
 internal sealed record FidelityOptions
 {
-    public double ClientWidth { get; init; } = ZuneMetrics.ReferenceWidth;
-    public double ClientHeight { get; init; } = ZuneMetrics.ReferenceHeight;
-    public ZunePage? Page { get; init; }
+    public double ClientWidth { get; init; } = BassoonMetrics.ReferenceWidth;
+    public double ClientHeight { get; init; } = BassoonMetrics.ReferenceHeight;
+    public BassoonPage? Page { get; init; }
     public bool Back { get; init; }
     public MusicView? View { get; init; }
-    public ZuneMood? Mood { get; init; }
+    public BassoonMood? Mood { get; init; }
     public string? CapturePath { get; init; }
     public int CaptureDelayMs { get; init; } = 2500;
     public bool ExitAfterCapture { get; init; }
@@ -160,7 +160,7 @@ internal sealed record FidelityOptions
                     options = options with { ClientWidth = width, ClientHeight = height };
                     i++;
                     break;
-                case "--page" when TryParseName<ZunePage>(value, out var page):
+                case "--page" when TryParseName<BassoonPage>(value, out var page):
                     options = options with { Page = page };
                     i++;
                     break;
@@ -171,7 +171,7 @@ internal sealed record FidelityOptions
                     options = options with { View = view };
                     i++;
                     break;
-                case "--mood" when TryParseName<ZuneMood>(value, out var mood):
+                case "--mood" when TryParseName<BassoonMood>(value, out var mood):
                     options = options with { Mood = mood };
                     i++;
                     break;

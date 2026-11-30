@@ -1,6 +1,6 @@
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Where the bar's moving parts go: the bar's centre line and the client size.</summary>
 internal sealed record BarClockProps
@@ -31,11 +31,11 @@ internal sealed class BarClock : Component<BarClockProps>
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
-        var pagePalette = UseContext(ZuneContexts.Palette);
-        var palette = p.NowPlaying ? ZuneBar.OverPicture(pagePalette) : pagePalette;
-        var reduced = UseContext(ZuneContexts.ReducedMotion);
-        var engine = UseContext(ZuneContexts.Playback);
+        var px = UseContext(BassoonContexts.Pixels);
+        var pagePalette = UseContext(BassoonContexts.Palette);
+        var palette = p.NowPlaying ? BassoonBar.OverPicture(pagePalette) : pagePalette;
+        var reduced = UseContext(BassoonContexts.ReducedMotion);
+        var engine = UseContext(BassoonContexts.Playback);
         var hold = UseContext(ChromeHold.Context);
         var snap = UseExternalStore(engine.Subscribe, () => engine.Snapshot);
         var (_, setNow) = UseState(0L, threadSafe: true);
@@ -47,7 +47,7 @@ internal sealed class BarClock : Component<BarClockProps>
                 return () => { };
             }
 
-            return Ticker.Start(ZuneMotion.BarFrame, () => setNow(MotionClock.Now));
+            return Ticker.Start(BassoonMotion.BarFrame, () => setNow(MotionClock.Now));
         }, ticking);
 
         var now = MotionClock.Now;
@@ -57,41 +57,41 @@ internal sealed class BarClock : Component<BarClockProps>
         var (elapsed, remaining, progress) = snap.TimesAt(now);
         var (title, from, opacity) = snap.BarTitleAt(now);
 
-        var pen = cx + (np ? ZuneNowPlaying.BarTitlePen : ZuneMetrics.BarTitlePen);
-        var titleTop = px.TopForBaseline(ZuneType.BarTitle, h - ZuneMetrics.BarTitleBaselineFromBottom);
-        var fade = np ? ZuneNowPlaying.BarTitleFadeWidth : ZuneMetrics.BarTitleFadeWidth;
+        var pen = cx + (np ? BassoonNowPlaying.BarTitlePen : BassoonMetrics.BarTitlePen);
+        var titleTop = px.TopForBaseline(BassoonType.BarTitle, h - BassoonMetrics.BarTitleBaselineFromBottom);
+        var fade = np ? BassoonNowPlaying.BarTitleFadeWidth : BassoonMetrics.BarTitleFadeWidth;
         var fromText = from is null || opacity >= 1
             ? null
-            : ZuneType.Text(from, ZuneType.BarTitle, palette.BarTitle, fade)
+            : BassoonType.Text(from, BassoonType.BarTitle, palette.BarTitle, fade)
                 .Canvas(pen, titleTop).Opacity(1 - opacity).WithKey("from");
         var titleText = string.IsNullOrEmpty(title)
             ? null
-            : ZuneType.Text(title, ZuneType.BarTitle, palette.BarTitle, fade)
+            : BassoonType.Text(title, BassoonType.BarTitle, palette.BarTitle, fade)
                 .Canvas(pen, titleTop).Opacity(opacity).HoldsChrome(hold).WithKey("title");
 
-        var timeBaseline = h - ZuneMetrics.TimeBaselineFromBottom;
+        var timeBaseline = h - BassoonMetrics.TimeBaselineFromBottom;
         var elapsedText = string.IsNullOrEmpty(elapsed)
             ? null
-            : ZuneType.Text(elapsed, ZuneType.BarElapsed, palette.BarElapsed)
-                .Canvas(cx + (np ? ZuneNowPlaying.ElapsedPen : ZuneMetrics.ElapsedPen),
-                    px.TopForBaseline(ZuneType.BarElapsed, timeBaseline))
+            : BassoonType.Text(elapsed, BassoonType.BarElapsed, palette.BarElapsed)
+                .Canvas(cx + (np ? BassoonNowPlaying.ElapsedPen : BassoonMetrics.ElapsedPen),
+                    px.TopForBaseline(BassoonType.BarElapsed, timeBaseline))
                 .WithKey("elapsed");
         var remainingText = string.IsNullOrEmpty(remaining)
             ? null
-            : ZuneType.Text(remaining, ZuneType.BarRemaining, palette.BarRemaining)
+            : BassoonType.Text(remaining, BassoonType.BarRemaining, palette.BarRemaining)
                 .Canvas(
-                    cx + ZuneMetrics.RemainingRight - TextMeasure.Width(remaining, ZuneType.BarRemaining),
-                    px.TopForBaseline(ZuneType.BarRemaining, timeBaseline))
+                    cx + BassoonMetrics.RemainingRight - TextMeasure.Width(remaining, BassoonType.BarRemaining),
+                    px.TopForBaseline(BassoonType.BarRemaining, timeBaseline))
                 .WithKey("remaining");
 
-        var lineTop = h - ZuneMetrics.ProgressTopFromBottom;
-        var lineHeight = ZuneMetrics.ProgressHeight;
-        var track = ZuneGlyphs.ExactRect(
-            px, cx + (np ? ZuneNowPlaying.ProgressTrackLeft : ZuneMetrics.ProgressTrackLeft), lineTop,
-            np ? ZuneNowPlaying.ProgressTrackWidth : ZuneMetrics.ProgressTrackWidth, lineHeight,
+        var lineTop = h - BassoonMetrics.ProgressTopFromBottom;
+        var lineHeight = BassoonMetrics.ProgressHeight;
+        var track = BassoonGlyphs.ExactRect(
+            px, cx + (np ? BassoonNowPlaying.ProgressTrackLeft : BassoonMetrics.ProgressTrackLeft), lineTop,
+            np ? BassoonNowPlaying.ProgressTrackWidth : BassoonMetrics.ProgressTrackWidth, lineHeight,
             palette.ProgressTrack).HoldsChrome(hold).WithKey("track");
-        var fillLeft = cx + (np ? ZuneNowPlaying.ProgressFillLeft : ZuneMetrics.ProgressFillLeft);
-        var travel = np ? ZuneNowPlaying.ProgressFillTravel : ZuneMetrics.ProgressFillTravel;
+        var fillLeft = cx + (np ? BassoonNowPlaying.ProgressFillLeft : BassoonMetrics.ProgressFillLeft);
+        var travel = np ? BassoonNowPlaying.ProgressFillTravel : BassoonMetrics.ProgressFillTravel;
         var fraction = Math.Clamp(progress, 0, 1);
         var fillWidth = Math.Floor(travel * fraction);
         Element? fill;
@@ -101,38 +101,38 @@ internal sealed class BarClock : Component<BarClockProps>
         {
             // Under the pointer a white thumb covers the playhead's column and one either side.
             // The fill stops short of it and the black column moves to just past it.
-            var thumbLeft = Math.Floor(fillLeft + (travel * fraction)) - Math.Floor(ZuneNowPlaying.ProgressThumbWidth / 2);
-            var thumbTop = h - ZuneNowPlaying.ProgressThumbTopFromBottom;
+            var thumbLeft = Math.Floor(fillLeft + (travel * fraction)) - Math.Floor(BassoonNowPlaying.ProgressThumbWidth / 2);
+            var thumbTop = h - BassoonNowPlaying.ProgressThumbTopFromBottom;
             var hoverFill = thumbLeft - fillLeft;
             fill = hoverFill < 1
                 ? null
-                : ZuneGlyphs.ExactRect(px, fillLeft, lineTop, hoverFill, lineHeight, palette.ProgressFill).WithKey("fill");
-            thumb = ZuneGlyphs.ExactRect(
-                px, thumbLeft, thumbTop, ZuneNowPlaying.ProgressThumbWidth, ZuneNowPlaying.ProgressThumbHeight,
+                : BassoonGlyphs.ExactRect(px, fillLeft, lineTop, hoverFill, lineHeight, palette.ProgressFill).WithKey("fill");
+            thumb = BassoonGlyphs.ExactRect(
+                px, thumbLeft, thumbTop, BassoonNowPlaying.ProgressThumbWidth, BassoonNowPlaying.ProgressThumbHeight,
                 palette.ProgressFill).WithKey("thumb");
-            playhead = ZuneGlyphs.ExactRect(
-                px, thumbLeft + ZuneNowPlaying.ProgressThumbWidth, thumbTop, ZuneMetrics.ProgressPlayheadWidth,
-                ZuneNowPlaying.ProgressThumbHeight, palette.ProgressPlayhead).WithKey("playhead");
+            playhead = BassoonGlyphs.ExactRect(
+                px, thumbLeft + BassoonNowPlaying.ProgressThumbWidth, thumbTop, BassoonMetrics.ProgressPlayheadWidth,
+                BassoonNowPlaying.ProgressThumbHeight, palette.ProgressPlayhead).WithKey("playhead");
         }
         else
         {
             fill = fillWidth < 1
                 ? null
-                : ZuneGlyphs.ExactRect(px, fillLeft, lineTop, fillWidth, lineHeight, palette.ProgressFill).WithKey("fill");
+                : BassoonGlyphs.ExactRect(px, fillLeft, lineTop, fillWidth, lineHeight, palette.ProgressFill).WithKey("fill");
             playhead = fillWidth < 1
                 ? null
-                : ZuneGlyphs.ExactRect(
-                    px, fillLeft + fillWidth, lineTop, ZuneMetrics.ProgressPlayheadWidth, lineHeight,
+                : BassoonGlyphs.ExactRect(
+                    px, fillLeft + fillWidth, lineTop, BassoonMetrics.ProgressPlayheadWidth, lineHeight,
                     palette.ProgressPlayhead).WithKey("playhead");
         }
 
         // Reduced motion holds the equaliser on its first pose.
         var equalizer = !np && snap.State is PlaybackState.Playing or PlaybackState.Paused or PlaybackState.Loading
-            ? ZuneGlyphs.Bars(
+            ? BassoonGlyphs.Bars(
                 px,
-                p.Width - ZuneMetrics.CornerEqualizerLeftFromRight,
-                h - ZuneMetrics.CornerEqualizerBottomFromBottom,
-                ZuneMetrics.CornerEqualizerPoses[reduced ? 0 : snap.PoseAt(now)],
+                p.Width - BassoonMetrics.CornerEqualizerLeftFromRight,
+                h - BassoonMetrics.CornerEqualizerBottomFromBottom,
+                BassoonMetrics.CornerEqualizerPoses[reduced ? 0 : snap.PoseAt(now)],
                 palette.CornerEqualizer).WithKey("equalizer")
             : null;
 

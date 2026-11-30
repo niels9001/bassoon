@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// A chrome-free button: no background, border or template visuals, just a glyph or an
@@ -17,10 +17,10 @@ internal sealed record ChromeButtonProps
     /// <summary>The accessible name.</summary>
     public required string Name { get; init; }
 
-    public ZuneGlyph? Glyph { get; init; }
+    public BassoonGlyph? Glyph { get; init; }
 
     /// <summary>A second glyph drawn under <see cref="Glyph"/> in the same box, with its own colours.</summary>
-    public ZuneGlyph? UnderGlyph { get; init; }
+    public BassoonGlyph? UnderGlyph { get; init; }
 
     public Color? UnderRest { get; init; }
 
@@ -47,7 +47,7 @@ internal sealed record ChromeButtonProps
     /// </summary>
     public bool TipFadesOnPress { get; init; }
 
-    public TypeRole Role { get; init; } = ZuneType.SmallLink;
+    public TypeRole Role { get; init; } = BassoonType.SmallLink;
 
     public required Color Rest { get; init; }
 
@@ -139,7 +139,7 @@ internal sealed record ChromeButtonProps
     public GlyphGlowDef? GlowPressed { get; init; }
 
     /// <summary>The glyph drawn while the pointer is over the button or holds it; <see cref="Glyph"/> when unset.</summary>
-    public ZuneGlyph? GlyphHover { get; init; }
+    public BassoonGlyph? GlyphHover { get; init; }
 }
 
 internal sealed class ChromeButton : Component<ChromeButtonProps>
@@ -160,10 +160,10 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
         var (hover, setHover) = UseState(false);
         var (pressed, setPressed) = UseState(false);
         var (focusRing, setFocusRing) = UseState(false);
-        var px = UseContext(ZuneContexts.Pixels);
-        var palette = UseContext(ZuneContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var palette = UseContext(BassoonContexts.Palette);
         var regions = UseContext(NonClientRegions.Context);
-        var tips = UseContext(ZuneTooltipService.Context);
+        var tips = UseContext(BassoonTooltipService.Context);
         var tracker = UseRef<PointerTracker?>(null);
         tracker.Current ??= new PointerTracker();
         tracker.Current.SetHover = setHover;
@@ -230,11 +230,11 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
             : isHover ? p.GlowHover ?? p.Glow
             : p.Glow;
         var glow = GlyphGlow.For(glowDef, px);
-        Color? fill = glow is null ? null : ZuneColors.Transparent;
+        Color? fill = glow is null ? null : BassoonColors.Transparent;
 
         Element content = p.Glyph is { } glyph
-            ? ZuneGlyphs.Draw(isHover && p.GlyphHover is { } hoverGlyph ? hoverGlyph : glyph, px, color, page, p.GlyphOffsetX, p.GlyphOffsetY, hc, fill)
-            : ZuneType.Text(p.Label ?? string.Empty, p.Role, color);
+            ? BassoonGlyphs.Draw(isHover && p.GlyphHover is { } hoverGlyph ? hoverGlyph : glyph, px, color, page, p.GlyphOffsetX, p.GlyphOffsetY, hc, fill)
+            : BassoonType.Text(p.Label ?? string.Empty, p.Role, color);
         if (p.UnderGlyph is not null || glows)
         {
             Element? underLayer = null;
@@ -245,7 +245,7 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
                     : isPressed ? p.UnderPressed ?? p.UnderHover ?? underRest
                     : isHover ? p.UnderHover ?? underRest
                     : underRest;
-                underLayer = TopLeft(ZuneGlyphs.Draw(under, px, underColor, page, p.GlyphOffsetX, p.GlyphOffsetY, hc, fill)).WithKey("under");
+                underLayer = TopLeft(BassoonGlyphs.Draw(under, px, underColor, page, p.GlyphOffsetX, p.GlyphOffsetY, hc, fill)).WithKey("under");
             }
 
             // The glyphs and the glow share one origin, which layout puts on a whole device
@@ -285,15 +285,15 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
         // Always wrapped, so showing the outline never remounts the glyph or label.
         Element? ring = focusRing
             ? Border(null)
-                .BorderThickness(px.Stroke(palette.IsHighContrast ? ZuneMetrics.FocusRingHighContrast : ZuneMetrics.FocusRing))
-                .BorderBrush(ZuneBrushes.Solid(palette.FocusRing))
+                .BorderThickness(px.Stroke(palette.IsHighContrast ? BassoonMetrics.FocusRingHighContrast : BassoonMetrics.FocusRing))
+                .BorderBrush(BassoonBrushes.Solid(palette.FocusRing))
                 .IsHitTestVisible(false)
                 .WithKey("focus")
             : null;
         var frame = Grid([GridSize.Star()], [GridSize.Star()], content.WithKey("content"), ring);
         if (p.DrawsPastBox && !double.IsNaN(p.Width) && !double.IsNaN(p.Height))
         {
-            var reach = ZuneMetrics.PastBoxReach;
+            var reach = BassoonMetrics.PastBoxReach;
             var cut = new Windows.Foundation.Rect(-reach, 0, p.Width + (2 * reach), p.Height + reach);
             frame = frame.ClipTo(cut);
         }
@@ -364,7 +364,7 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
     /// <summary>Clears the button's background and border brushes in every state.</summary>
     internal static void ClearChrome(ResourceBuilder r)
     {
-        var clear = ZuneBrushes.Solid(ZuneColors.Transparent);
+        var clear = BassoonBrushes.Solid(BassoonColors.Transparent);
         foreach (var key in s_clearKeys)
         {
             r.Set(key, clear);
@@ -456,7 +456,7 @@ internal sealed class ChromeButton : Component<ChromeButtonProps>
 
         public Action<bool>? SetFocusRing { get; set; }
 
-        public ZuneTooltipService? Tips { get; set; }
+        public BassoonTooltipService? Tips { get; set; }
 
         public string? TipText { get; set; }
 

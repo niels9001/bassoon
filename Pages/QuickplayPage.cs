@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Windows.Foundation;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Quickplay: the pins slots, the welcome block, the newest albums and the history column on one
@@ -12,28 +12,28 @@ namespace Zune;
 /// </summary>
 /// <remarks>
 /// Everything on the strip is placed for the strip's first-run left edge
-/// (<see cref="ZuneQuickplay.FirstRunLeft"/>) and moved right by how far the strip's rest is from
+/// (<see cref="BassoonQuickplay.FirstRunLeft"/>) and moved right by how far the strip's rest is from
 /// it. Without the welcome block, new and history move a further welcome's width left.
 /// </remarks>
 internal sealed partial class QuickplayPage : Component
 {
     public override Element Render()
     {
-        var palette = UseContext(ZuneContexts.Palette);
-        var library = UseContext(ZuneContexts.Library);
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
-        var engine = UseContext(ZuneContexts.Playback);
-        var nav = UseNavigation<ZunePage>();
-        var openNowPlaying = UseContext(ZuneContexts.OpenNowPlaying);
-        var menus = UseContext(ZuneMenuService.Context);
-        var switchPage = UseContext(ZuneContexts.SwitchPage);
-        var pageSwitch = UseContext(ZuneContexts.PageSwitch);
+        var palette = UseContext(BassoonContexts.Palette);
+        var library = UseContext(BassoonContexts.Library);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
+        var engine = UseContext(BassoonContexts.Playback);
+        var nav = UseNavigation<BassoonPage>();
+        var openNowPlaying = UseContext(BassoonContexts.OpenNowPlaying);
+        var menus = UseContext(BassoonMenuService.Context);
+        var switchPage = UseContext(BassoonContexts.SwitchPage);
+        var pageSwitch = UseContext(BassoonContexts.PageSwitch);
         var options = FidelityOptions.Current;
         var (windowWidth, windowHeight) = UseExternalStore(client.Subscribe, () => client.Size);
         var history = UseExternalStore(engine.Subscribe, () => engine.Snapshot.History);
         var played = UseMemo<IReadOnlyList<Album>>(
-            () => [.. history.Select(library.FindAlbum).OfType<Album>().Take(ZuneQuickplay.HistoryTiles.Length)],
+            () => [.. history.Select(library.FindAlbum).OfType<Album>().Take(BassoonQuickplay.HistoryTiles.Length)],
             history,
             library);
         var pins = UseExternalStore(engine.Subscribe, () => engine.Snapshot.QuickplayPins);
@@ -42,10 +42,10 @@ internal sealed partial class QuickplayPage : Component
         var width = size.Width > 0 ? size.Width : windowWidth;
         var height = size.Height > 0 ? size.Height : windowHeight;
         var welcome = !options.NoWelcome && SavedState.Startup.Welcome;
-        var (pan, pointer) = UsePan(width, height, ZuneQuickplay.StripWidth(played.Count, welcome));
+        var (pan, pointer) = UsePan(width, height, BassoonQuickplay.StripWidth(played.Count, welcome));
         var layoutLeft = UseExternalStore(pan.SubscribeLayout, () => pan.LayoutLeft);
-        var dx = layoutLeft - ZuneQuickplay.FirstRunLeft;
-        var columnDx = welcome ? dx : dx - ZuneQuickplay.WelcomeWidth;
+        var dx = layoutLeft - BassoonQuickplay.FirstRunLeft;
+        var columnDx = welcome ? dx : dx - BassoonQuickplay.WelcomeWidth;
 
         void PlayTracks(IReadOnlyList<Track> tracks)
         {
@@ -54,7 +54,7 @@ internal sealed partial class QuickplayPage : Component
                 return;
             }
 
-            if (nav.CurrentRoute == ZunePage.NowPlaying)
+            if (nav.CurrentRoute == BassoonPage.NowPlaying)
             {
                 engine.PlayNow(tracks, 0);
                 return;
@@ -74,7 +74,7 @@ internal sealed partial class QuickplayPage : Component
             PinMenu(contextMenus, library, tile, () => PlayTracks(tile.Tracks), anchor);
 
         var newest = library.AlbumsByDateAdded;
-        var entrance = ZuneMotion.PivotIn;
+        var entrance = BassoonMotion.PivotIn;
 
         // The strip's content at a time t ms into its entrance, or settled at t = +∞: the grey
         // headings rise and fade in, and the new and history tiles fade in one by one. Pinned
@@ -92,7 +92,7 @@ internal sealed partial class QuickplayPage : Component
                 pinned.Count > 0
                     ? Component<QuickplayTiles, QuickplayTilesProps>(new QuickplayTilesProps
                     {
-                        Boxes = ZuneQuickplay.PinTiles,
+                        Boxes = BassoonQuickplay.PinTiles,
                         Albums = pinned.Covers,
                         Titles = pinned.Titles,
                         OffsetX = dx,
@@ -103,7 +103,7 @@ internal sealed partial class QuickplayPage : Component
                         ForcedHover = options.LitTile("pins"),
                         ForcedPress = options.PressedTile("pins"),
                     }).WithKey("pins-tiles")
-                    : Slots(px, palette, ZuneQuickplay.PinSlots, dx).WithKey("pin-slots"),
+                    : Slots(px, palette, BassoonQuickplay.PinSlots, dx).WithKey("pin-slots"),
                 Copy(px, palette, dx, columnDx, welcome, played.Count == 0, pinned.Count > 0, headingDy, headingOpacity)
                     .WithKey("copy"),
             };
@@ -114,7 +114,7 @@ internal sealed partial class QuickplayPage : Component
 
             strip.Add(Component<QuickplayTiles, QuickplayTilesProps>(new QuickplayTilesProps
             {
-                Boxes = ZuneQuickplay.NewTiles,
+                Boxes = BassoonQuickplay.NewTiles,
                 Albums = newest,
                 OffsetX = columnDx,
                 Name = "new",
@@ -127,7 +127,7 @@ internal sealed partial class QuickplayPage : Component
             strip.Add(played.Count > 0
                 ? Component<QuickplayTiles, QuickplayTilesProps>(new QuickplayTilesProps
                 {
-                    Boxes = ZuneQuickplay.HistoryTiles,
+                    Boxes = BassoonQuickplay.HistoryTiles,
                     Albums = played,
                     OffsetX = columnDx,
                     Name = "history",
@@ -137,10 +137,10 @@ internal sealed partial class QuickplayPage : Component
                     ForcedPress = options.PressedTile("history"),
                     TileOpacity = TileOpacity(entrance.HistoryFades),
                 }).WithKey("history-tiles")
-                : Slots(px, palette, ZuneQuickplay.HistoryPlaceholderSlots, columnDx).WithKey("history-slots"));
+                : Slots(px, palette, BassoonQuickplay.HistoryPlaceholderSlots, columnDx).WithKey("history-slots"));
             if (welcome)
             {
-                strip.Add(GoToButton(dx, () => switchPage(ZunePage.Collection)).WithKey("goto-hit"));
+                strip.Add(GoToButton(dx, () => switchPage(BassoonPage.Collection)).WithKey("goto-hit"));
             }
 
             return strip;
@@ -152,7 +152,7 @@ internal sealed partial class QuickplayPage : Component
         {
             Component<Clocked, ClockedProps>(new ClockedProps
             {
-                Start = pageSwitch?.Into(ZunePage.Quickplay),
+                Start = pageSwitch?.Into(BassoonPage.Quickplay),
                 EndMs = entrance.EndMs,
                 Content = t =>
                 {
@@ -174,7 +174,7 @@ internal sealed partial class QuickplayPage : Component
         // past the window's edges and is cut at the window, as in the original; a render copy
         // would otherwise grow to include it.
         return Grid([GridSize.Star()], [GridSize.Star()], [.. children])
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .ClipTo(new Rect(0, 0, width, height))
             .OnSizeChanged((_, e) => setSize((e.NewSize.Width, e.NewSize.Height)))
             .OnMount(fe =>

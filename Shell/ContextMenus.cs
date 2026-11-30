@@ -4,7 +4,7 @@ using Windows.Foundation;
 using Windows.System;
 using CoreVirtualKeyStates = Windows.UI.Core.CoreVirtualKeyStates;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Where a context menu opens, and where the focus goes when it closes.</summary>
 /// <param name="At">The menu's top-left corner, in window DIPs.</param>
@@ -23,7 +23,7 @@ internal readonly record struct ContextAnchor(Point At, bool FromKeyboard, UIEle
 /// focused item.
 /// </remarks>
 internal sealed record ContextMenus(
-    ZuneMenuService? Menus,
+    BassoonMenuService? Menus,
     PlaybackEngine Engine,
     MusicLibrary Library,
     Action<Action?> OpenNowPlaying)
@@ -62,12 +62,12 @@ internal sealed record ContextMenus(
         var engine = Engine;
         var openNowPlaying = OpenNowPlaying;
         var pinItem = engine.IsPinned(pin)
-            ? new ZuneMenuItem("Unpin from Quickplay", () => engine.Unpin(pin))
-            : new ZuneMenuItem("Pin to Quickplay", () => engine.Pin(pin)) { Enabled = engine.CanPin };
-        menus.Open(new ZuneMenuRequest(anchor.At,
+            ? new BassoonMenuItem("Unpin from Quickplay", () => engine.Unpin(pin))
+            : new BassoonMenuItem("Pin to Quickplay", () => engine.Pin(pin)) { Enabled = engine.CanPin };
+        menus.Open(new BassoonMenuRequest(anchor.At,
         [
-            new ZuneMenuItem("Play", play) { Enabled = tracks.Count > 0 },
-            new ZuneMenuItem("Play Smart DJ mix", () =>
+            new BassoonMenuItem("Play", play) { Enabled = tracks.Count > 0 },
+            new BassoonMenuItem("Play Smart DJ mix", () =>
             {
                 var queue = mix();
                 if (queue.Count > 0)
@@ -79,7 +79,7 @@ internal sealed record ContextMenus(
                 Enabled = Library.Tracks.Count > 0,
             },
             pinItem,
-            new ZuneMenuItem("Add to now playing", () => engine.Enqueue(tracks)) { Enabled = tracks.Count > 0 },
+            new BassoonMenuItem("Add to now playing", () => engine.Enqueue(tracks)) { Enabled = tracks.Count > 0 },
         ])
         {
             Name = name,

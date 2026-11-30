@@ -1,10 +1,15 @@
-# Zune
+# Bassoon
 
-A [Reactor](https://github.com/microsoft/microsoft-ui-reactor) showcase that recreates the main
-experience of the Zune desktop music app: **quickplay**, the **collection** music browser
-(artists, albums, songs), **now playing**, and the bottom player bar. The goal is a faithful look
-and feel — the typography-first layout, the pivots, the motion and the full-screen now-playing
-mosaic — built entirely with Reactor and WinUI 3.
+*Rhymes with a music player you might remember.*
+
+Bassoon plays the music on your PC and looks like the Zune desktop software while it does. It's a
+[Reactor](https://github.com/microsoft/microsoft-ui-reactor) showcase with **quickplay**, the
+**collection** music browser (artists, albums, songs), **now playing**, and the bottom player bar.
+The goal is a faithful look and feel — the typography-first layout, the pivots, the motion and the
+full-screen now-playing mosaic — built entirely with Reactor and WinUI 3.
+
+There's no store, no subscription, no sign-in and no social feed. Bassoon only plays music you
+already have.
 
 Every asset in this sample is original. Backgrounds are procedural, every glyph is a vector path
 written for this sample, the app icon is new, and the demo library is fictional. Text uses Segoe UI
@@ -24,8 +29,8 @@ You need:
   version 2.2 or later. If it's missing, the app offers to download it when it starts.
 
 ```powershell
-git clone --recurse-submodules https://github.com/niels9001/zune-reactor
-cd zune-reactor
+git clone --recurse-submodules https://github.com/niels9001/bassoon
+cd bassoon
 dotnet run -p:Platform=x64
 ```
 
@@ -39,7 +44,7 @@ tested with. The sample needs Reactor changes that are newer than the `Microsoft
 
 The app scans your **Music** folder and reads each song's tags and album art through Windows. Files
 that are only in the cloud, such as OneDrive files that aren't downloaded, are skipped, so a scan
-never starts a download. The result is cached in `%LOCALAPPDATA%\ReactorZune`: an index in
+never starts a download. The result is cached in `%LOCALAPPDATA%\Bassoon`: an index in
 `library.json` and 300-pixel covers in `Art\`. On later starts the cached library shows at once and
 only new or changed files are read again. While the app runs it watches the folder and rescans two
 seconds after changes stop. If the folder can't be read, for example on a network or removable drive
@@ -55,7 +60,7 @@ pwsh scripts/fetch-demo-audio.ps1
 ```
 
 The script downloads public-domain / CC0 recordings from pinned URLs, checks each file's SHA256,
-and stores them under `%LOCALAPPDATA%\ReactorZune\DemoAudio`. Audio is never committed to the
+and stores them under `%LOCALAPPDATA%\Bassoon\DemoAudio`. Audio is never committed to the
 repository. See [`Assets/DemoLibrary/ATTRIBUTION.md`](Assets/DemoLibrary/ATTRIBUTION.md). If you
 play a demo song before the audio is there, the player bar points you to the script. A song from
 your own library whose file is gone or can't be decoded shows "Can't play this song" instead.
@@ -85,7 +90,7 @@ unless one of these switches asks otherwise.
 ## Between runs
 
 The app remembers the volume, shuffle, repeat, the play queue and the history in
-`%LOCALAPPDATA%\ReactorZune\state.json`. The last song comes back paused where you left it, and
+`%LOCALAPPDATA%\Bassoon\state.json`. The last song comes back paused where you left it, and
 Play carries on from there. The file is written a second after a change and again when the window
 closes. Runs with a debug test switch (any switch except `--demo`, `--graphics` and
 `--reduced-motion`) neither read nor write it, so a capture always starts from the same state. To

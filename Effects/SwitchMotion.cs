@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>A cubic Bézier timing curve from (0, 0) to (1, 1), defined as in CSS and Windows.</summary>
 internal readonly record struct Bezier(double X1, double Y1, double X2, double Y2)
@@ -42,7 +42,7 @@ internal readonly record struct Bezier(double X1, double Y1, double X2, double Y
 }
 
 /// <summary>
-/// The page-switch tokens of <see cref="ZuneMotion"/> as values at one moment. Each method takes
+/// The page-switch tokens of <see cref="BassoonMotion"/> as values at one moment. Each method takes
 /// the milliseconds since the switch and returns what to draw, so every frame of a switch is a
 /// function of the <see cref="MotionClock"/> alone and a sequence capture can step it.
 /// </summary>
@@ -50,19 +50,19 @@ internal readonly record struct Bezier(double X1, double Y1, double X2, double Y
 internal static class SwitchMotion
 {
     /// <summary>A settle's offset: <c>From</c> until it starts, then From·e^(−t/τ), and 0 once it has run 5τ.</summary>
-    public static double Slide(ZuneMotion.Settle s, double tMs) =>
+    public static double Slide(BassoonMotion.Settle s, double tMs) =>
         tMs < s.StartMs ? s.From
         : tMs >= s.EndMs ? 0
         : s.From * Math.Exp(-(tMs - s.StartMs) / s.TauMs);
 
     /// <summary>An opacity that rises as 1 − e^(−t/τ): 0 until the settle starts, 1 once it has run 5τ.</summary>
-    public static double Opacity(ZuneMotion.Settle s, double tMs) =>
+    public static double Opacity(BassoonMotion.Settle s, double tMs) =>
         tMs < s.StartMs ? 0
         : tMs >= s.EndMs ? 1
         : 1 - Math.Exp(-(tMs - s.StartMs) / s.TauMs);
 
     /// <summary>A fade's progress along its curve: 0 until it starts, 1 once it ends.</summary>
-    public static double Progress(ZuneMotion.Fade f, double tMs)
+    public static double Progress(BassoonMotion.Fade f, double tMs)
     {
         var p = Math.Clamp((tMs - f.StartMs) / f.DurationMs, 0, 1);
         return f.Curve is { } curve ? curve.At(p) : p;
@@ -72,5 +72,5 @@ internal static class SwitchMotion
     public static double Lerp(double from, double to, double p) => from + ((to - from) * p);
 
     /// <summary>An offset that runs from <paramref name="distance"/> to 0 along a fade's curve.</summary>
-    public static double CurveSlide(double distance, ZuneMotion.Fade f, double tMs) => distance * (1 - Progress(f, tMs));
+    public static double CurveSlide(double distance, BassoonMotion.Fade f, double tMs) => distance * (1 - Progress(f, tMs));
 }

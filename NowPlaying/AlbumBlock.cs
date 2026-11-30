@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="AlbumBlock"/>.</summary>
 internal sealed record AlbumBlockProps
@@ -14,7 +14,7 @@ internal sealed record AlbumBlockProps
 
     public bool NoShadow { get; init; }
 
-    public Color FrameColor { get; init; } = ZuneNowPlaying.Frame;
+    public Color FrameColor { get; init; } = BassoonNowPlaying.Frame;
 
     /// <summary>
     /// Draws the block as one picture, so an opacity on a parent fades it as a whole. WinUI
@@ -43,15 +43,15 @@ internal sealed class AlbumBlock : Component<AlbumBlockProps>
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
+        var px = UseContext(BassoonContexts.Pixels);
         var scale = px.Scale;
 
-        var frameLeft = px.Snap(ZuneNowPlaying.FrameLeft);
-        var frameTop = p.Height - px.SnapFromEnd(ZuneNowPlaying.FrameFromBottom);
-        var frameSize = px.Snap(ZuneNowPlaying.FrameSize);
-        var artLeft = px.Snap(ZuneNowPlaying.ArtLeft);
-        var artTop = p.Height - px.SnapFromEnd(ZuneNowPlaying.ArtFromBottom);
-        var artSize = px.Snap(ZuneNowPlaying.ArtSize);
+        var frameLeft = px.Snap(BassoonNowPlaying.FrameLeft);
+        var frameTop = p.Height - px.SnapFromEnd(BassoonNowPlaying.FrameFromBottom);
+        var frameSize = px.Snap(BassoonNowPlaying.FrameSize);
+        var artLeft = px.Snap(BassoonNowPlaying.ArtLeft);
+        var artTop = p.Height - px.SnapFromEnd(BassoonNowPlaying.ArtFromBottom);
+        var artSize = px.Snap(BassoonNowPlaying.ArtSize);
         var decodeSize = (int)Math.Round(artSize * scale);
         var coverPath = p.Album?.CoverPath;
 
@@ -123,7 +123,7 @@ internal sealed class AlbumBlock : Component<AlbumBlockProps>
                 .WithKey("shadow");
 
         var frame = Rectangle()
-            .Paint(ZuneBrushes.Solid(p.FrameColor))
+            .Paint(BassoonBrushes.Solid(p.FrameColor))
             .Width(frameSize)
             .Height(frameSize)
             .Canvas(frameLeft, frameTop)
@@ -131,7 +131,7 @@ internal sealed class AlbumBlock : Component<AlbumBlockProps>
             .WithKey("frame");
 
         var backing = Rectangle()
-            .Paint(ZuneBrushes.Solid(ZuneNowPlaying.ArtBacking))
+            .Paint(BassoonBrushes.Solid(BassoonNowPlaying.ArtBacking))
             .Width(artSize)
             .Height(artSize)
             .Canvas(artLeft, artTop)
@@ -165,15 +165,15 @@ internal sealed class AlbumBlock : Component<AlbumBlockProps>
     /// <summary>The frame's shadow: a blurred, slightly offset copy of its box.</summary>
     private static Shadows.ShadowBuffer FrameShadow(double left, double top, double size, double scale)
     {
-        var dx = ZuneNowPlaying.AlbumShadowOffsetX * scale;
-        var dy = ZuneNowPlaying.AlbumShadowOffsetY * scale;
+        var dx = BassoonNowPlaying.AlbumShadowOffsetX * scale;
+        var dy = BassoonNowPlaying.AlbumShadowOffsetY * scale;
         return Shadows.BoxShadow(
             left * scale + dx,
             top * scale + dy,
             (left + size) * scale + dx,
             (top + size) * scale + dy,
-            ZuneNowPlaying.AlbumShadowSigma * scale,
-            ZuneNowPlaying.AlbumShadowOpacity);
+            BassoonNowPlaying.AlbumShadowSigma * scale,
+            BassoonNowPlaying.AlbumShadowOpacity);
     }
 
     private static PlacedBrush Placed(Shadows.ShadowBuffer buffer, double scale) => new(
@@ -216,7 +216,7 @@ internal sealed class AlbumBlock : Component<AlbumBlockProps>
         }
         else
         {
-            Fill(pixels, width, artBox.Left - left, artBox.Top - top, artBox.Size, ZuneNowPlaying.ArtBacking);
+            Fill(pixels, width, artBox.Left - left, artBox.Top - top, artBox.Size, BassoonNowPlaying.ArtBacking);
         }
 
         return new PlacedBrush(Bitmaps.Brush(pixels, width, height), left / scale, top / scale, width / scale, height / scale);

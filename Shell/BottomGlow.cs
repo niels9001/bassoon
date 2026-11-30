@@ -1,6 +1,6 @@
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="BottomGlow"/>.</summary>
 internal sealed record BottomGlowProps
@@ -30,11 +30,11 @@ internal sealed partial class BottomGlow : Component<BottomGlowProps>
     public override Element Render()
     {
         var still = Props.Still;
-        var palette = UseContext(ZuneContexts.Palette);
-        var reduced = UseContext(ZuneContexts.ReducedMotion);
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
-        var engine = UseContext(ZuneContexts.Playback);
+        var palette = UseContext(BassoonContexts.Palette);
+        var reduced = UseContext(BassoonContexts.ReducedMotion);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
+        var engine = UseContext(BassoonContexts.Playback);
         var (w, h) = UseExternalStore(client.Subscribe, () => client.Size);
         var snap = UseExternalStore(engine.Subscribe, () => engine.Snapshot);
         var (track, setTrack) = UseState<GlowTrack?>(null);
@@ -171,7 +171,7 @@ internal sealed partial class BottomGlow : Component<BottomGlowProps>
             return static () => { };
         }
 
-        var heights = new double[ZuneMetrics.GlowBars];
+        var heights = new double[BassoonMetrics.GlowBars];
         motion.Evaluate(now, heights);
         surface.Draw(heights);
         if (!motion.IsMoving(now))
@@ -181,7 +181,7 @@ internal sealed partial class BottomGlow : Component<BottomGlowProps>
 
         var running = true;
         Action stop = static () => { };
-        stop = Ticker.Start(ZuneMotion.BarFrame, () =>
+        stop = Ticker.Start(BassoonMotion.BarFrame, () =>
         {
             if (!running)
             {

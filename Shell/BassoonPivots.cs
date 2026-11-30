@@ -2,24 +2,24 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The pivot rows: the top pivots, the media row of Collection, and the Music view pivots.
 /// Every item's pen comes from a fixed table, so selecting one never moves another. Hover and
 /// selection change colours, and on the media row the weight; nothing moves or resizes.
 /// </summary>
-internal static class ZunePivots
+internal static class BassoonPivots
 {
     /// <summary>How far the hit box reaches past the text on every side.</summary>
-    internal const double Pad = ZuneMetrics.ChromePad;
+    internal const double Pad = BassoonMetrics.ChromePad;
 
     private const string Selected = "Selected";
 
-    private static readonly (string Label, ZunePage Page)[] s_top =
+    private static readonly (string Label, BassoonPage Page)[] s_top =
     [
-        ("quickplay", ZunePage.Quickplay),
-        ("collection", ZunePage.Collection),
+        ("quickplay", BassoonPage.Quickplay),
+        ("collection", BassoonPage.Collection),
     ];
 
     private static readonly string[] s_media = ["music", "videos", "pictures", "podcasts"];
@@ -42,10 +42,10 @@ internal static class ZunePivots
     public static int ViewPivotCount => s_views.Length;
 
     /// <summary>The page pivots, from the left edge. They reach into the drag band, so they punch through it.</summary>
-    public static Element TopPivots(ZunePage page, Action<ZunePage> onPage, ZunePalette palette, PixelSnap px)
+    public static Element TopPivots(BassoonPage page, Action<BassoonPage> onPage, BassoonPalette palette, PixelSnap px)
     {
-        var role = ZuneType.Pivot;
-        var top = px.TopForBaseline(role, ZuneMetrics.TopPivotBaseline) - Pad;
+        var role = BassoonType.Pivot;
+        var top = px.TopForBaseline(role, BassoonMetrics.TopPivotBaseline) - Pad;
         var items = new Element[s_top.Length];
         for (var i = 0; i < s_top.Length; i++)
         {
@@ -63,7 +63,7 @@ internal static class ZunePivots
                     PositionInSet = (i + 1, s_top.Length),
                     Region = NonClientRegionKind.Passthrough,
                 },
-                ZuneMetrics.TopPivotPens[i],
+                BassoonMetrics.TopPivotPens[i],
                 top,
                 label);
         }
@@ -75,10 +75,10 @@ internal static class ZunePivots
     /// MUSIC, VIDEOS, PICTURES and PODCASTS, from the left edge. Only Music is built, so the
     /// others are drawn and hoverable but stay out of the tab order and the automation tree.
     /// </summary>
-    public static Element SecondLevel(ZunePalette palette, PixelSnap px, Func<int, (double Dx, double Opacity)>? motion = null)
+    public static Element SecondLevel(BassoonPalette palette, PixelSnap px, Func<int, (double Dx, double Opacity)>? motion = null)
     {
         // Both weights share a size, so they share a top.
-        var top = px.TopForBaseline(ZuneType.SecondLevel, ZuneMetrics.SecondLevelBaseline) - Pad;
+        var top = px.TopForBaseline(BassoonType.SecondLevel, BassoonMetrics.SecondLevelBaseline) - Pad;
         var items = new Element[s_media.Length];
         for (var i = 0; i < s_media.Length; i++)
         {
@@ -88,7 +88,7 @@ internal static class ZunePivots
                 {
                     Name = Capitalized(label),
                     Label = label,
-                    Role = ZuneType.SecondLevel,
+                    Role = BassoonType.SecondLevel,
                     Rest = palette.SecondLevelSelected,
                     ItemStatus = Selected,
                 }
@@ -96,13 +96,13 @@ internal static class ZunePivots
                 {
                     Name = Capitalized(label),
                     Label = label,
-                    Role = ZuneType.SecondLevelUnselected,
+                    Role = BassoonType.SecondLevelUnselected,
                     Rest = palette.SecondLevelUnselected,
                     Hover = palette.SecondLevelHover,
                     Inert = true,
                     IsTabStop = false,
                 };
-            items[i] = Moved(Item(props, ZuneMetrics.SecondLevelPens[i], top, label), motion, i);
+            items[i] = Moved(Item(props, BassoonMetrics.SecondLevelPens[i], top, label), motion, i);
         }
 
         return Row(items, HorizontalAlignment.Left);
@@ -115,12 +115,12 @@ internal static class ZunePivots
     public static Element ViewPivots(
         MusicView view,
         Action<MusicView> onView,
-        ZunePalette palette,
+        BassoonPalette palette,
         PixelSnap px,
         Func<int, (double Dx, double Opacity)>? motion = null)
     {
-        var role = ZuneType.ViewPivot;
-        var top = px.TopForBaseline(role, ZuneMetrics.ViewPivotBaseline) - Pad;
+        var role = BassoonType.ViewPivot;
+        var top = px.TopForBaseline(role, BassoonMetrics.ViewPivotBaseline) - Pad;
         var position = 0;
         var items = new Element[s_views.Length];
         for (var i = 0; i < s_views.Length; i++)
@@ -145,7 +145,7 @@ internal static class ZunePivots
                 }
                 : props with { Inert = true, IsTabStop = false };
 
-            items[i] = Moved(Item(props, -ZuneMetrics.ViewPivotPensFromRight[i], top, label), motion, i);
+            items[i] = Moved(Item(props, -BassoonMetrics.ViewPivotPensFromRight[i], top, label), motion, i);
         }
 
         return Row(items, HorizontalAlignment.Right);

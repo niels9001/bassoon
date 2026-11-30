@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class BottomGlow
 {
@@ -68,10 +68,10 @@ internal sealed partial class BottomGlow
                     Follow(_snap.PositionAt(now).TotalSeconds, heights);
                     break;
                 default:
-                    var k = Math.Min(1, Stopwatch.GetElapsedTime(_stamp, now) / ZuneMotion.GlowDecay);
+                    var k = Math.Min(1, Stopwatch.GetElapsedTime(_stamp, now) / BassoonMotion.GlowDecay);
                     for (var j = 0; j < heights.Length; j++)
                     {
-                        heights[j] = Lerp(_from[j], ZuneMetrics.GlowFloorHeight, k);
+                        heights[j] = Lerp(_from[j], BassoonMetrics.GlowFloorHeight, k);
                     }
 
                     break;
@@ -82,16 +82,16 @@ internal sealed partial class BottomGlow
         public bool IsMoving(long now) => _mode switch
         {
             Mode.Follow => true,
-            Mode.Decay => Stopwatch.GetElapsedTime(_stamp, now) < ZuneMotion.GlowDecay && AboveFloor(),
+            Mode.Decay => Stopwatch.GetElapsedTime(_stamp, now) < BassoonMotion.GlowDecay && AboveFloor(),
             _ => false,
         };
 
-        private double BlockSeconds => _levels?.BlockSeconds ?? ZuneMetrics.GlowBlockSamples / 44100.0;
+        private double BlockSeconds => _levels?.BlockSeconds ?? BassoonMetrics.GlowBlockSamples / 44100.0;
 
         private static double[] Floor()
         {
-            var heights = new double[ZuneMetrics.GlowBars];
-            Array.Fill(heights, ZuneMetrics.GlowFloorHeight);
+            var heights = new double[BassoonMetrics.GlowBars];
+            Array.Fill(heights, BassoonMetrics.GlowFloorHeight);
             return heights;
         }
 
@@ -101,7 +101,7 @@ internal sealed partial class BottomGlow
         {
             foreach (var height in _from)
             {
-                if (height > ZuneMetrics.GlowFloorHeight + 1e-9)
+                if (height > BassoonMetrics.GlowFloorHeight + 1e-9)
                 {
                     return true;
                 }
@@ -142,6 +142,6 @@ internal sealed partial class BottomGlow
             }
         }
 
-        private double Level(long block, int bar) => _levels?.Height(block, bar) ?? ZuneMetrics.GlowFloorHeight;
+        private double Level(long block, int bar) => _levels?.Height(block, bar) ?? BassoonMetrics.GlowFloorHeight;
     }
 }

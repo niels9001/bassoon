@@ -2,7 +2,7 @@ using Windows.Foundation;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayTiles
 {
@@ -13,19 +13,19 @@ internal sealed partial class QuickplayTiles
     /// at <paramref name="clip"/>, with no ellipsis.
     /// </summary>
     private static Element Caption(
-        PixelSnap px, Color color, string title, bool large, ZuneQuickplay.Box cell, ZuneQuickplay.Box clip)
+        PixelSnap px, Color color, string title, bool large, BassoonQuickplay.Box cell, BassoonQuickplay.Box clip)
     {
-        var role = large ? ZuneType.TileCaptionLarge : ZuneType.TileCaptionSmall;
-        var pen = cell.Left + (large ? ZuneQuickplay.LargeCaptionPen : ZuneQuickplay.SmallCaptionPen);
-        var wrap = large ? ZuneQuickplay.LargeCaptionWrap : ZuneQuickplay.SmallCaptionWrap;
-        var baselines = large ? ZuneQuickplay.LargeCaptionBaselines : ZuneQuickplay.SmallCaptionBaselines;
+        var role = large ? BassoonType.TileCaptionLarge : BassoonType.TileCaptionSmall;
+        var pen = cell.Left + (large ? BassoonQuickplay.LargeCaptionPen : BassoonQuickplay.SmallCaptionPen);
+        var wrap = large ? BassoonQuickplay.LargeCaptionWrap : BassoonQuickplay.SmallCaptionWrap;
+        var baselines = large ? BassoonQuickplay.LargeCaptionBaselines : BassoonQuickplay.SmallCaptionBaselines;
         var pitch = baselines[^1] - baselines[0];
         var lines = Wrap(title, role, wrap);
         var parts = new Element?[lines.Count];
         for (var k = 0; k < lines.Count; k++)
         {
             var baseline = cell.Top + baselines[^1] - ((lines.Count - 1 - k) * pitch);
-            parts[k] = ZuneType.Text(lines[k], role, color)
+            parts[k] = BassoonType.Text(lines[k], role, color)
                 .Canvas(pen, px.TopForBaseline(role, baseline))
                 .WithKey($"line{k}");
         }
@@ -75,6 +75,6 @@ internal sealed partial class QuickplayTiles
     }
 
     /// <summary><paramref name="box"/> shrunk by <paramref name="by"/> DIPs on every side.</summary>
-    private static ZuneQuickplay.Box Inset(ZuneQuickplay.Box box, double by)
+    private static BassoonQuickplay.Box Inset(BassoonQuickplay.Box box, double by)
         => new(box.Left + by, box.Top + by, box.Width - (2 * by), box.Height - (2 * by));
 }

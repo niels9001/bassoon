@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Maps logical (DIP) coordinates onto the device-pixel grid for one DPI, so 1-px outlines,
@@ -46,7 +46,7 @@ internal readonly record struct PixelSnap(double Scale)
     {
         var row = Math.Floor(Device(baseline) + 0.5);
         var line = Math.Ceiling(Device(role.LineHeight));
-        var descent = ZuneType.Descent * role.Size * Scale;
+        var descent = BassoonType.Descent * role.Size * Scale;
         return (row - line + descent) / Scale;
     }
 
@@ -71,7 +71,7 @@ internal readonly record struct PixelSnap(double Scale)
     /// <summary>
     /// How strongly a straight stroke inks the whole pixels it covers: its scaled width over the
     /// covered width. A 1 DIP line covers 2 pixels at 0.75 at 150 %, and 1 pixel at 1.25 at
-    /// 125 %, which is darker than the design colour. Pass it to <see cref="ZuneColors.Ink"/>.
+    /// 125 %, which is darker than the design colour. Pass it to <see cref="BassoonColors.Ink"/>.
     /// </summary>
     public double StrokeInk(double dip) => dip * Scale / StrokePixels(dip);
 

@@ -1,7 +1,7 @@
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Glyph ink rendered on the CPU at its exact area coverage and drawn as a bitmap on the device
@@ -16,20 +16,20 @@ internal static class ExactInk
     private const int CacheLimit = 64;
 
     [ThreadStatic]
-    private static Dictionary<(ZuneGlyph Glyph, double Scale, double X, double Y, Color Color), PlacedBrush?>? s_cache;
+    private static Dictionary<(BassoonGlyph Glyph, double Scale, double X, double Y, Color Color), PlacedBrush?>? s_cache;
 
     /// <summary>Whether <paramref name="glyph"/> is drawn from exact coverage when high contrast is off.</summary>
-    public static bool Draws(ZuneGlyph glyph) => glyph is ZuneGlyph.NowPlayingBackRing or ZuneGlyph.NowPlayingBackArrow;
+    public static bool Draws(BassoonGlyph glyph) => glyph is BassoonGlyph.NowPlayingBackRing or BassoonGlyph.NowPlayingBackArrow;
 
     /// <summary>
     /// <paramref name="glyph"/>'s ink in <paramref name="color"/>, drawn <paramref name="ox"/>,
     /// <paramref name="oy"/> DIPs inside an element that layout puts on a whole device pixel. The
-    /// element takes the box <see cref="ZuneGlyphs.Icon(ZuneGlyph, PixelSnap, Color, double, double)"/>
+    /// element takes the box <see cref="BassoonGlyphs.Icon(BassoonGlyph, PixelSnap, Color, double, double)"/>
     /// would, and as with a path, the ink is cut at that box.
     /// </summary>
-    public static Element Draw(ZuneGlyph glyph, PixelSnap px, Color color, double ox, double oy)
+    public static Element Draw(BassoonGlyph glyph, PixelSnap px, Color color, double ox, double oy)
     {
-        var (width, height) = ox == 0 && oy == 0 ? ZuneGlyphs.Size(glyph) : ZuneGlyphs.InkBox(glyph, px, ox, oy);
+        var (width, height) = ox == 0 && oy == 0 ? BassoonGlyphs.Size(glyph) : BassoonGlyphs.InkBox(glyph, px, ox, oy);
         var ink = For(glyph, px, color, ox, oy, width, height);
         Element? bitmap = ink is null
             ? null
@@ -45,7 +45,7 @@ internal static class ExactInk
             .AccessibilityHidden();
     }
 
-    private static PlacedBrush? For(ZuneGlyph glyph, PixelSnap px, Color color, double ox, double oy, double width, double height)
+    private static PlacedBrush? For(BassoonGlyph glyph, PixelSnap px, Color color, double ox, double oy, double width, double height)
     {
         if (color.A == 0)
         {
@@ -64,7 +64,7 @@ internal static class ExactInk
             cache.Clear();
         }
 
-        ink = Render(ZuneGlyphs.GlowFigures(glyph, px, ox, oy), px.Scale, color, width, height);
+        ink = Render(BassoonGlyphs.GlowFigures(glyph, px, ox, oy), px.Scale, color, width, height);
         cache[key] = ink;
         return ink;
     }

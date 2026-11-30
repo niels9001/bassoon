@@ -2,7 +2,7 @@ using System.Globalization;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Collection > Music: the media row, the view pivots and the selected view under them.
@@ -54,16 +54,16 @@ internal sealed class CollectionPage : Component
 
     public override Element Render()
     {
-        var palette = UseContext(ZuneContexts.Palette);
-        var library = UseContext(ZuneContexts.Library);
-        var px = UseContext(ZuneContexts.Pixels);
-        var client = UseContext(ZuneContexts.Client);
+        var palette = UseContext(BassoonContexts.Palette);
+        var library = UseContext(BassoonContexts.Library);
+        var px = UseContext(BassoonContexts.Pixels);
+        var client = UseContext(BassoonContexts.Client);
         var (windowWidth, windowHeight) = UseExternalStore(client.Subscribe, () => client.Size);
-        var engine = UseContext(ZuneContexts.Playback);
+        var engine = UseContext(BassoonContexts.Playback);
         var playback = UseExternalStore(engine.Subscribe, () => engine.Snapshot);
-        var pageSwitch = UseContext(ZuneContexts.PageSwitch);
-        var menus = UseContext(ZuneMenuService.Context);
-        var openNowPlaying = UseContext(ZuneContexts.OpenNowPlaying);
+        var pageSwitch = UseContext(BassoonContexts.PageSwitch);
+        var menus = UseContext(BassoonMenuService.Context);
+        var openNowPlaying = UseContext(BassoonContexts.OpenNowPlaying);
         var playingId = playback.Track?.Id;
         var (size, setSize) = UseState((Width: 0.0, Height: 0.0));
         var width = size.Width > 0 ? size.Width : windowWidth;
@@ -240,22 +240,22 @@ internal sealed class CollectionPage : Component
         // scrollbar.
         void AddSongsPane(double dividerRight, bool artistsDivider)
         {
-            var songsPen = ZuneMetrics.SongsPen(width);
+            var songsPen = BassoonMetrics.SongsPen(width);
             var songsScroll = ListPane.Overflows(songLines, height);
-            var listRight = ZuneMetrics.SongsListRight(width, songsScroll);
-            var bottom = height - ZuneMetrics.DividerBottomFromBottom;
+            var listRight = BassoonMetrics.SongsListRight(width, songsScroll);
+            var bottom = height - BassoonMetrics.DividerBottomFromBottom;
             children.Add(SongsHeader(
                     Counted(album?.Tracks.Count ?? songLines.Count, "song", "songs"),
                     LibrarySort.Label(songOrder),
                     songsPen,
-                    songsPen - ZuneMetrics.SongsNameCellLeftInset,
+                    songsPen - BassoonMetrics.SongsNameCellLeftInset,
                     listRight,
                     songMenu,
                     "Sort songs",
                     "songs")
                 .WithKey("songs-header"));
             children.Add(Component<ListPane, ListPaneProps>(
-                    SongsList(songLines, songsPen, groupedSongs, dividerRight + ZuneMetrics.SongsBandInset, listRight, width, height) with
+                    SongsList(songLines, songsPen, groupedSongs, dividerRight + BassoonMetrics.SongsBandInset, listRight, width, height) with
                     {
                         Offset = state.SongOffset,
                         Selected = state.Songs,
@@ -268,11 +268,11 @@ internal sealed class CollectionPage : Component
                 .WithKey("songs"));
             children.Add(Canvas(
                     artistsDivider
-                        ? Rule(px, palette, palette.PaneDivider, ZuneMetrics.DividerLeftX + 0.5, ZuneMetrics.DividerTop, bottom)
+                        ? Rule(px, palette, palette.PaneDivider, BassoonMetrics.DividerLeftX + 0.5, BassoonMetrics.DividerTop, bottom)
                         : null,
-                    Rule(px, palette, palette.PaneDivider, dividerRight + 0.5, ZuneMetrics.DividerTop, bottom),
+                    Rule(px, palette, palette.PaneDivider, dividerRight + 0.5, BassoonMetrics.DividerTop, bottom),
                     songsScroll
-                        ? Rule(px, palette, palette.PaneEdge, width - ZuneMetrics.SongsEdgeLineFromRight + 0.5, ZuneMetrics.DividerTop, bottom)
+                        ? Rule(px, palette, palette.PaneEdge, width - BassoonMetrics.SongsEdgeLineFromRight + 0.5, BassoonMetrics.DividerTop, bottom)
                         : null)
                 .IsHitTestVisible(false)
                 .WithKey("rules"));
@@ -282,11 +282,11 @@ internal sealed class CollectionPage : Component
         {
             // No artists pane: large tiles fill the area left of the albums divider, and the
             // songs pane is the ARTISTS view's.
-            var dividerRight = ZuneMetrics.DividerRightX(width);
+            var dividerRight = BassoonMetrics.DividerRightX(width);
             children.Add(Header(
                     Counted(viewAlbums.Count, "album", "albums"),
                     LibrarySort.Label(albumsViewOrder),
-                    ZuneMetrics.AlbumsViewHeaderPen,
+                    BassoonMetrics.AlbumsViewHeaderPen,
                     albumsViewMenu,
                     "Sort albums",
                     "albums-view")
@@ -295,7 +295,7 @@ internal sealed class CollectionPage : Component
                 {
                     Albums = viewAlbums,
                     Name = "Albums",
-                    Left0 = ZuneMetrics.AlbumsViewTileLeft0,
+                    Left0 = BassoonMetrics.AlbumsViewTileLeft0,
                     PaneRight = dividerRight,
                     Height = height,
                     Offset = state.AlbumOffset,
@@ -317,31 +317,31 @@ internal sealed class CollectionPage : Component
             // lists', and the list and its scrollbar stop short of the CHOOSE COLUMNS button.
             var scrolls = ListPane.Overflows(
                 tableSongs,
-                ZuneMetrics.SongsTableWindowTop,
-                height - ZuneMetrics.SongsTableWindowBottomFromBottom);
+                BassoonMetrics.SongsTableWindowTop,
+                height - BassoonMetrics.SongsTableWindowBottomFromBottom);
             children.Add(SongsTable.Chrome(px, palette, width, height, scrolls).WithKey("songs-view-chrome"));
             children.Add(Component<ListPane, ListPaneProps>(new ListPaneProps
                 {
                     Lines = tableSongs,
                     Name = "Songs",
-                    Pen = ZuneMetrics.SongsTablePens[0],
-                    NumberPen = ZuneMetrics.SongsTablePens[0],
-                    HeaderPen = ZuneMetrics.SongsTablePens[0],
+                    Pen = BassoonMetrics.SongsTablePens[0],
+                    NumberPen = BassoonMetrics.SongsTablePens[0],
+                    HeaderPen = BassoonMetrics.SongsTablePens[0],
                     Columns = SongsTable.Columns,
                     TextRight = SongsTable.TitleRight,
-                    BandLeft = ZuneMetrics.ArtistsBandLeft,
-                    BandRight = width - ZuneMetrics.SongsTableBandRightFromRight,
-                    HeartCentreX = ZuneMetrics.SongsTableRowHeartCentreX,
-                    ScrollbarPaneRight = width - ZuneMetrics.SongsEdgeLineFromRight,
+                    BandLeft = BassoonMetrics.ArtistsBandLeft,
+                    BandRight = width - BassoonMetrics.SongsTableBandRightFromRight,
+                    HeartCentreX = BassoonMetrics.SongsTableRowHeartCentreX,
+                    ScrollbarPaneRight = width - BassoonMetrics.SongsEdgeLineFromRight,
                     Height = height,
-                    WindowTop = ZuneMetrics.SongsTableWindowTop,
-                    WindowBottomFromBottom = ZuneMetrics.SongsTableWindowBottomFromBottom,
-                    ClipBottomFromBottom = ZuneMetrics.SongsTableClipFromBottom,
-                    BarsDrop = ZuneMetrics.SongsTableBarsDrop,
-                    LengthVisible = height - ZuneMetrics.SongsTableSeparatorBottomFromBottom - ZuneMetrics.DividerTop,
-                    LengthContent = (tableSongs.Count * ZuneMetrics.RowPitch) + ZuneMetrics.SongsTableContentPad,
-                    ScrollTrackBottomFromBottom = ZuneMetrics.SongsTableTrackBottomFromBottom,
-                    ScrollDownFromBottom = ZuneMetrics.SongsTableDownFromBottom,
+                    WindowTop = BassoonMetrics.SongsTableWindowTop,
+                    WindowBottomFromBottom = BassoonMetrics.SongsTableWindowBottomFromBottom,
+                    ClipBottomFromBottom = BassoonMetrics.SongsTableClipFromBottom,
+                    BarsDrop = BassoonMetrics.SongsTableBarsDrop,
+                    LengthVisible = height - BassoonMetrics.SongsTableSeparatorBottomFromBottom - BassoonMetrics.DividerTop,
+                    LengthContent = (tableSongs.Count * BassoonMetrics.RowPitch) + BassoonMetrics.SongsTableContentPad,
+                    ScrollTrackBottomFromBottom = BassoonMetrics.SongsTableTrackBottomFromBottom,
+                    ScrollDownFromBottom = BassoonMetrics.SongsTableDownFromBottom,
                     Offset = state.SongOffset,
                     Selected = state.Songs,
                     PlayingId = playingId,
@@ -354,14 +354,14 @@ internal sealed class CollectionPage : Component
         }
         else
         {
-            var dividerRight = ZuneMetrics.DividerRightX(width);
+            var dividerRight = BassoonMetrics.DividerRightX(width);
             children.Add(Component<HeaderRow, HeaderRowProps>(new HeaderRowProps
                 {
                     Count = Counted(library.Artists.Count, "artist", "artists"),
                     SortLink = LibrarySort.Label(artistOrder),
-                    Pen = ZuneMetrics.ArtistsHeaderPen,
-                    CellsLeft = ZuneMetrics.ArtistsHeaderCellLeft,
-                    CellRights = [ZuneMetrics.ArtistsHeaderCellRight],
+                    Pen = BassoonMetrics.ArtistsHeaderPen,
+                    CellsLeft = BassoonMetrics.ArtistsHeaderCellLeft,
+                    CellRights = [BassoonMetrics.ArtistsHeaderCellRight],
                     SortItems = artistMenu,
                     SortName = "Sort artists",
                     MenuId = "artists",
@@ -371,11 +371,11 @@ internal sealed class CollectionPage : Component
                 {
                     Lines = artistLines,
                     Name = "Artists",
-                    Pen = ZuneMetrics.ArtistsRowPen,
-                    BandLeft = ZuneMetrics.ArtistsBandLeft,
-                    BandRight = ZuneMetrics.ArtistsBandLeft + ZuneMetrics.ArtistsBandWidth,
-                    TextRight = ZuneMetrics.DividerLeftX - ZuneMetrics.ListTextRightInset,
-                    ScrollbarPaneRight = ZuneMetrics.DividerLeftX,
+                    Pen = BassoonMetrics.ArtistsRowPen,
+                    BandLeft = BassoonMetrics.ArtistsBandLeft,
+                    BandRight = BassoonMetrics.ArtistsBandLeft + BassoonMetrics.ArtistsBandWidth,
+                    TextRight = BassoonMetrics.DividerLeftX - BassoonMetrics.ListTextRightInset,
+                    ScrollbarPaneRight = BassoonMetrics.DividerLeftX,
                     Height = height,
                     Offset = state.ArtistOffset,
                     Selected = artistSelected,
@@ -389,7 +389,7 @@ internal sealed class CollectionPage : Component
             children.Add(Header(
                     Counted(paneAlbums.Count, "album", "albums"),
                     LibrarySort.Label(albumOrder),
-                    ZuneMetrics.AlbumsHeaderPen(width),
+                    BassoonMetrics.AlbumsHeaderPen(width),
                     albumMenu,
                     "Sort albums",
                     "albums")
@@ -398,7 +398,7 @@ internal sealed class CollectionPage : Component
                 {
                     Albums = paneAlbums,
                     Name = "Albums",
-                    Left0 = ZuneMetrics.TileLeft0,
+                    Left0 = BassoonMetrics.TileLeft0,
                     PaneRight = dividerRight,
                     Height = height,
                     Offset = state.AlbumOffset,
@@ -416,33 +416,33 @@ internal sealed class CollectionPage : Component
 
         // On a switch to Collection the panes slide in from the left and fade in; the second-level
         // and view pivots enter item by item on their own clocks. At rest nothing moves.
-        var entering = pageSwitch?.Into(ZunePage.Collection);
+        var entering = pageSwitch?.Into(BassoonPage.Collection);
         var panes = children;
         return Grid([GridSize.Star()], [GridSize.Star()],
             [
                 Component<Clocked, ClockedProps>(new ClockedProps
                 {
                     Start = entering,
-                    EndMs = ZuneMotion.PaneSlide.EndMs,
+                    EndMs = BassoonMotion.PaneSlide.EndMs,
                     Content = t => Grid([GridSize.Star()], [GridSize.Star()], [.. panes])
-                        .Opacity(SwitchMotion.Opacity(ZuneMotion.PaneFade, t))
-                        .Translation((float)SwitchMotion.Slide(ZuneMotion.PaneSlide, t), 0, 0),
+                        .Opacity(SwitchMotion.Opacity(BassoonMotion.PaneFade, t))
+                        .Translation((float)SwitchMotion.Slide(BassoonMotion.PaneSlide, t), 0, 0),
                 }).WithKey("panes"),
                 Component<Clocked, ClockedProps>(new ClockedProps
                 {
                     Start = entering,
-                    EndMs = ZuneMotion.SecondLevelFade(ZunePivots.SecondLevelCount - 1).EndMs,
-                    Content = t => ZunePivots.SecondLevel(palette, px, i => (
-                        SwitchMotion.Slide(ZuneMotion.SecondLevelSlide(i), t),
-                        SwitchMotion.Progress(ZuneMotion.SecondLevelFade(i), t))),
+                    EndMs = BassoonMotion.SecondLevelFade(BassoonPivots.SecondLevelCount - 1).EndMs,
+                    Content = t => BassoonPivots.SecondLevel(palette, px, i => (
+                        SwitchMotion.Slide(BassoonMotion.SecondLevelSlide(i), t),
+                        SwitchMotion.Progress(BassoonMotion.SecondLevelFade(i), t))),
                 }).WithKey("media"),
                 Component<Clocked, ClockedProps>(new ClockedProps
                 {
                     Start = entering,
-                    EndMs = ZuneMotion.ViewItemFade(ZunePivots.ViewPivotCount - 1).EndMs,
-                    Content = t => ZunePivots.ViewPivots(state.View, SelectView, palette, px, i => (
-                        SwitchMotion.Slide(ZuneMotion.ViewRowSlide, t) + SwitchMotion.Slide(ZuneMotion.ViewItemSlide(i), t),
-                        SwitchMotion.Progress(ZuneMotion.ViewItemFade(i), t))),
+                    EndMs = BassoonMotion.ViewItemFade(BassoonPivots.ViewPivotCount - 1).EndMs,
+                    Content = t => BassoonPivots.ViewPivots(state.View, SelectView, palette, px, i => (
+                        SwitchMotion.Slide(BassoonMotion.ViewRowSlide, t) + SwitchMotion.Slide(BassoonMotion.ViewItemSlide(i), t),
+                        SwitchMotion.Progress(BassoonMotion.ViewItemFade(i), t))),
                 }).WithKey("views"),
             ])
             .OnSizeChanged((_, e) => setSize((e.NewSize.Width, e.NewSize.Height)));
@@ -458,7 +458,7 @@ internal sealed class CollectionPage : Component
         => string.Create(CultureInfo.CurrentCulture, $"{count:N0} {(count == 1 ? one : many)}");
 
     private static Element Header(
-        string count, string link, double pen, IReadOnlyList<ZuneMenuItem> sortItems, string sortName, string menuId)
+        string count, string link, double pen, IReadOnlyList<BassoonMenuItem> sortItems, string sortName, string menuId)
         => Component<HeaderRow, HeaderRowProps>(new HeaderRowProps
         {
             Count = count,
@@ -477,7 +477,7 @@ internal sealed class CollectionPage : Component
         double pen,
         double cellsLeft,
         double listRight,
-        IReadOnlyList<ZuneMenuItem> sortItems,
+        IReadOnlyList<BassoonMenuItem> sortItems,
         string sortName,
         string menuId)
         => Component<HeaderRow, HeaderRowProps>(new HeaderRowProps
@@ -488,22 +488,22 @@ internal sealed class CollectionPage : Component
             CellsLeft = cellsLeft,
             CellRights =
             [
-                listRight - ZuneMetrics.NameCellRightOffset,
-                listRight - ZuneMetrics.RatingCellRightOffset,
-                listRight - ZuneMetrics.DeviceCellRightOffset,
+                listRight - BassoonMetrics.NameCellRightOffset,
+                listRight - BassoonMetrics.RatingCellRightOffset,
+                listRight - BassoonMetrics.DeviceCellRightOffset,
             ],
-            HeartLeft = listRight - ZuneMetrics.HeaderHeartOffset,
-            DeviceLeft = listRight - ZuneMetrics.HeaderDeviceOffset,
+            HeartLeft = listRight - BassoonMetrics.HeaderHeartOffset,
+            DeviceLeft = listRight - BassoonMetrics.HeaderDeviceOffset,
             SortItems = sortItems,
             SortName = sortName,
             MenuId = menuId,
         });
 
     // A header's sort menu: every order its pane offers, with a check on the current one.
-    private static IReadOnlyList<ZuneMenuItem> SortMenu(
+    private static IReadOnlyList<BassoonMenuItem> SortMenu(
         IReadOnlyList<SortOrder> offered, SortOrder current, Action<SortOrder> pick)
         => offered
-            .Select(order => new ZuneMenuItem(LibrarySort.Label(order), () => pick(order)) { Checked = order == current })
+            .Select(order => new BassoonMenuItem(LibrarySort.Label(order), () => pick(order)) { Checked = order == current })
             .ToArray();
 
     private static ListPaneProps SongsList(
@@ -512,25 +512,25 @@ internal sealed class CollectionPage : Component
         {
             Lines = lines,
             Name = "Songs",
-            Pen = grouped ? pen + ZuneMetrics.SongsTitleAfterNumber : pen,
+            Pen = grouped ? pen + BassoonMetrics.SongsTitleAfterNumber : pen,
             NumberPen = pen,
             HeaderPen = pen,
             BandLeft = bandLeft,
-            BandRight = listRight + ZuneMetrics.SongsBandRightOverhang,
-            TextRight = listRight - ZuneMetrics.NameCellRightOffset,
-            HeartCentreX = listRight - ZuneMetrics.RowHeartCentreOffset,
-            ScrollbarPaneRight = width - ZuneMetrics.SongsEdgeLineFromRight,
+            BandRight = listRight + BassoonMetrics.SongsBandRightOverhang,
+            TextRight = listRight - BassoonMetrics.NameCellRightOffset,
+            HeartCentreX = listRight - BassoonMetrics.RowHeartCentreOffset,
+            ScrollbarPaneRight = width - BassoonMetrics.SongsEdgeLineFromRight,
             Height = height,
         };
 
     private static IReadOnlyList<ListLine> ArtistLines(IReadOnlyList<Artist> artists)
         => artists
-            .Select((artist, i) => new ListLine { Id = artist.Id, Text = artist.Name, Baseline = i * ZuneMetrics.RowPitch })
+            .Select((artist, i) => new ListLine { Id = artist.Id, Text = artist.Name, Baseline = i * BassoonMetrics.RowPitch })
             .ToArray();
 
     private static IReadOnlyList<ListLine> SongLines(IEnumerable<Track> tracks)
         => tracks
-            .Select((track, i) => new ListLine { Id = track.Id, Text = track.Title, Baseline = i * ZuneMetrics.RowPitch })
+            .Select((track, i) => new ListLine { Id = track.Id, Text = track.Title, Baseline = i * BassoonMetrics.RowPitch })
             .ToArray();
 
     // One album's songs, under a header with the album's title.
@@ -540,11 +540,11 @@ internal sealed class CollectionPage : Component
         {
             new() { Id = "album:" + album.Id, Text = album.Title, Kind = ListLineKind.GroupHeader },
         };
-        var baseline = ZuneMetrics.SongsGroupFirstRow;
+        var baseline = BassoonMetrics.SongsGroupFirstRow;
         foreach (var track in album.Tracks)
         {
             lines.Add(new ListLine { Id = track.Id, Text = track.Title, Number = track.Number, Baseline = baseline });
-            baseline += ZuneMetrics.RowPitch;
+            baseline += BassoonMetrics.RowPitch;
         }
 
         return lines;
@@ -574,13 +574,13 @@ internal sealed class CollectionPage : Component
     }
 
     // A 1-DIP vertical hairline, placed by its centre and drawn at the device-pixel ink.
-    internal static Element Rule(PixelSnap px, ZunePalette palette, Color color, double centre, double top, double bottom)
+    internal static Element Rule(PixelSnap px, BassoonPalette palette, Color color, double centre, double top, double bottom)
     {
         var y0 = px.Snap(top);
         var y1 = px.Snap(bottom);
         var ink = palette.IsHighContrast ? 1 : px.StrokeInk(1);
         return Rectangle()
-            .Paint(ZuneBrushes.Solid(ZuneColors.Ink(color, palette.Page, ink)))
+            .Paint(BassoonBrushes.Solid(BassoonColors.Ink(color, palette.Page, ink)))
             .Width(px.StrokeWidth(1))
             .Height(Math.Max(0, y1 - y0))
             .Canvas(px.StrokeStart(centre, 1), y0)

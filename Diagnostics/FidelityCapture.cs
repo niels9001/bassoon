@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Writes a PNG of the window's own render at device pixels, for comparing against reference
@@ -22,8 +22,8 @@ internal static class FidelityCapture
 
     public static string DefaultPath() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-        "Zune fidelity",
-        $"zune-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png");
+        "Bassoon fidelity",
+        $"bassoon-{DateTime.Now:yyyyMMdd-HHmmss-fff}.png");
 
     public static async Task<string> CaptureAsync(UIElement root, string path)
     {

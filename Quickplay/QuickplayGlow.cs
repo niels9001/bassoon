@@ -1,7 +1,7 @@
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Props for <see cref="QuickplayGlow"/>.</summary>
 internal sealed record QuickplayGlowProps

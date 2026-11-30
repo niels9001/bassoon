@@ -7,7 +7,7 @@ using Windows.System;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal enum ListLineKind
 {
@@ -144,16 +144,16 @@ internal sealed class ListPane : Component<ListPaneProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
         var (hover, setHover) = UseState<string?>(null);
         var (focusRing, setFocusRing) = UseState(false);
         var live = UseMemo(() => new Live());
 
         var lines = p.Lines;
         var count = lines.Count;
-        var top = p.WindowTop ?? ZuneMetrics.ListClipTop;
-        var bottom = p.Height - (p.WindowBottomFromBottom ?? ZuneMetrics.ListClipBottomFromBottom);
+        var top = p.WindowTop ?? BassoonMetrics.ListClipTop;
+        var bottom = p.Height - (p.WindowBottomFromBottom ?? BassoonMetrics.ListClipBottomFromBottom);
         var room = bottom - top;
         if (count == 0 || room <= 0)
         {
@@ -191,10 +191,10 @@ internal sealed class ListPane : Component<ListPaneProps>
             var x1 = px.Snap(p.BandRight);
             var y0 = px.Snap(ringTop);
             var y1 = px.Snap(ringTop + BandHeight(ringLine));
-            var thickness = px.Stroke(palette.IsHighContrast ? ZuneMetrics.FocusRingHighContrast : ZuneMetrics.FocusRing);
+            var thickness = px.Stroke(palette.IsHighContrast ? BassoonMetrics.FocusRingHighContrast : BassoonMetrics.FocusRing);
             children.Add(Border(null)
                 .BorderThickness(thickness)
-                .BorderBrush(ZuneBrushes.Solid(palette.FocusRing))
+                .BorderBrush(BassoonBrushes.Solid(palette.FocusRing))
                 .Width(x1 - x0)
                 .Height(y1 - y0)
                 .Canvas(x0, y0)
@@ -217,7 +217,7 @@ internal sealed class ListPane : Component<ListPaneProps>
 
                 // Each band also owns the one-DIP gap under it, so the hover never flickers off
                 // between rows.
-                if (y < bandBottom + ZuneMetrics.RowPitch - ZuneMetrics.RowBandHeight)
+                if (y < bandBottom + BassoonMetrics.RowPitch - BassoonMetrics.RowBandHeight)
                 {
                     return i;
                 }
@@ -275,7 +275,7 @@ internal sealed class ListPane : Component<ListPaneProps>
                 b.FocusVisualPrimaryThickness = default;
                 b.FocusVisualSecondaryThickness = default;
             })
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(px.Snap(p.BandRight) - hitLeft)
             .Height(room)
             .Canvas(hitLeft, top)
@@ -339,7 +339,7 @@ internal sealed class ListPane : Component<ListPaneProps>
                 live.Wheel += e.GetCurrentPoint((UIElement)sender).Properties.MouseWheelDelta;
                 var notches = live.Wheel / WheelNotch;
                 live.Wheel -= notches * WheelNotch;
-                var next = Math.Clamp(offset - (int)(notches * ZuneMetrics.WheelRowsPerNotch), 0, max);
+                var next = Math.Clamp(offset - (int)(notches * BassoonMetrics.WheelRowsPerNotch), 0, max);
                 if (next == offset)
                 {
                     return;
@@ -437,7 +437,7 @@ internal sealed class ListPane : Component<ListPaneProps>
     /// the part-covered pixel row is washed back toward the page by the share of it below the
     /// cut. The focus ring, the hit surface and the scrollbar stay outside the cut.
     /// </summary>
-    private static Element ClipRows(List<Element?> rows, PixelSnap px, ZunePalette palette, double y, double left, double right)
+    private static Element ClipRows(List<Element?> rows, PixelSnap px, BassoonPalette palette, double y, double left, double right)
     {
         var device = y * px.Scale;
         var edge = Math.Ceiling(device - Epsilon);
@@ -446,7 +446,7 @@ internal sealed class ListPane : Component<ListPaneProps>
         {
             var x0 = px.Snap(left);
             rows.Add(Rectangle()
-                .Paint(ZuneBrushes.Solid(ZuneColors.WithOpacity(palette.Page, wash)))
+                .Paint(BassoonBrushes.Solid(BassoonColors.WithOpacity(palette.Page, wash)))
                 .Width(px.Snap(right) - x0)
                 .Height(px.Hairline)
                 .Canvas(x0, (edge - 1) / px.Scale)
@@ -461,13 +461,13 @@ internal sealed class ListPane : Component<ListPaneProps>
 
     /// <summary>True when the lines don't all fit, so the list shows a scrollbar.</summary>
     public static bool Overflows(IReadOnlyList<ListLine> lines, double height)
-        => Overflows(lines, ZuneMetrics.ListClipTop, height - ZuneMetrics.ListClipBottomFromBottom);
+        => Overflows(lines, BassoonMetrics.ListClipTop, height - BassoonMetrics.ListClipBottomFromBottom);
 
     /// <summary>True when the lines don't all fit a window from <paramref name="top"/> to <paramref name="bottom"/>.</summary>
     public static bool Overflows(IReadOnlyList<ListLine> lines, double top, double bottom)
         => lines.Count > 0 && FirstOffsetShowing(lines, lines.Count - 1, bottom - top) > 0;
 
-    private static void AddLine(List<Element?> children, ListPaneProps p, ZunePalette palette, PixelSnap px, ListLine line, double origin, bool hovered)
+    private static void AddLine(List<Element?> children, ListPaneProps p, BassoonPalette palette, PixelSnap px, ListLine line, double origin, bool hovered)
     {
         var baseline = origin + line.Baseline;
         var bandTop = origin + RelTop(line);
@@ -480,7 +480,7 @@ internal sealed class ListPane : Component<ListPaneProps>
 
         if (line.Kind == ListLineKind.GroupHeader)
         {
-            children.Add(Line(px, line.Text, ZuneType.GroupHeader, palette.GroupHeader, p.HeaderPen, baseline, p.TextRight)
+            children.Add(Line(px, line.Text, BassoonType.GroupHeader, palette.GroupHeader, p.HeaderPen, baseline, p.TextRight)
                 .WithKey("t:" + line.Id));
             return;
         }
@@ -488,7 +488,7 @@ internal sealed class ListPane : Component<ListPaneProps>
         if (line.Number is { } number)
         {
             var numberColor = selected ? palette.RowSelectedText : palette.TrackNumber;
-            children.Add(Line(px, number.ToString("00", CultureInfo.InvariantCulture), ZuneType.TrackNumber, numberColor, p.NumberPen, baseline, null)
+            children.Add(Line(px, number.ToString("00", CultureInfo.InvariantCulture), BassoonType.TrackNumber, numberColor, p.NumberPen, baseline, null)
                 .WithKey("n:" + line.Id));
         }
 
@@ -498,12 +498,12 @@ internal sealed class ListPane : Component<ListPaneProps>
             : selected ? palette.RowSelectedText
             : line.Number is null ? palette.Row
             : palette.GroupedRow;
-        children.Add(Line(px, line.Text, ZuneType.Row, color, p.Pen, baseline, p.TextRight).WithKey("t:" + line.Id));
+        children.Add(Line(px, line.Text, BassoonType.Row, color, p.Pen, baseline, p.TextRight).WithKey("t:" + line.Id));
         if (line.Cells is { } cells && p.Columns is { } columns)
         {
             for (var i = 0; i < Math.Min(cells.Count, columns.Count); i++)
             {
-                children.Add(Line(px, cells[i], ZuneType.Row, color, columns[i].Pen, baseline, columns[i].Right)
+                children.Add(Line(px, cells[i], BassoonType.Row, color, columns[i].Pen, baseline, columns[i].Right)
                     .WithKey("c" + i.ToString(CultureInfo.InvariantCulture) + ":" + line.Id));
             }
         }
@@ -514,19 +514,19 @@ internal sealed class ListPane : Component<ListPaneProps>
             // bars stand on the device row the title's baseline draws on, or the list's drop
             // below it. Like every equaliser they're the accent part way over what's under
             // them, so a band under the row tints them.
-            var left = (line.Number is null ? p.Pen : p.NumberPen) - ZuneMetrics.PlayingRowBarsLeft;
+            var left = (line.Number is null ? p.Pen : p.NumberPen) - BassoonMetrics.PlayingRowBarsLeft;
             var bars = palette.IsHighContrast
                 ? palette.PlayingGlyph
-                : ZuneColors.Ink(palette.PlayingRow, band ?? palette.Page, ZuneColors.EqualizerStrength);
-            children.Add(ZuneGlyphs.Bars(px, left, px.Snap(baseline + p.BarsDrop), ZuneMetrics.PlayingRowBars, bars).WithKey("p:" + line.Id));
+                : BassoonColors.Ink(palette.PlayingRow, band ?? palette.Page, BassoonColors.EqualizerStrength);
+            children.Add(BassoonGlyphs.Bars(px, left, px.Snap(baseline + p.BarsDrop), BassoonMetrics.PlayingRowBars, bars).WithKey("p:" + line.Id));
         }
 
         if (hovered && p.HeartCentreX is { } heartX)
         {
-            var (width, height) = ZuneGlyphs.Size(ZuneGlyph.RowHeart);
+            var (width, height) = BassoonGlyphs.Size(BassoonGlyph.RowHeart);
             var (x, ox) = px.Split(heartX - (width / 2));
-            var (y, oy) = px.Split(baseline - ZuneMetrics.RowHeartAboveBaseline - (height / 2));
-            children.Add(ZuneGlyphs.Draw(ZuneGlyph.RowHeart, px, palette.RowHeart, band ?? palette.Page, ox, oy, palette.IsHighContrast)
+            var (y, oy) = px.Split(baseline - BassoonMetrics.RowHeartAboveBaseline - (height / 2));
+            children.Add(BassoonGlyphs.Draw(BassoonGlyph.RowHeart, px, palette.RowHeart, band ?? palette.Page, ox, oy, palette.IsHighContrast)
                 .Canvas(x, y)
                 .WithKey("heart"));
         }
@@ -535,7 +535,7 @@ internal sealed class ListPane : Component<ListPaneProps>
     private static Element Line(PixelSnap px, string text, TypeRole role, Color color, double pen, double baseline, double? right)
     {
         double? fade = right is { } r ? Math.Max(0, r - pen) : null;
-        return ZuneType.Text(text, role, color, fade).Canvas(pen, px.TopForBaseline(role, baseline));
+        return BassoonType.Text(text, role, color, fade).Canvas(pen, px.TopForBaseline(role, baseline));
     }
 
     private static Element Band(PixelSnap px, double left, double top, double right, double bottom, Color fill)
@@ -544,17 +544,17 @@ internal sealed class ListPane : Component<ListPaneProps>
         var x1 = px.Snap(right);
         var y0 = px.Snap(top);
         var y1 = px.Snap(bottom);
-        return Rectangle().Paint(ZuneBrushes.Solid(fill)).Width(x1 - x0).Height(y1 - y0).Canvas(x0, y0)
+        return Rectangle().Paint(BassoonBrushes.Solid(fill)).Width(x1 - x0).Height(y1 - y0).Canvas(x0, y0)
             .IsHitTestVisible(false);
     }
 
     private static double Above(ListLine line) => line.Kind == ListLineKind.GroupHeader
-        ? ZuneMetrics.SongsGroupBandAbove
-        : ZuneMetrics.RowBandAboveBaseline;
+        ? BassoonMetrics.SongsGroupBandAbove
+        : BassoonMetrics.RowBandAboveBaseline;
 
     private static double BandHeight(ListLine line) => line.Kind == ListLineKind.GroupHeader
-        ? ZuneMetrics.SongsGroupBandAbove + ZuneMetrics.SongsGroupBandBelow
-        : ZuneMetrics.RowBandHeight;
+        ? BassoonMetrics.SongsGroupBandAbove + BassoonMetrics.SongsGroupBandBelow
+        : BassoonMetrics.RowBandHeight;
 
     private static double RelTop(ListLine line) => line.Baseline - Above(line);
 

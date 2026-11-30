@@ -1,6 +1,6 @@
 using Microsoft.UI.Reactor.Animation;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Motion tokens. Durations are milliseconds.
@@ -12,7 +12,7 @@ namespace Zune;
 /// <see cref="Settle"/> or a <see cref="Fade"/> against the <see cref="MotionClock"/>, so a
 /// switch renders the same live and in a stepped sequence capture.
 /// </remarks>
-internal static class ZuneMotion
+internal static class BassoonMotion
 {
     public static readonly Easing Linear = Easing.Linear;
     public static readonly Easing EaseOut = Easing.CubicBezier(0.25f, 0.1f, 0.25f, 1f);
@@ -92,7 +92,7 @@ internal static class ZuneMotion
 
         /// <summary>When the last part has settled.</summary>
         public double EndMs => Math.Max(
-            Math.Max(Slide.EndMs, TileStart(ZuneQuickplay.NewTiles.Length - 1) + TileFadeMs),
+            Math.Max(Slide.EndMs, TileStart(BassoonQuickplay.NewTiles.Length - 1) + TileFadeMs),
             Math.Max(Rise.EndMs, Headings.EndMs));
     }
 

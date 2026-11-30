@@ -2,13 +2,13 @@ using Windows.Media.MediaProperties;
 using Windows.Media.Transcoding;
 using Windows.Storage;
 
-namespace Zune;
+namespace Bassoon;
 
 internal static partial class GlowAnalysis
 {
     // Decoded songs are written here briefly. A cancelled decode can leave its file locked for
     // a moment, so later runs sweep anything stale.
-    private static readonly string s_scratch = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReactorZune", "Glow");
+    private static readonly string s_scratch = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Bassoon", "Glow");
     private static readonly TimeSpan s_stale = TimeSpan.FromMinutes(5);
 
     /// <summary>

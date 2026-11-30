@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Builds path markup for the sample's glyphs. Every glyph is filled under the Nonzero rule:
 /// solid shapes wind clockwise and holes wind counter-clockwise, so overlapping solids merge
 /// and holes cut through whatever is under them. Box and bar edges snap to device pixels.
 /// Strokes are placed by their centre line instead and cover whole pixels; the caller colours
-/// each stroke weight with <see cref="ZuneColors.Ink"/> at <see cref="PixelSnap.StrokeInk"/>,
+/// each stroke weight with <see cref="BassoonColors.Ink"/> at <see cref="PixelSnap.StrokeInk"/>,
 /// so a line keeps its ink at every scale rather than growing heavier. Curves keep their exact
 /// width and are left to anti-aliasing.
 /// </summary>
@@ -198,14 +198,6 @@ internal sealed class GlyphBuilder(PixelSnap px, double ox = 0, double oy = 0)
     {
         Circle(cx, cy, r);
         return Circle(cx, cy, r - thickness, hole: true);
-    }
-
-    /// <summary>A half disc standing on <paramref name="baseY"/>.</summary>
-    public GlyphBuilder Dome(double cx, double baseY, double r)
-    {
-        Move(cx - r, baseY);
-        Arc(r, cx + r, baseY, largeArc: false, sweep: 1);
-        return Close();
     }
 
     /// <summary>

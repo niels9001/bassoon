@@ -1,7 +1,7 @@
 using Microsoft.UI.Reactor;
 using Microsoft.UI.Xaml.Media;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Fills a rectangle or ellipse so that a change of brush always reaches the native shape.</summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace Zune;
 /// </remarks>
 internal static class ShapeFill
 {
-    /// <summary>Equal only for the same brush instance; <see cref="ZuneBrushes.Solid"/> caches one per colour.</summary>
+    /// <summary>Equal only for the same brush instance; <see cref="BassoonBrushes.Solid"/> caches one per colour.</summary>
     private sealed record FillStamp(Brush Brush);
 
     /// <summary>Sets <paramref name="brush"/> as the rectangle's fill and tracks it for updates.</summary>

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>One mosaic tile: the cell its top-left corner sits in, how many cells it spans, and its cover.</summary>
 internal readonly record struct MosaicTile(int Column, int Row, int Span, Album Album, double Brightness = 1);
@@ -47,7 +47,7 @@ internal sealed class MosaicLayout
                 return cached.Layout;
             }
 
-            var layout = Generate(library, fixture, fixture ? ZuneNowPlaying.FixtureSeed : s_launchSeed);
+            var layout = Generate(library, fixture, fixture ? BassoonNowPlaying.FixtureSeed : s_launchSeed);
             s_cache = (library, fixture, layout);
             return layout;
         }
@@ -82,8 +82,8 @@ internal sealed class MosaicLayout
         }
 
         var cellCount = grid.Columns * grid.Rows;
-        PlaceLarge(grid, slots, random, span: 4, target: cellCount / ZuneNowPlaying.CellsPerLargeTile, coverage: 1);
-        PlaceLarge(grid, slots, random, span: 3, target: int.MaxValue, coverage: ZuneNowPlaying.LargeTileCoverage);
+        PlaceLarge(grid, slots, random, span: 4, target: cellCount / BassoonNowPlaying.CellsPerLargeTile, coverage: 1);
+        PlaceLarge(grid, slots, random, span: 3, target: int.MaxValue, coverage: BassoonNowPlaying.LargeTileCoverage);
 
         for (var row = MinRow; row <= MaxRow; row++)
         {
@@ -347,7 +347,7 @@ internal sealed class MosaicLayout
         ("RA", 1, 3, 1, 1), ("WC", 9, 3, 1, 1), ("SG", 13, 3, 1, 1),
         ("FH", 4, 4, 1, 1), ("MP", 9, 4, 1, 1),
         ("BR", 0, 5, 1, 1), ("FH", 4, 5, 1, 1), ("BS", 5, 5, 1, 1), ("LT", 6, 5, 1, 1),
-        ("SR", 7, 5, 1, ZuneNowPlaying.FixtureDimBrightness), ("RL", 8, 5, 1, 1), ("SG", 12, 5, 1, 1),
+        ("SR", 7, 5, 1, BassoonNowPlaying.FixtureDimBrightness), ("RL", 8, 5, 1, 1), ("SG", 12, 5, 1, 1),
         ("MO", 0, 6, 1, 1), ("RA", 4, 6, 1, 1), ("RA", 5, 6, 1, 1), ("FL", 6, 6, 1, 1), ("MB", 7, 6, 1, 1),
         ("PS", 8, 6, 1, 1), ("FL", 12, 6, 1, 1),
         ("SR", 0, 7, 1, 1), ("PW", 2, 7, 1, 1), ("WC", 3, 7, 1, 1), ("PS", 7, 7, 1, 1), ("LT", 8, 7, 1, 1),

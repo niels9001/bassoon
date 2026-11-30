@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class QuickplayPage
 {
@@ -11,27 +11,27 @@ internal sealed partial class QuickplayPage
     /// Empty slots, each a faint outline drawn just inside its box on whole device pixels with a
     /// fainter fill inside it, moved right by <paramref name="dx"/>.
     /// </summary>
-    private static Element Slots(PixelSnap px, ZunePalette palette, ZuneQuickplay.Box[] slots, double dx)
+    private static Element Slots(PixelSnap px, BassoonPalette palette, BassoonQuickplay.Box[] slots, double dx)
     {
         var hc = palette.IsHighContrast;
         var sw = px.StrokeWidth(1);
         var outline = hc
             ? palette.Text
-            : ZuneColors.WithAlpha(
-                ZuneQuickplay.SlotOutline,
-                (byte)Math.Min(255, Math.Round(ZuneQuickplay.SlotOutline.A * px.StrokeInk(ZuneQuickplay.SlotStroke))));
-        var outlineBrush = ZuneBrushes.Solid(outline);
-        var fillBrush = ZuneBrushes.Solid(ZuneQuickplay.SlotFill);
+            : BassoonColors.WithAlpha(
+                BassoonQuickplay.SlotOutline,
+                (byte)Math.Min(255, Math.Round(BassoonQuickplay.SlotOutline.A * px.StrokeInk(BassoonQuickplay.SlotStroke))));
+        var outlineBrush = BassoonBrushes.Solid(outline);
+        var fillBrush = BassoonBrushes.Solid(BassoonQuickplay.SlotFill);
         var parts = new List<Element?>();
 
         for (var i = 0; i < slots.Length; i++)
         {
             var slot = slots[i];
-            const double half = ZuneQuickplay.SlotStroke / 2;
-            var xL = px.StrokeStart(slot.Left + dx + half, ZuneQuickplay.SlotStroke);
-            var xR = px.StrokeStart(slot.Right + dx - half, ZuneQuickplay.SlotStroke);
-            var yT = px.StrokeStart(slot.Top + half, ZuneQuickplay.SlotStroke);
-            var yB = px.StrokeStart(slot.Bottom - half, ZuneQuickplay.SlotStroke);
+            const double half = BassoonQuickplay.SlotStroke / 2;
+            var xL = px.StrokeStart(slot.Left + dx + half, BassoonQuickplay.SlotStroke);
+            var xR = px.StrokeStart(slot.Right + dx - half, BassoonQuickplay.SlotStroke);
+            var yT = px.StrokeStart(slot.Top + half, BassoonQuickplay.SlotStroke);
+            var yB = px.StrokeStart(slot.Bottom - half, BassoonQuickplay.SlotStroke);
             var innerTop = yT + sw;
             var innerHeight = yB - innerTop;
 
@@ -53,30 +53,30 @@ internal sealed partial class QuickplayPage
     /// bars, each an unsnapped vector layer in page coordinates, moved right by
     /// <paramref name="dx"/>. The layers sit on a whole device pixel and their paths carry the rest.
     /// </summary>
-    private static Element GoToIcon(PixelSnap px, ZunePalette palette, double dx)
+    private static Element GoToIcon(PixelSnap px, BassoonPalette palette, double dx)
     {
         var hc = palette.IsHighContrast;
         var left = px.Snap(dx);
         var ox = dx - left;
-        var ring = ZuneQuickplay.GoToRing;
+        var ring = BassoonQuickplay.GoToRing;
         var ringPath = new GlyphBuilder(px, ox)
             .ArcBand(ring.CentreX, ring.CentreY, ring.Inner, ring.Outer, ring.StartDegrees, ring.EndDegrees);
         var plus = new GlyphBuilder(px, ox);
-        foreach (var (x0, y0, x1, y1) in ZuneQuickplay.GoToPlus)
+        foreach (var (x0, y0, x1, y1) in BassoonQuickplay.GoToPlus)
         {
             plus.Polygon((x0, y0), (x1, y0), (x1, y1), (x0, y1));
         }
 
         var bars = new GlyphBuilder(px, ox);
-        foreach (var (x0, y0, x1, y1) in ZuneQuickplay.GoToBars)
+        foreach (var (x0, y0, x1, y1) in BassoonQuickplay.GoToBars)
         {
             bars.Polygon((x0, y0), (x1, y0), (x1, y1), (x0, y1));
         }
 
         return Canvas(
-                IconLayer(ringPath, hc ? palette.Text : ZuneQuickplay.GoToRingColor).Canvas(left, 0).WithKey("ring"),
-                IconLayer(plus, hc ? palette.Text : ZuneQuickplay.GoToPlusColor).Canvas(left, 0).WithKey("plus"),
-                IconLayer(bars, hc ? palette.Text : ZuneQuickplay.GoToBarsColor).Canvas(left, 0).WithKey("bars"))
+                IconLayer(ringPath, hc ? palette.Text : BassoonQuickplay.GoToRingColor).Canvas(left, 0).WithKey("ring"),
+                IconLayer(plus, hc ? palette.Text : BassoonQuickplay.GoToPlusColor).Canvas(left, 0).WithKey("plus"),
+                IconLayer(bars, hc ? palette.Text : BassoonQuickplay.GoToBarsColor).Canvas(left, 0).WithKey("bars"))
             .IsHitTestVisible(false)
             .AccessibilityHidden();
     }
@@ -84,12 +84,12 @@ internal sealed partial class QuickplayPage
     /// <summary>The invisible button over the GO TO YOUR COLLECTION icon and caption, moved right by <paramref name="dx"/>.</summary>
     private static Element GoToButton(double dx, Action onClick)
     {
-        var hit = ZuneQuickplay.GoToHitBox;
+        var hit = BassoonQuickplay.GoToHitBox;
         return Canvas(Component<ChromeButton, ChromeButtonProps>(new ChromeButtonProps
         {
-            Name = ZuneQuickplay.GoToName,
+            Name = BassoonQuickplay.GoToName,
             Label = "",
-            Rest = ZuneColors.Transparent,
+            Rest = BassoonColors.Transparent,
             Width = hit.Width,
             Height = hit.Height,
             OnClick = onClick,
@@ -98,9 +98,9 @@ internal sealed partial class QuickplayPage
 
     private static Element IconLayer(GlyphBuilder path, Color color) =>
         (Path2D() with { PathDataString = path.ToString(), FillRule = FillRule.Nonzero })
-            .Fill(ZuneBrushes.Solid(color))
-            .Width(ZuneQuickplay.GoToPathWidth)
-            .Height(ZuneQuickplay.GoToPathHeight)
+            .Fill(BassoonBrushes.Solid(color))
+            .Width(BassoonQuickplay.GoToPathWidth)
+            .Height(BassoonQuickplay.GoToPathHeight)
             .IsHitTestVisible(false)
             .AccessibilityHidden();
 
@@ -112,10 +112,10 @@ internal sealed partial class QuickplayPage
     internal static Element EdgeFade(Brush brush, HorizontalAlignment edge) =>
         Rectangle()
             .Paint(brush)
-            .Width(ZuneQuickplay.EdgeFadeWidth)
+            .Width(BassoonQuickplay.EdgeFadeWidth)
             .HAlign(edge)
             .VAlign(VerticalAlignment.Stretch)
-            .Margin(0, ZuneMetrics.DragBandHeight, 0, ZuneMetrics.BarHeight)
+            .Margin(0, BassoonMetrics.DragBandHeight, 0, BassoonMetrics.BarHeight)
             .IsHitTestVisible(false)
             .AccessibilityHidden();
 

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.UI.Dispatching;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Loads the music library off the UI thread and publishes each version of it on the UI thread.

@@ -5,7 +5,7 @@ using Windows.Media.Playback;
 using Windows.Storage;
 using Windows.Storage.Streams;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The app's one music player: a queue, a <see cref="MediaPlayer"/> and the system media
@@ -372,7 +372,7 @@ internal sealed class PlaybackEngine : IDisposable
             return;
         }
 
-        if (Snapshot.PositionAt(MotionClock.Now) > ZuneMotion.PreviousRestartsAfter)
+        if (Snapshot.PositionAt(MotionClock.Now) > BassoonMotion.PreviousRestartsAfter)
         {
             Seek(TimeSpan.Zero);
         }
@@ -879,7 +879,7 @@ internal sealed class PlaybackEngine : IDisposable
         }
 
         _hintTimer.Stop();
-        _hintTimer.Interval = ZuneMotion.PlaybackHintDuration;
+        _hintTimer.Interval = BassoonMotion.PlaybackHintDuration;
         _hintTimer.Start();
     }
 

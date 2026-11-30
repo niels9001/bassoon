@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// A read-only snapshot of a music collection. It is built once, off the UI thread, and

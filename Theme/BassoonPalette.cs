@@ -1,72 +1,72 @@
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>Values the shell provides to every screen.</summary>
-internal static class ZuneContexts
+internal static class BassoonContexts
 {
     /// <summary>The palette of the current page mood, or the high-contrast palette.</summary>
-    public static readonly Context<ZunePalette> Palette = new(ZunePalette.Dark, "ZunePalette");
+    public static readonly Context<BassoonPalette> Palette = new(BassoonPalette.Dark, "BassoonPalette");
 
     /// <summary>
     /// True when animations should collapse to short fades and the backgrounds should stay
     /// still. Basic graphics, for a remote session or a GPU that is slow at effects, turns it on.
     /// </summary>
-    public static readonly Context<bool> ReducedMotion = new(false, "ZuneReducedMotion");
+    public static readonly Context<bool> ReducedMotion = new(false, "BassoonReducedMotion");
 
     /// <summary>The loaded music library. Empty until the first load finishes.</summary>
-    public static readonly Context<MusicLibrary> Library = new(MusicLibrary.Empty, "ZuneLibrary");
+    public static readonly Context<MusicLibrary> Library = new(MusicLibrary.Empty, "BassoonLibrary");
 
     /// <summary>
     /// The device-pixel grid the content renders on. Read from the content's own XAML root,
     /// which can differ from the window's DPI (see <c>--scale</c>).
     /// </summary>
-    public static readonly Context<PixelSnap> Pixels = new(PixelSnap.Unscaled, "ZunePixels");
+    public static readonly Context<PixelSnap> Pixels = new(PixelSnap.Unscaled, "BassoonPixels");
 
     /// <summary>
     /// The client area in DIPs. A store rather than a value, so a resize re-renders only the
     /// components that read it, not everything below the shell.
     /// </summary>
-    public static readonly Context<ClientArea> Client = new(ClientArea.Detached, "ZuneClient");
+    public static readonly Context<ClientArea> Client = new(ClientArea.Detached, "BassoonClient");
 
     /// <summary>
     /// The music player. A store like <see cref="Client"/>: read it with
     /// <c>UseExternalStore(engine.Subscribe, () => engine.Snapshot)</c>.
     /// </summary>
-    public static readonly Context<PlaybackEngine> Playback = new(PlaybackEngine.Detached, "ZunePlayback");
+    public static readonly Context<PlaybackEngine> Playback = new(PlaybackEngine.Detached, "BassoonPlayback");
 
     /// <summary>When the current switch to Now Playing began, so its entry plays in step.</summary>
-    public static readonly Context<NowPlayingEntry> NowPlayingEntry = new(Zune.NowPlayingEntry.Settled, "ZuneNowPlayingEntry");
+    public static readonly Context<NowPlayingEntry> NowPlayingEntry = new(Bassoon.NowPlayingEntry.Settled, "BassoonNowPlayingEntry");
 
     /// <summary>
     /// Switches to Now Playing with its entry: the page that was showing fades out over the
     /// mosaic. Use it instead of navigating there directly. The action, if any, runs just
     /// before the switch, once the outgoing page has been captured as it looked at the click.
     /// </summary>
-    public static readonly Context<Action<Action?>> OpenNowPlaying = new(static then => then?.Invoke(), "ZuneOpenNowPlaying");
+    public static readonly Context<Action<Action?>> OpenNowPlaying = new(static then => then?.Invoke(), "BassoonOpenNowPlaying");
 
     /// <summary>
     /// The last switch between Quickplay and Collection, so the page it opened plays its
     /// entrance in step with the shell. Null until the first switch.
     /// </summary>
-    public static readonly Context<PageSwitch?> PageSwitch = new(null, "ZunePageSwitch");
+    public static readonly Context<PageSwitch?> PageSwitch = new(null, "BassoonPageSwitch");
 
     /// <summary>
     /// Switches between Quickplay and Collection with the page-switch motion. Use it instead of
     /// navigating there directly.
     /// </summary>
-    public static readonly Context<Action<ZunePage>> SwitchPage = new(static _ => { }, "ZuneSwitchPage");
+    public static readonly Context<Action<BassoonPage>> SwitchPage = new(static _ => { }, "BassoonSwitchPage");
 }
 
 /// <summary>
 /// A switch between Quickplay and Collection. <see cref="Start"/> is the <see cref="MotionClock"/>
 /// reading at t0, the frame where the chrome changes mood.
 /// </summary>
-internal sealed record PageSwitch(long Start, ZunePage From, ZunePage To)
+internal sealed record PageSwitch(long Start, BassoonPage From, BassoonPage To)
 {
     /// <summary>The start if this switch opened <paramref name="page"/>, otherwise null: the settled state.</summary>
-    public long? Into(ZunePage page) => To == page ? Start : null;
+    public long? Into(BassoonPage page) => To == page ? Start : null;
 }
 
 /// <summary>
@@ -80,7 +80,7 @@ internal sealed record NowPlayingEntry(long? Start, bool Active)
 }
 
 /// <summary>Page mood. Collection pages are white; Quickplay and Now Playing are dark.</summary>
-internal enum ZuneMood
+internal enum BassoonMood
 {
     Dark,
     White,
@@ -91,9 +91,9 @@ internal enum ZuneMood
 /// passed through context and memo dependencies without forcing re-renders. White-page roles
 /// are measured; dark-page roles marked "estimate" are not yet measured.
 /// </summary>
-internal sealed record ZunePalette
+internal sealed record BassoonPalette
 {
-    public required ZuneMood Mood { get; init; }
+    public required BassoonMood Mood { get; init; }
     public required bool IsHighContrast { get; init; }
 
     // Page and text
@@ -287,130 +287,130 @@ internal sealed record ZunePalette
     /// <summary>False in high contrast: no glows, sheens or soft shadows.</summary>
     public required bool ShowGlow { get; init; }
 
-    public bool IsDark => Mood == ZuneMood.Dark;
+    public bool IsDark => Mood == BassoonMood.Dark;
 
-    public static readonly ZunePalette White = new()
+    public static readonly BassoonPalette White = new()
     {
-        Mood = ZuneMood.White,
+        Mood = BassoonMood.White,
         IsHighContrast = false,
-        Page = ZuneColors.WhitePage,
-        Text = ZuneColors.WhiteText,
-        TextSecondary = ZuneColors.WhiteTextSecondary,
-        TextDim = ZuneColors.WhiteTextDim,
-        Link = ZuneColors.Link,
-        LinkHover = ZuneColors.LinkHover,
-        SortLink = ZuneColors.SortLink,
-        SortLinkHover = ZuneColors.SortLinkHover,
-        ColumnHeader = ZuneColors.HeaderCount,
-        GroupHeader = ZuneColors.GroupHeader,
-        Row = ZuneColors.WhiteRow,
-        RowSelectedText = ZuneColors.Black,
-        TrackNumber = ZuneColors.TrackNumber,
-        AlbumTitle = ZuneColors.AlbumTitle,
-        SubLine = ZuneColors.AlbumSubLine,
-        AlbumCaptionHover = ZuneColors.Black,
-        ToastPrimary = ZuneColors.ToastPrimary,
-        ToastSecondary = ZuneColors.ToastSecondary,
-        VolumeLabel = ZuneColors.VolumeLabel,
-        EmptyHeadline = ZuneColors.Black,
-        EmptyLink = ZuneColors.EmptyLink,
-        DeviceHint = ZuneColors.DeviceHint,
-        PivotActive = ZuneColors.PivotActive,
-        PivotInactive = ZuneColors.PivotInactive,
-        PivotInactiveHover = ZuneColors.PivotInactiveHover,
-        SecondLevelSelected = ZuneColors.SecondLevelSelected,
-        SecondLevelUnselected = ZuneColors.SecondLevelUnselected,
-        SecondLevelHover = ZuneColors.SecondLevelHover,
-        ViewPivotSelected = ZuneColors.ViewPivotSelected,
-        ViewPivotUnselected = ZuneColors.ViewPivotUnselected,
-        ViewPivotHover = ZuneColors.ViewPivotHover,
-        Accent = ZuneColors.Accent,
-        OnAccent = ZuneColors.White,
-        PlayingRow = ZuneColors.PlayingRow,
-        PlayingGlyph = ZuneColors.PlayingGlyph,
-        BackRing = ZuneColors.BackRing,
-        BackArrow = ZuneColors.BackArrow,
-        BackHover = ZuneColors.BackHover,
-        BackDisabledRing = ZuneColors.BackDisabledRing,
-        BackDisabledArrow = ZuneColors.BackDisabledArrow,
-        CaptionGlyph = ZuneColors.WhiteCaptionGlyph,
-        CaptionHover = ZuneColors.CaptionHover,
-        CaptionGlyphDim = ZuneColors.WithOpacity(ZuneColors.WhiteCaptionGlyph, ZuneColors.CaptionDimOpacity),
-        CaptionHoverDim = ZuneColors.WithOpacity(ZuneColors.CaptionHover, ZuneColors.CaptionDimOpacity),
-        LinkSeparator = ZuneColors.LinkSeparator,
-        Edges = ZuneEdges.White,
-        Grip = ZuneColors.Grip,
-        SearchBorder = ZuneColors.SearchBorder,
-        SearchFill = ZuneColors.WhitePage,
-        SearchPlaceholder = ZuneColors.SearchPlaceholder,
-        SearchGlyph = ZuneColors.SearchGlyph,
-        PaneDivider = ZuneColors.PaneDivider,
-        PaneEdge = ZuneColors.PaneEdge,
-        ScrollThumb = ZuneColors.ScrollThumbWhite,
-        ScrollArrow = ZuneColors.ScrollArrow,
-        HeaderGlyph = ZuneColors.Black,
-        RowHover = ZuneColors.RowHover,
-        RowSelected = ZuneColors.RowSelected,
-        RowHeart = ZuneColors.RowHeart,
-        HeaderCell = ZuneColors.HeaderCell,
-        HeaderCellHover = ZuneColors.HeaderCellHover,
-        HeaderCellSeparator = ZuneColors.HeaderCellSeparator,
-        TableSeparator = ZuneColors.SongsSeparator,
-        SortArrow = ZuneColors.SongsSortArrow,
-        ButtonBorder = ZuneColors.ChooseColumnsBorder,
-        ButtonText = ZuneColors.WhiteRow,
-        TileHoverBorder = ZuneColors.TileHoverBorder,
-        TileSelectedHoverBorder = ZuneColors.TileSelectedHoverBorder,
-        TileSelectionFrame = ZuneColors.TileSelectionFrame,
-        TileNoArt = ZuneColors.TileNoArt,
-        GroupedRow = ZuneColors.GroupedRow,
-        BarTitle = ZuneColors.WhiteBarTitle,
-        BarElapsed = ZuneColors.BarElapsed,
-        BarRemaining = ZuneColors.BarRemaining,
-        BarHeart = ZuneColors.BarHeart,
-        ProgressTrack = ZuneColors.ProgressTrack,
-        ProgressFill = ZuneColors.ProgressFill,
-        ProgressPlayhead = ZuneColors.ProgressPlayhead,
-        ThumbFrameTop = ZuneColors.ThumbFrameTop,
-        ThumbFrameTopEnd = ZuneColors.ThumbFrameTopEnd,
-        ThumbFrameBottom = ZuneColors.ThumbFrameBottom,
-        ThumbFrameBottomEnd = ZuneColors.ThumbFrameBottomEnd,
-        ThumbFrameLeft = ZuneColors.ThumbFrameLeft,
-        ThumbFrameRight = ZuneColors.ThumbFrameRight,
-        ThumbFrameFill = ZuneColors.ThumbFrameFill,
-        ThumbShadow = ZuneColors.ThumbShadow,
-        TransportRing = ZuneColors.TransportRing,
-        TransportGlyph = ZuneColors.TransportGlyph,
-        TransportHoverRing = ZuneColors.TransportHoverRing,
-        TransportHoverGlyph = ZuneColors.TransportGlyph,
-        TransportPressed = ZuneColors.TransportPressed,
-        TransportDisabled = ZuneColors.TransportDisabled,
-        CornerEqualizer = ZuneColors.CornerEqualizer,
-        Toggle = ZuneColors.Toggle,
-        ToggleHover = ZuneColors.ToggleHover,
-        DropTarget = ZuneColors.DropTarget,
-        DropTargetHover = ZuneColors.DropTargetHover,
-        DiscOuter = ZuneColors.DiscOuter,
-        DiscMiddle = ZuneColors.DiscMiddle,
-        DiscInner = ZuneColors.DiscInner,
-        PlaylistStroke = ZuneColors.PlaylistStroke,
-        PlaylistLines = ZuneColors.PlaylistLines,
-        BottomGlow = ZuneColors.BottomGlow,
-        TooltipBorder = ZuneColors.TooltipBorder,
-        TooltipFill = ZuneColors.TooltipFill,
-        TooltipText = ZuneColors.TooltipText,
-        TooltipGlow = ZuneColors.TooltipGlow,
-        Rule = ZuneColors.Rule,
-        Hover = ZuneColors.WhiteText,
-        Pressed = ZuneColors.Accent,
-        FocusRing = ZuneColors.WhiteText,
-        MenuBackground = ZuneColors.Dialog,
-        MenuText = ZuneColors.WhiteText,
-        MenuHover = ZuneColors.MenuHover,
-        MenuHoverText = ZuneColors.WhiteText,
-        MenuTextDisabled = ZuneColors.MenuTextDisabled,
-        MenuBorder = ZuneColors.MenuBorder,
-        MenuRule = ZuneColors.Rule,
+        Page = BassoonColors.WhitePage,
+        Text = BassoonColors.WhiteText,
+        TextSecondary = BassoonColors.WhiteTextSecondary,
+        TextDim = BassoonColors.WhiteTextDim,
+        Link = BassoonColors.Link,
+        LinkHover = BassoonColors.LinkHover,
+        SortLink = BassoonColors.SortLink,
+        SortLinkHover = BassoonColors.SortLinkHover,
+        ColumnHeader = BassoonColors.HeaderCount,
+        GroupHeader = BassoonColors.GroupHeader,
+        Row = BassoonColors.WhiteRow,
+        RowSelectedText = BassoonColors.Black,
+        TrackNumber = BassoonColors.TrackNumber,
+        AlbumTitle = BassoonColors.AlbumTitle,
+        SubLine = BassoonColors.AlbumSubLine,
+        AlbumCaptionHover = BassoonColors.Black,
+        ToastPrimary = BassoonColors.ToastPrimary,
+        ToastSecondary = BassoonColors.ToastSecondary,
+        VolumeLabel = BassoonColors.VolumeLabel,
+        EmptyHeadline = BassoonColors.Black,
+        EmptyLink = BassoonColors.EmptyLink,
+        DeviceHint = BassoonColors.DeviceHint,
+        PivotActive = BassoonColors.PivotActive,
+        PivotInactive = BassoonColors.PivotInactive,
+        PivotInactiveHover = BassoonColors.PivotInactiveHover,
+        SecondLevelSelected = BassoonColors.SecondLevelSelected,
+        SecondLevelUnselected = BassoonColors.SecondLevelUnselected,
+        SecondLevelHover = BassoonColors.SecondLevelHover,
+        ViewPivotSelected = BassoonColors.ViewPivotSelected,
+        ViewPivotUnselected = BassoonColors.ViewPivotUnselected,
+        ViewPivotHover = BassoonColors.ViewPivotHover,
+        Accent = BassoonColors.Accent,
+        OnAccent = BassoonColors.White,
+        PlayingRow = BassoonColors.PlayingRow,
+        PlayingGlyph = BassoonColors.PlayingGlyph,
+        BackRing = BassoonColors.BackRing,
+        BackArrow = BassoonColors.BackArrow,
+        BackHover = BassoonColors.BackHover,
+        BackDisabledRing = BassoonColors.BackDisabledRing,
+        BackDisabledArrow = BassoonColors.BackDisabledArrow,
+        CaptionGlyph = BassoonColors.WhiteCaptionGlyph,
+        CaptionHover = BassoonColors.CaptionHover,
+        CaptionGlyphDim = BassoonColors.WithOpacity(BassoonColors.WhiteCaptionGlyph, BassoonColors.CaptionDimOpacity),
+        CaptionHoverDim = BassoonColors.WithOpacity(BassoonColors.CaptionHover, BassoonColors.CaptionDimOpacity),
+        LinkSeparator = BassoonColors.LinkSeparator,
+        Edges = BassoonEdges.White,
+        Grip = BassoonColors.Grip,
+        SearchBorder = BassoonColors.SearchBorder,
+        SearchFill = BassoonColors.WhitePage,
+        SearchPlaceholder = BassoonColors.SearchPlaceholder,
+        SearchGlyph = BassoonColors.SearchGlyph,
+        PaneDivider = BassoonColors.PaneDivider,
+        PaneEdge = BassoonColors.PaneEdge,
+        ScrollThumb = BassoonColors.ScrollThumbWhite,
+        ScrollArrow = BassoonColors.ScrollArrow,
+        HeaderGlyph = BassoonColors.Black,
+        RowHover = BassoonColors.RowHover,
+        RowSelected = BassoonColors.RowSelected,
+        RowHeart = BassoonColors.RowHeart,
+        HeaderCell = BassoonColors.HeaderCell,
+        HeaderCellHover = BassoonColors.HeaderCellHover,
+        HeaderCellSeparator = BassoonColors.HeaderCellSeparator,
+        TableSeparator = BassoonColors.SongsSeparator,
+        SortArrow = BassoonColors.SongsSortArrow,
+        ButtonBorder = BassoonColors.ChooseColumnsBorder,
+        ButtonText = BassoonColors.WhiteRow,
+        TileHoverBorder = BassoonColors.TileHoverBorder,
+        TileSelectedHoverBorder = BassoonColors.TileSelectedHoverBorder,
+        TileSelectionFrame = BassoonColors.TileSelectionFrame,
+        TileNoArt = BassoonColors.TileNoArt,
+        GroupedRow = BassoonColors.GroupedRow,
+        BarTitle = BassoonColors.WhiteBarTitle,
+        BarElapsed = BassoonColors.BarElapsed,
+        BarRemaining = BassoonColors.BarRemaining,
+        BarHeart = BassoonColors.BarHeart,
+        ProgressTrack = BassoonColors.ProgressTrack,
+        ProgressFill = BassoonColors.ProgressFill,
+        ProgressPlayhead = BassoonColors.ProgressPlayhead,
+        ThumbFrameTop = BassoonColors.ThumbFrameTop,
+        ThumbFrameTopEnd = BassoonColors.ThumbFrameTopEnd,
+        ThumbFrameBottom = BassoonColors.ThumbFrameBottom,
+        ThumbFrameBottomEnd = BassoonColors.ThumbFrameBottomEnd,
+        ThumbFrameLeft = BassoonColors.ThumbFrameLeft,
+        ThumbFrameRight = BassoonColors.ThumbFrameRight,
+        ThumbFrameFill = BassoonColors.ThumbFrameFill,
+        ThumbShadow = BassoonColors.ThumbShadow,
+        TransportRing = BassoonColors.TransportRing,
+        TransportGlyph = BassoonColors.TransportGlyph,
+        TransportHoverRing = BassoonColors.TransportHoverRing,
+        TransportHoverGlyph = BassoonColors.TransportGlyph,
+        TransportPressed = BassoonColors.TransportPressed,
+        TransportDisabled = BassoonColors.TransportDisabled,
+        CornerEqualizer = BassoonColors.CornerEqualizer,
+        Toggle = BassoonColors.Toggle,
+        ToggleHover = BassoonColors.ToggleHover,
+        DropTarget = BassoonColors.DropTarget,
+        DropTargetHover = BassoonColors.DropTargetHover,
+        DiscOuter = BassoonColors.DiscOuter,
+        DiscMiddle = BassoonColors.DiscMiddle,
+        DiscInner = BassoonColors.DiscInner,
+        PlaylistStroke = BassoonColors.PlaylistStroke,
+        PlaylistLines = BassoonColors.PlaylistLines,
+        BottomGlow = BassoonColors.BottomGlow,
+        TooltipBorder = BassoonColors.TooltipBorder,
+        TooltipFill = BassoonColors.TooltipFill,
+        TooltipText = BassoonColors.TooltipText,
+        TooltipGlow = BassoonColors.TooltipGlow,
+        Rule = BassoonColors.Rule,
+        Hover = BassoonColors.WhiteText,
+        Pressed = BassoonColors.Accent,
+        FocusRing = BassoonColors.WhiteText,
+        MenuBackground = BassoonColors.Dialog,
+        MenuText = BassoonColors.WhiteText,
+        MenuHover = BassoonColors.MenuHover,
+        MenuHoverText = BassoonColors.WhiteText,
+        MenuTextDisabled = BassoonColors.MenuTextDisabled,
+        MenuBorder = BassoonColors.MenuBorder,
+        MenuRule = BassoonColors.Rule,
         ShowGlow = true,
     };
 
@@ -418,108 +418,108 @@ internal sealed record ZunePalette
     /// Dark pages. Hover states here are estimates that mirror the white page: hovered
     /// unselected text moves toward the page colour, other hovers brighten.
     /// </summary>
-    public static readonly ZunePalette Dark = White with
+    public static readonly BassoonPalette Dark = White with
     {
-        Mood = ZuneMood.Dark,
-        Page = ZuneColors.DarkBase,
-        Text = ZuneColors.DarkText,
-        TextSecondary = ZuneColors.DarkTextSecondary,
-        TextDim = ZuneColors.DarkTextDim,
-        Link = ZuneColors.DarkLink,
-        LinkHover = ZuneColors.DarkLinkHover,
-        SortLink = ZuneColors.DarkTextSecondary,
-        SortLinkHover = ZuneColors.DarkTextDim,
-        ColumnHeader = ZuneColors.DarkText,
-        GroupHeader = ZuneColors.DarkText,
-        Row = ZuneColors.DarkTextSecondary,
-        RowSelectedText = ZuneColors.DarkText,
-        TrackNumber = ZuneColors.DarkTextSecondary,
-        AlbumTitle = ZuneColors.DarkText,
-        SubLine = ZuneColors.DarkTextSecondary,
-        AlbumCaptionHover = ZuneColors.DarkText,
-        ToastPrimary = ZuneColors.DarkText,
-        ToastSecondary = ZuneColors.DarkTextSecondary,
-        VolumeLabel = ZuneColors.DarkVolumeLabel,
-        EmptyHeadline = ZuneColors.DarkText,
-        EmptyLink = ZuneColors.DarkTextSecondary,
-        DeviceHint = ZuneColors.DarkTextSecondary,
-        PivotActive = ZuneColors.DarkText,
-        PivotInactive = ZuneColors.DarkTextDim,
-        PivotInactiveHover = ZuneColors.DarkTextSecondary,
-        SecondLevelSelected = ZuneColors.DarkText,
-        SecondLevelUnselected = ZuneColors.DarkTextSecondary,
-        SecondLevelHover = ZuneColors.DarkTextDim,
-        ViewPivotSelected = ZuneColors.DarkText,
-        ViewPivotUnselected = ZuneColors.DarkTextSecondary,
-        ViewPivotHover = ZuneColors.DarkTextDim,
-        BackRing = ZuneColors.DarkBackRing,
-        BackArrow = ZuneColors.DarkBackArrow,
-        BackHover = ZuneColors.White,
-        BackDisabledRing = ZuneColors.DarkBackDisabledRing,
-        BackDisabledArrow = ZuneColors.DarkBackDisabledArrow,
-        PlayingGlyph = ZuneColors.DarkEqualizer,
-        CornerEqualizer = ZuneColors.DarkEqualizer,
-        CaptionGlyph = ZuneColors.DarkCaptionGlyph,
-        CaptionHover = ZuneColors.White,
-        CaptionGlyphDim = ZuneColors.DarkCaptionGlyphDim,
-        CaptionHoverDim = ZuneColors.DarkCaptionGlyph,
-        LinkSeparator = ZuneColors.LinkSeparator,
-        Edges = ZuneEdges.Dark,
-        Grip = ZuneColors.Grip,
-        SearchBorder = ZuneColors.DarkTextDim,
-        SearchFill = ZuneColors.DarkBase,
-        SearchPlaceholder = ZuneColors.DarkTextSecondary,
-        SearchGlyph = ZuneColors.DarkTextDim,
-        PaneDivider = ZuneColors.DarkRule,
-        PaneEdge = ZuneColors.DarkRule,
-        ScrollThumb = ZuneColors.ScrollThumbDark,
-        ScrollArrow = ZuneColors.DarkTextSecondary,
-        HeaderGlyph = ZuneColors.DarkText,
-        RowHover = ZuneColors.WithAlpha(ZuneColors.White, 20),
-        RowSelected = ZuneColors.WithAlpha(ZuneColors.White, 38),
-        RowHeart = ZuneColors.DarkTextSecondary,
-        HeaderCell = ZuneColors.WithAlpha(ZuneColors.White, 10),
-        HeaderCellHover = ZuneColors.WithAlpha(ZuneColors.White, 20),
-        HeaderCellSeparator = ZuneColors.DarkRule,
-        TileSelectionFrame = ZuneColors.DarkSelectionFrame,
-        TileNoArt = ZuneColors.DarkTileNoArt,
-        GroupedRow = ZuneColors.DarkTextSecondary,
+        Mood = BassoonMood.Dark,
+        Page = BassoonColors.DarkBase,
+        Text = BassoonColors.DarkText,
+        TextSecondary = BassoonColors.DarkTextSecondary,
+        TextDim = BassoonColors.DarkTextDim,
+        Link = BassoonColors.DarkLink,
+        LinkHover = BassoonColors.DarkLinkHover,
+        SortLink = BassoonColors.DarkTextSecondary,
+        SortLinkHover = BassoonColors.DarkTextDim,
+        ColumnHeader = BassoonColors.DarkText,
+        GroupHeader = BassoonColors.DarkText,
+        Row = BassoonColors.DarkTextSecondary,
+        RowSelectedText = BassoonColors.DarkText,
+        TrackNumber = BassoonColors.DarkTextSecondary,
+        AlbumTitle = BassoonColors.DarkText,
+        SubLine = BassoonColors.DarkTextSecondary,
+        AlbumCaptionHover = BassoonColors.DarkText,
+        ToastPrimary = BassoonColors.DarkText,
+        ToastSecondary = BassoonColors.DarkTextSecondary,
+        VolumeLabel = BassoonColors.DarkVolumeLabel,
+        EmptyHeadline = BassoonColors.DarkText,
+        EmptyLink = BassoonColors.DarkTextSecondary,
+        DeviceHint = BassoonColors.DarkTextSecondary,
+        PivotActive = BassoonColors.DarkText,
+        PivotInactive = BassoonColors.DarkTextDim,
+        PivotInactiveHover = BassoonColors.DarkTextSecondary,
+        SecondLevelSelected = BassoonColors.DarkText,
+        SecondLevelUnselected = BassoonColors.DarkTextSecondary,
+        SecondLevelHover = BassoonColors.DarkTextDim,
+        ViewPivotSelected = BassoonColors.DarkText,
+        ViewPivotUnselected = BassoonColors.DarkTextSecondary,
+        ViewPivotHover = BassoonColors.DarkTextDim,
+        BackRing = BassoonColors.DarkBackRing,
+        BackArrow = BassoonColors.DarkBackArrow,
+        BackHover = BassoonColors.White,
+        BackDisabledRing = BassoonColors.DarkBackDisabledRing,
+        BackDisabledArrow = BassoonColors.DarkBackDisabledArrow,
+        PlayingGlyph = BassoonColors.DarkEqualizer,
+        CornerEqualizer = BassoonColors.DarkEqualizer,
+        CaptionGlyph = BassoonColors.DarkCaptionGlyph,
+        CaptionHover = BassoonColors.White,
+        CaptionGlyphDim = BassoonColors.DarkCaptionGlyphDim,
+        CaptionHoverDim = BassoonColors.DarkCaptionGlyph,
+        LinkSeparator = BassoonColors.LinkSeparator,
+        Edges = BassoonEdges.Dark,
+        Grip = BassoonColors.Grip,
+        SearchBorder = BassoonColors.DarkTextDim,
+        SearchFill = BassoonColors.DarkBase,
+        SearchPlaceholder = BassoonColors.DarkTextSecondary,
+        SearchGlyph = BassoonColors.DarkTextDim,
+        PaneDivider = BassoonColors.DarkRule,
+        PaneEdge = BassoonColors.DarkRule,
+        ScrollThumb = BassoonColors.ScrollThumbDark,
+        ScrollArrow = BassoonColors.DarkTextSecondary,
+        HeaderGlyph = BassoonColors.DarkText,
+        RowHover = BassoonColors.WithAlpha(BassoonColors.White, 20),
+        RowSelected = BassoonColors.WithAlpha(BassoonColors.White, 38),
+        RowHeart = BassoonColors.DarkTextSecondary,
+        HeaderCell = BassoonColors.WithAlpha(BassoonColors.White, 10),
+        HeaderCellHover = BassoonColors.WithAlpha(BassoonColors.White, 20),
+        HeaderCellSeparator = BassoonColors.DarkRule,
+        TileSelectionFrame = BassoonColors.DarkSelectionFrame,
+        TileNoArt = BassoonColors.DarkTileNoArt,
+        GroupedRow = BassoonColors.DarkTextSecondary,
         // The dark bar is measured idle only. While playing, the elapsed side of the progress bar
         // is white with a near-black mark at the playhead, and the enabled, hover and pressed
         // transport colours mirror the white page.
-        BarTitle = ZuneColors.DarkBarTitle,
-        BarElapsed = ZuneColors.DarkText,
-        BarRemaining = ZuneColors.DarkTextSecondary,
-        BarHeart = ZuneColors.DarkTextDim,
-        ProgressTrack = ZuneColors.DarkSeekRemaining,
-        ProgressFill = ZuneColors.DarkSeekElapsed,
-        ProgressPlayhead = ZuneColors.PlayheadSeparator,
-        TransportRing = ZuneColors.DarkTextSecondary,
-        TransportGlyph = ZuneColors.DarkText,
-        TransportHoverRing = ZuneColors.DarkText,
-        TransportHoverGlyph = ZuneColors.DarkText,
-        TransportPressed = ZuneColors.DarkTextDim,
-        TransportDisabled = ZuneColors.DarkTransportDisabled,
-        Toggle = ZuneColors.DarkToggle,
-        ToggleHover = ZuneColors.White,
-        DropTarget = ZuneColors.DarkDevice,
-        DropTargetHover = ZuneColors.White,
-        DiscOuter = ZuneColors.DarkDiscOuter,
-        DiscMiddle = ZuneColors.DarkDiscInner,
-        DiscInner = ZuneColors.DarkDiscInner,
-        PlaylistStroke = ZuneColors.DarkPlaylistOutline,
-        PlaylistLines = ZuneColors.DarkPlaylistLines,
-        Rule = ZuneColors.DarkRule,
-        Hover = ZuneColors.DarkText,
-        FocusRing = ZuneColors.DarkText,
+        BarTitle = BassoonColors.DarkBarTitle,
+        BarElapsed = BassoonColors.DarkText,
+        BarRemaining = BassoonColors.DarkTextSecondary,
+        BarHeart = BassoonColors.DarkTextDim,
+        ProgressTrack = BassoonColors.DarkSeekRemaining,
+        ProgressFill = BassoonColors.DarkSeekElapsed,
+        ProgressPlayhead = BassoonColors.PlayheadSeparator,
+        TransportRing = BassoonColors.DarkTextSecondary,
+        TransportGlyph = BassoonColors.DarkText,
+        TransportHoverRing = BassoonColors.DarkText,
+        TransportHoverGlyph = BassoonColors.DarkText,
+        TransportPressed = BassoonColors.DarkTextDim,
+        TransportDisabled = BassoonColors.DarkTransportDisabled,
+        Toggle = BassoonColors.DarkToggle,
+        ToggleHover = BassoonColors.White,
+        DropTarget = BassoonColors.DarkDevice,
+        DropTargetHover = BassoonColors.White,
+        DiscOuter = BassoonColors.DarkDiscOuter,
+        DiscMiddle = BassoonColors.DarkDiscInner,
+        DiscInner = BassoonColors.DarkDiscInner,
+        PlaylistStroke = BassoonColors.DarkPlaylistOutline,
+        PlaylistLines = BassoonColors.DarkPlaylistLines,
+        Rule = BassoonColors.DarkRule,
+        Hover = BassoonColors.DarkText,
+        FocusRing = BassoonColors.DarkText,
     };
 
-    public static ZunePalette For(ZuneMood mood, bool highContrast)
-        => highContrast ? HighContrast(mood) : mood == ZuneMood.Dark ? Dark : White;
+    public static BassoonPalette For(BassoonMood mood, bool highContrast)
+        => highContrast ? HighContrast(mood) : mood == BassoonMood.Dark ? Dark : White;
 
     [ThreadStatic] private static UISettings? t_settings;
-    [ThreadStatic] private static ZunePalette? t_hcDark;
-    [ThreadStatic] private static ZunePalette? t_hcWhite;
+    [ThreadStatic] private static BassoonPalette? t_hcDark;
+    [ThreadStatic] private static BassoonPalette? t_hcWhite;
     [ThreadStatic] private static (Color, Color, Color, Color, Color, Color) t_hcSource;
 
     /// <summary>
@@ -528,7 +528,7 @@ internal sealed record ZunePalette
     /// edges use the window text colour, unselected states the grey text colour, and hover,
     /// selection and the accent the highlight colour.
     /// </summary>
-    public static ZunePalette HighContrast(ZuneMood mood)
+    public static BassoonPalette HighContrast(BassoonMood mood)
     {
         var settings = t_settings ??= new UISettings();
         var window = settings.UIElementColor(UIElementType.Window);
@@ -542,9 +542,9 @@ internal sealed record ZunePalette
         if (t_hcDark is null || t_hcSource != source)
         {
             t_hcSource = source;
-            t_hcDark = new ZunePalette
+            t_hcDark = new BassoonPalette
             {
-                Mood = ZuneMood.Dark,
+                Mood = BassoonMood.Dark,
                 IsHighContrast = true,
                 Page = window,
                 Text = windowText,
@@ -591,7 +591,7 @@ internal sealed record ZunePalette
                 CaptionGlyphDim = windowText,
                 CaptionHoverDim = highlight,
                 LinkSeparator = windowText,
-                Edges = ZuneEdges.HighContrast(windowText),
+                Edges = BassoonEdges.HighContrast(windowText),
                 Grip = windowText,
                 SearchBorder = windowText,
                 SearchFill = window,
@@ -631,7 +631,7 @@ internal sealed record ZunePalette
                 ThumbFrameLeft = windowText,
                 ThumbFrameRight = windowText,
                 ThumbFrameFill = window,
-                ThumbShadow = ZuneColors.Transparent,
+                ThumbShadow = BassoonColors.Transparent,
                 TransportRing = windowText,
                 TransportGlyph = windowText,
                 TransportHoverRing = highlight,
@@ -648,11 +648,11 @@ internal sealed record ZunePalette
                 DiscInner = windowText,
                 PlaylistStroke = windowText,
                 PlaylistLines = windowText,
-                BottomGlow = ZuneColors.Transparent,
+                BottomGlow = BassoonColors.Transparent,
                 TooltipBorder = windowText,
                 TooltipFill = window,
                 TooltipText = windowText,
-                TooltipGlow = ZuneColors.Transparent,
+                TooltipGlow = BassoonColors.Transparent,
                 Rule = windowText,
                 Hover = highlight,
                 Pressed = highlight,
@@ -666,9 +666,9 @@ internal sealed record ZunePalette
                 MenuRule = windowText,
                 ShowGlow = false,
             };
-            t_hcWhite = t_hcDark with { Mood = ZuneMood.White };
+            t_hcWhite = t_hcDark with { Mood = BassoonMood.White };
         }
 
-        return mood == ZuneMood.Dark ? t_hcDark : t_hcWhite!;
+        return mood == BassoonMood.Dark ? t_hcDark : t_hcWhite!;
     }
 }

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Downloads the Zune sample's demo audio and checks every file against a pinned SHA256.
+Downloads Bassoon's demo audio and checks every file against a pinned SHA256.
 
 .DESCRIPTION
 The demo library in Assets/DemoLibrary/manifest.json is fictional: the artist, album and track
@@ -16,7 +16,7 @@ tags and folder art: <Artist>\<Album>\<nn> <Title>.mp3 with a folder.jpg per alb
 embedded in each file. Only this mode needs ffmpeg.
 
 .PARAMETER Destination
-Folder the app reads demo audio from. Default: %LOCALAPPDATA%\ReactorZune\DemoAudio.
+Folder the app reads demo audio from. Default: %LOCALAPPDATA%\Bassoon\DemoAudio.
 
 .PARAMETER TagInto
 Optional folder that receives a tagged copy of the library.
@@ -31,11 +31,11 @@ Download every file again, even when a matching copy is already present.
 pwsh scripts/fetch-demo-audio.ps1
 
 .EXAMPLE
-pwsh scripts/fetch-demo-audio.ps1 -TagInto "$HOME\Music\Zune demo library"
+pwsh scripts/fetch-demo-audio.ps1 -TagInto "$HOME\Music\Bassoon demo library"
 #>
 [CmdletBinding()]
 param(
-    [string] $Destination = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'ReactorZune\DemoAudio'),
+    [string] $Destination = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Bassoon\DemoAudio'),
     [string] $TagInto,
     [string] $Ffmpeg = 'ffmpeg',
     [switch] $Force

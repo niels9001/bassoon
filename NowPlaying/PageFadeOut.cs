@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using static Microsoft.UI.Reactor.Factories;
 using Color = Windows.UI.Color;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>One flattened picture in a <see cref="PageFadeOut"/>, fading on its own curve.</summary>
 /// <param name="Picture">The picture, the size of the window.</param>
@@ -80,7 +80,7 @@ internal sealed class PageFadeOut : Component<PageFadeOutProps>
         var layers = UseMemo(
             () => p.Layers.Select(layer => new ImageBrush { ImageSource = layer.Picture, Stretch = Stretch.Fill }).ToArray(),
             p.Layers);
-        var page = p.Page is { } colour ? Rectangle().Paint(ZuneBrushes.Solid(colour)).WithKey("page") : null;
+        var page = p.Page is { } colour ? Rectangle().Paint(BassoonBrushes.Solid(colour)).WithKey("page") : null;
         if (layers.Length == 0)
         {
             return Grid([GridSize.Star()], [GridSize.Star()],
@@ -174,7 +174,7 @@ internal sealed class PageFadeOut : Component<PageFadeOutProps>
     /// Scales every pixel of a premultiplied BGRA picture of the window by the share of the
     /// content that Quickplay's edge overlays leave there (<see cref="QuickplayPage.EdgeFade"/>):
     /// none at the window's side edges, rising in a straight line to all of it
-    /// <see cref="ZuneQuickplay.EdgeFadeWidth"/> DIPs in, on the rows between the drag band and
+    /// <see cref="BassoonQuickplay.EdgeFadeWidth"/> DIPs in, on the rows between the drag band and
     /// the bar. Layout rounding puts the overlays on whole device pixels, so the ramp and the
     /// rows are rounded the same way. The picture then fades towards whatever is under it, where
     /// the overlays fade towards one colour.
@@ -182,10 +182,10 @@ internal sealed class PageFadeOut : Component<PageFadeOutProps>
     internal static void FadeEdges(byte[] pixels, int width, int height, double scale)
     {
         ArgumentNullException.ThrowIfNull(pixels);
-        var ramp = Math.Floor((ZuneQuickplay.EdgeFadeWidth * scale) + 0.5);
+        var ramp = Math.Floor((BassoonQuickplay.EdgeFadeWidth * scale) + 0.5);
         var columns = (int)Math.Min(ramp, width / 2);
-        var top = Math.Max(0, (int)Math.Floor((ZuneMetrics.DragBandHeight * scale) + 0.5));
-        var bottom = Math.Min(height, (int)Math.Floor(height - (ZuneMetrics.BarHeight * scale) + 0.5));
+        var top = Math.Max(0, (int)Math.Floor((BassoonMetrics.DragBandHeight * scale) + 0.5));
+        var bottom = Math.Min(height, (int)Math.Floor(height - (BassoonMetrics.BarHeight * scale) + 0.5));
         for (var c = 0; c < columns; c++)
         {
             var share = (c + 0.5) / ramp;

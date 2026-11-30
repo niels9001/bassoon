@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>One layer of a glyph as closed polygons, and the share of full ink it is drawn with.</summary>
 internal sealed record GlowShape(IReadOnlyList<List<(double X, double Y)>> Figures, double Ink);
@@ -15,9 +15,9 @@ internal readonly record struct GlowSpec(Color Color, double Sigma, double Opaci
 
 /// <summary>
 /// A glyph that casts part of a glow, drawn <paramref name="X"/>, <paramref name="Y"/> DIPs inside
-/// its element as <see cref="ZuneGlyphs.Draw"/> draws it, at a strength from 0 to 1.
+/// its element as <see cref="BassoonGlyphs.Draw"/> draws it, at a strength from 0 to 1.
 /// </summary>
-internal readonly record struct GlowSource(ZuneGlyph Glyph, double X, double Y, double Strength);
+internal readonly record struct GlowSource(BassoonGlyph Glyph, double X, double Y, double Strength);
 
 /// <summary>Figures that cast a glow together, at one strength.</summary>
 internal sealed record GlowPart(IReadOnlyList<List<(double X, double Y)>> Figures, double Strength);
@@ -66,7 +66,7 @@ internal static class GlyphGlow
         key.Append(CultureInfo.InvariantCulture, $"@x{px.Scale}");
         foreach (var source in sources)
         {
-            foreach (var shape in ZuneGlyphs.GlowFigures(source.Glyph, px, source.X, source.Y))
+            foreach (var shape in BassoonGlyphs.GlowFigures(source.Glyph, px, source.X, source.Y))
             {
                 parts.Add(new GlowPart(shape.Figures, source.Strength * shape.Ink));
             }
@@ -85,9 +85,9 @@ internal static class GlyphGlow
     public static GlyphGlowDef ClosePress(GlowSpec spec, double centreX, double centreY)
     {
         var bar = RoundedBar(
-            ZuneGlows.ClosePressLength / 2,
-            ZuneGlows.ClosePressThickness / 2,
-            ZuneGlows.ClosePressRadius);
+            BassoonGlows.ClosePressLength / 2,
+            BassoonGlows.ClosePressThickness / 2,
+            BassoonGlows.ClosePressRadius);
         List<List<(double X, double Y)>> figures =
         [
             Rotate(bar, Math.PI / 4, centreX, centreY),

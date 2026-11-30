@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Counts background work that changes what the window shows, such as image decodes and

@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Draws the Now Playing mosaic into device-pixel buffers. A <see cref="Scene"/> places the
@@ -127,7 +127,7 @@ internal static class MosaicRenderer
         }
 
         // A tile just outside the window still reaches in with its backing.
-        var reach = ZuneNowPlaying.TileBacking * scale;
+        var reach = BassoonNowPlaying.TileBacking * scale;
         var placed = new List<(int Index, MosaicTile Tile, double X0, double Y0, double Edge, int Size)>();
         for (var index = 0; index < tiles.Count; index++)
         {
@@ -137,9 +137,9 @@ internal static class MosaicRenderer
                 continue;
             }
 
-            var edge = ZuneNowPlaying.TileSize(tile.Span) * scale;
-            var x0 = ZuneNowPlaying.ColumnLeft(tile.Column) * scale;
-            var y0 = ZuneNowPlaying.RowTop(tile.Row) * scale;
+            var edge = BassoonNowPlaying.TileSize(tile.Span) * scale;
+            var x0 = BassoonNowPlaying.ColumnLeft(tile.Column) * scale;
+            var y0 = BassoonNowPlaying.RowTop(tile.Row) * scale;
             if (x0 + edge + reach <= 0 || y0 + edge + reach <= 0 || x0 - reach >= pixelWidth || y0 - reach >= pixelHeight)
             {
                 continue;
@@ -232,9 +232,9 @@ internal static class MosaicRenderer
         /// <summary>The share of each pixel the dark page shows through.</summary>
         public float[] Page { get; } = new float[pixelWidth];
 
-        public float[] White { get; } = new float[ZuneNowPlaying.WashColumns * 3];
+        public float[] White { get; } = new float[BassoonNowPlaying.WashColumns * 3];
 
-        public float[] Black { get; } = new float[ZuneNowPlaying.WashColumns * 3];
+        public float[] Black { get; } = new float[BassoonNowPlaying.WashColumns * 3];
     }
 
     private static void ColourRow(int py, Scene scene, Frame frame, Scratch scratch, byte[] pixels)
@@ -297,7 +297,7 @@ internal static class MosaicRenderer
         }
 
         // Where no backing covers it, the plate shows at its opacity and the page under the rest.
-        var plate = (float)ZuneNowPlaying.PlateGrey;
+        var plate = (float)BassoonNowPlaying.PlateGrey;
         var plateOpacity = frame.Plate;
         var page = scratch.Page;
         for (var px = 0; px < pixelWidth; px++)
@@ -321,7 +321,7 @@ internal static class MosaicRenderer
         }
 
         // The wash's tint doesn't reach the page.
-        var pageColour = ZuneColors.DarkBase;
+        var pageColour = BassoonColors.DarkBase;
         var row = py * pixelWidth * 4;
         for (var px = 0; px < pixelWidth; px++)
         {
@@ -389,10 +389,10 @@ internal static class MosaicRenderer
 
         // The plate lets the wash through like a tile; the page under the rest of an uncovered
         // pixel is premultiplied colour, which the wash doesn't reach.
-        var k = (float)ZuneNowPlaying.WashFloor;
-        var plate = k + (1 - k) * (float)ZuneNowPlaying.PlateGrey;
+        var k = (float)BassoonNowPlaying.WashFloor;
+        var plate = k + (1 - k) * (float)BassoonNowPlaying.PlateGrey;
         var plateOpacity = frame.Plate;
-        var pageColour = ZuneColors.DarkBase;
+        var pageColour = BassoonColors.DarkBase;
         var row = py * pixelWidth * 4;
         for (var px = 0; px < pixelWidth; px++)
         {
@@ -427,7 +427,7 @@ internal static class MosaicRenderer
             return;
         }
 
-        var half = s * (tile.Half + ZuneNowPlaying.TileBacking * scale);
+        var half = s * (tile.Half + BassoonNowPlaying.TileBacking * scale);
         var yCover = Overlap(py, tile.CentreY - half, tile.CentreY + half);
         if (yCover <= 0)
         {
@@ -485,9 +485,9 @@ internal static class MosaicRenderer
         var grey = new float[bgra.Length / 4];
         for (var i = 0; i < grey.Length; i++)
         {
-            grey[i] = (float)((ZuneNowPlaying.GreyWeightBlue * bgra[i * 4]
-                + ZuneNowPlaying.GreyWeightGreen * bgra[i * 4 + 1]
-                + ZuneNowPlaying.GreyWeightRed * bgra[i * 4 + 2]) / 255.0);
+            grey[i] = (float)((BassoonNowPlaying.GreyWeightBlue * bgra[i * 4]
+                + BassoonNowPlaying.GreyWeightGreen * bgra[i * 4 + 1]
+                + BassoonNowPlaying.GreyWeightRed * bgra[i * 4 + 2]) / 255.0);
         }
 
         return grey;
@@ -506,10 +506,10 @@ internal static class MosaicRenderer
         public Wash(double width, double height, double scale, int pixelWidth)
         {
             _scale = scale;
-            _white = Unpack(ZuneNowPlaying.WashWhite);
-            _black = Unpack(ZuneNowPlaying.WashBlack);
-            _rows = ZuneNowPlaying.WashNodes(height, ZuneNowPlaying.WashRows - 1);
-            var columns = ZuneNowPlaying.WashNodes(width, ZuneNowPlaying.WashColumns - 1);
+            _white = Unpack(BassoonNowPlaying.WashWhite);
+            _black = Unpack(BassoonNowPlaying.WashBlack);
+            _rows = BassoonNowPlaying.WashNodes(height, BassoonNowPlaying.WashRows - 1);
+            var columns = BassoonNowPlaying.WashNodes(width, BassoonNowPlaying.WashColumns - 1);
             ColumnIndex = new int[pixelWidth];
             ColumnFraction = new float[pixelWidth];
             for (var px = 0; px < pixelWidth; px++)
@@ -526,7 +526,7 @@ internal static class MosaicRenderer
         public void Row(int py, float[] white, float[] black)
         {
             var (j, f) = Locate(_rows, (py + 0.5) / _scale - 0.5);
-            var stride = ZuneNowPlaying.WashColumns * 3;
+            var stride = BassoonNowPlaying.WashColumns * 3;
             for (var k = 0; k < stride; k++)
             {
                 white[k] = _white[j * stride + k] + (_white[(j + 1) * stride + k] - _white[j * stride + k]) * f;

@@ -4,7 +4,7 @@ using Windows.Graphics.Imaging;
 using Windows.Storage;
 using Windows.Storage.Streams;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Decodes images off the UI thread at the exact device-pixel size they are drawn at, so the

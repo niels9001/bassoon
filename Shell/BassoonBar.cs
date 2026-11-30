@@ -4,13 +4,13 @@ using Windows.Foundation;
 using Windows.UI;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What the transport bar needs from the shell.</summary>
-internal sealed record ZuneBarProps
+internal sealed record BassoonBarProps
 {
-    public required ZunePage Page { get; init; }
-    public required ZuneMood Mood { get; init; }
+    public required BassoonPage Page { get; init; }
+    public required BassoonMood Mood { get; init; }
 
     /// <summary>Opens Now Playing. The bar's thumbnail calls it.</summary>
     public Action? OnNowPlaying { get; init; }
@@ -38,17 +38,17 @@ internal sealed record ZuneBarProps
 /// The bottom bar: drop targets on the left, the playing song's thumbnail, title, times and
 /// progress in the middle, and repeat, shuffle, the transport and the volume on the right.
 /// </summary>
-internal sealed partial class ZuneBar : Component<ZuneBarProps>
+internal sealed partial class BassoonBar : Component<BassoonBarProps>
 {
     public override Element Render()
     {
         var p = Props;
-        var px = UseContext(ZuneContexts.Pixels);
-        var pagePalette = UseContext(ZuneContexts.Palette);
-        var client = UseContext(ZuneContexts.Client);
-        var engine = UseContext(ZuneContexts.Playback);
-        var library = UseContext(ZuneContexts.Library);
-        var tips = UseContext(ZuneTooltipService.Context);
+        var px = UseContext(BassoonContexts.Pixels);
+        var pagePalette = UseContext(BassoonContexts.Palette);
+        var client = UseContext(BassoonContexts.Client);
+        var engine = UseContext(BassoonContexts.Playback);
+        var library = UseContext(BassoonContexts.Library);
+        var tips = UseContext(BassoonTooltipService.Context);
         var hold = UseContext(ChromeHold.Context);
         var window = UseWindow();
         var restorePresenter = UseRef<AppWindowPresenter?>(null);
@@ -59,9 +59,9 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
         var (progressHover, setProgressHover) = UseState(false);
         var forced = p.ForcedTooltip?.ToLowerInvariant();
         var np = p.NowPlaying;
-        var playLift = p.Mood == ZuneMood.Dark || np ? ZuneMetrics.DarkPlayLift : 0;
+        var playLift = p.Mood == BassoonMood.Dark || np ? BassoonMetrics.DarkPlayLift : 0;
         var palette = np ? OverPicture(pagePalette) : pagePalette;
-        Color? glyphPage = np ? ZuneColors.Transparent : null;
+        Color? glyphPage = np ? BassoonColors.Transparent : null;
 
         UseEffect(() =>
         {
@@ -104,13 +104,13 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
         var cx = w / 2;
         var track = snap.Track;
         var showTrack = track is not null && snap.Hint == PlaybackHint.None;
-        var centreY = h - ZuneMetrics.TransportCentreFromBottom;
+        var centreY = h - BassoonMetrics.TransportCentreFromBottom;
         var (toast1, toast2) = Toast(snap, p.Page, library.Tracks.Count);
-        var toastPen = cx + ZuneMetrics.ToastPenFromCentre;
-        var deviceTop = h - ZuneMetrics.DeviceTopFromBottom;
-        var discLeft = ZuneMetrics.DiscCentreX - (ZuneMetrics.DiscBox / 2);
-        var discTop = h - ZuneMetrics.DiscCentreFromBottom - (ZuneMetrics.DiscBox / 2);
-        var playlistTop = h - ZuneMetrics.PlaylistTopFromBottom;
+        var toastPen = cx + BassoonMetrics.ToastPenFromCentre;
+        var deviceTop = h - BassoonMetrics.DeviceTopFromBottom;
+        var discLeft = BassoonMetrics.DiscCentreX - (BassoonMetrics.DiscBox / 2);
+        var discTop = h - BassoonMetrics.DiscCentreFromBottom - (BassoonMetrics.DiscBox / 2);
+        var playlistTop = h - BassoonMetrics.PlaylistTopFromBottom;
 
         // A zone that unmounts under the pointer hears no exit, so its hover is dropped here.
         var progressZone = np && showTrack;
@@ -130,35 +130,35 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
         Element?[] dropTargets = np
             ? []
             : [
-                ZuneGlyphs.At(ZuneGlyph.Device, px, ZuneMetrics.DeviceLeft, deviceTop,
+                BassoonGlyphs.At(BassoonGlyph.Device, px, BassoonMetrics.DeviceLeft, deviceTop,
                     deviceHover ? palette.DropTargetHover : palette.DropTarget).WithKey("device"),
-                Rectangle().Paint(ZuneBrushes.Solid(Microsoft.UI.Colors.Transparent))
-                    .Width(ZuneMetrics.DeviceWidth).Height(ZuneMetrics.DeviceHeight)
-                    .Canvas(ZuneMetrics.DeviceLeft, deviceTop)
+                Rectangle().Paint(BassoonBrushes.Solid(Microsoft.UI.Colors.Transparent))
+                    .Width(BassoonMetrics.DeviceWidth).Height(BassoonMetrics.DeviceHeight)
+                    .Canvas(BassoonMetrics.DeviceLeft, deviceTop)
                     .OnPointerEntered((_, _) => setDeviceHover(true))
                     .OnPointerExited((_, _) => setDeviceHover(false))
                     .AutomationName("Device").WithKey("device-hit"),
                 deviceHover
-                    ? Label("No device connected", ZuneType.DeviceHint, palette.DeviceHint, ZuneMetrics.DeviceHintPen,
-                        h - ZuneMetrics.DeviceHintBaselineFromBottom, px).WithKey("device-hint")
+                    ? Label("No device connected", BassoonType.DeviceHint, palette.DeviceHint, BassoonMetrics.DeviceHintPen,
+                        h - BassoonMetrics.DeviceHintBaselineFromBottom, px).WithKey("device-hint")
                     : null,
-                ZuneGlyphs.At(ZuneGlyph.DiscOuter, px, discLeft, discTop, palette.DiscOuter).WithKey("disc-outer"),
-                ZuneGlyphs.At(ZuneGlyph.DiscMiddle, px, discLeft, discTop, palette.DiscMiddle).WithKey("disc-middle"),
-                ZuneGlyphs.At(ZuneGlyph.DiscInner, px, discLeft, discTop, palette.DiscInner).WithKey("disc-inner"),
-                ZuneGlyphs.At(ZuneGlyph.PlaylistOutline, px, ZuneMetrics.PlaylistLeft, playlistTop, palette.PlaylistStroke)
+                BassoonGlyphs.At(BassoonGlyph.DiscOuter, px, discLeft, discTop, palette.DiscOuter).WithKey("disc-outer"),
+                BassoonGlyphs.At(BassoonGlyph.DiscMiddle, px, discLeft, discTop, palette.DiscMiddle).WithKey("disc-middle"),
+                BassoonGlyphs.At(BassoonGlyph.DiscInner, px, discLeft, discTop, palette.DiscInner).WithKey("disc-inner"),
+                BassoonGlyphs.At(BassoonGlyph.PlaylistOutline, px, BassoonMetrics.PlaylistLeft, playlistTop, palette.PlaylistStroke)
                     .WithKey("playlist-outline"),
-                ZuneGlyphs.At(ZuneGlyph.PlaylistFold, px, ZuneMetrics.PlaylistLeft, playlistTop, palette.PlaylistStroke)
+                BassoonGlyphs.At(BassoonGlyph.PlaylistFold, px, BassoonMetrics.PlaylistLeft, playlistTop, palette.PlaylistStroke)
                     .WithKey("playlist-fold"),
-                ZuneGlyphs.At(ZuneGlyph.PlaylistLines, px, ZuneMetrics.PlaylistLeft, playlistTop, palette.PlaylistLines)
+                BassoonGlyphs.At(BassoonGlyph.PlaylistLines, px, BassoonMetrics.PlaylistLeft, playlistTop, palette.PlaylistLines)
                     .WithKey("playlist-lines"),
                 toast1 is null
                     ? null
-                    : Label(toast1, ZuneType.Toast, palette.ToastPrimary, toastPen,
-                        h - ZuneMetrics.ToastLine1BaselineFromBottom, px).WithKey("toast-1"),
+                    : Label(toast1, BassoonType.Toast, palette.ToastPrimary, toastPen,
+                        h - BassoonMetrics.ToastLine1BaselineFromBottom, px).WithKey("toast-1"),
                 toast2 is null
                     ? null
-                    : Label(toast2, ZuneType.Toast, palette.ToastSecondary, toastPen,
-                        h - ZuneMetrics.ToastLine2BaselineFromBottom, px).WithKey("toast-2"),
+                    : Label(toast2, BassoonType.Toast, palette.ToastSecondary, toastPen,
+                        h - BassoonMetrics.ToastLine2BaselineFromBottom, px).WithKey("toast-2"),
             ];
 
         Element?[] song = !showTrack
@@ -169,14 +169,14 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
                     : Component<BarThumbnail, BarThumbnailProps>(new BarThumbnailProps
                         {
                             CoverPath = track!.Album.CoverPath,
-                            Left = cx + ZuneMetrics.ThumbFrameLeft,
-                            Top = h - ZuneMetrics.ThumbFrameTopFromBottom,
+                            Left = cx + BassoonMetrics.ThumbFrameLeft,
+                            Top = h - BassoonMetrics.ThumbFrameTopFromBottom,
                             OnClick = p.OnNowPlaying,
                         }).WithKey("thumb"),
                 np
                     ? null
-                    : ZuneGlyphs.At(ZuneGlyph.BarHeart, px, cx + ZuneMetrics.BarHeartLeft,
-                        h - ZuneMetrics.BarHeartTopFromBottom, palette.BarHeart).WithKey("heart"),
+                    : BassoonGlyphs.At(BassoonGlyph.BarHeart, px, cx + BassoonMetrics.BarHeartLeft,
+                        h - BassoonMetrics.BarHeartTopFromBottom, palette.BarHeart).WithKey("heart"),
                 Component<BarClock, BarClockProps>(new BarClockProps
                     {
                         CentreX = cx,
@@ -191,26 +191,26 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
         Element?[] volume = np && (volumeHover || forced == "volume")
             ? VolumeSlider(snap.Volume, w, h, px)
             : [
-                Label($"VOLUME {snap.Volume}", ZuneType.VolumeLabel, palette.VolumeLabel,
-                    w - ZuneMetrics.VolumeLabelPenFromRight, h - ZuneMetrics.VolumeLabelBaselineFromBottom, px)
+                Label($"VOLUME {snap.Volume}", BassoonType.VolumeLabel, palette.VolumeLabel,
+                    w - BassoonMetrics.VolumeLabelPenFromRight, h - BassoonMetrics.VolumeLabelBaselineFromBottom, px)
                     .HoldsChrome(hold)
                     .WithKey("volume"),
             ];
 
         Element?[] controls =
         [
-            Toggle("Repeat", ZuneGlyph.Repeat, w - ZuneMetrics.RepeatBoxFromRight, h - ZuneMetrics.RepeatBoxFromBottom,
+            Toggle("Repeat", BassoonGlyph.Repeat, w - BassoonMetrics.RepeatBoxFromRight, h - BassoonMetrics.RepeatBoxFromBottom,
                 snap.Repeat, () => engine.ToggleRepeat(), forced == "repeat", palette, px, glyphPage),
-            Toggle("Shuffle", ZuneGlyph.Shuffle, w - ZuneMetrics.ShuffleBoxFromRight, h - ZuneMetrics.ShuffleBoxFromBottom,
+            Toggle("Shuffle", BassoonGlyph.Shuffle, w - BassoonMetrics.ShuffleBoxFromRight, h - BassoonMetrics.ShuffleBoxFromBottom,
                 snap.Shuffle, () => engine.ToggleShuffle(), forced == "shuffle", palette, px, glyphPage),
-            Transport("previous", "Previous", ZuneGlyph.Previous, ZuneGlyph.SkipRing,
-                w - ZuneMetrics.PreviousCentreFromRight, centreY, ZuneMetrics.SkipSize, ZuneMetrics.SkipHitSize,
+            Transport("previous", "Previous", BassoonGlyph.Previous, BassoonGlyph.SkipRing,
+                w - BassoonMetrics.PreviousCentreFromRight, centreY, BassoonMetrics.SkipSize, BassoonMetrics.SkipHitSize,
                 snap.CanPrevious, () => engine.Previous(), forced == "previous", palette, px, glyphPage),
-            Transport("play", snap.IsActive ? "Pause" : "Play", snap.IsActive ? ZuneGlyph.Pause : ZuneGlyph.Play,
-                ZuneGlyph.PlayRing, w - ZuneMetrics.PlayCentreFromRight, centreY - playLift, ZuneMetrics.PlaySize,
-                ZuneMetrics.PlayHitSize, snap.CanPlay, () => engine.Toggle(), forced == "play", palette, px, glyphPage),
-            Transport("next", "Next", ZuneGlyph.Next, ZuneGlyph.SkipRing,
-                w - ZuneMetrics.NextCentreFromRight, centreY, ZuneMetrics.SkipSize, ZuneMetrics.SkipHitSize,
+            Transport("play", snap.IsActive ? "Pause" : "Play", snap.IsActive ? BassoonGlyph.Pause : BassoonGlyph.Play,
+                BassoonGlyph.PlayRing, w - BassoonMetrics.PlayCentreFromRight, centreY - playLift, BassoonMetrics.PlaySize,
+                BassoonMetrics.PlayHitSize, snap.CanPlay, () => engine.Toggle(), forced == "play", palette, px, glyphPage),
+            Transport("next", "Next", BassoonGlyph.Next, BassoonGlyph.SkipRing,
+                w - BassoonMetrics.NextCentreFromRight, centreY, BassoonMetrics.SkipSize, BassoonMetrics.SkipHitSize,
                 snap.CanNext, () => engine.Next(), forced == "next", palette, px, glyphPage),
             .. volume,
         ];
@@ -218,24 +218,24 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
         Element?[] pictureButtons = !np
             ? []
             : [
-                PictureButton("queue", "Queue", p.QueueOpen ? "Hide list" : "Show list", ZuneGlyph.QueueToggle,
-                    w - ZuneNowPlaying.QueueToggleFromRight, h - ZuneNowPlaying.QueueToggleTopFromBottom,
+                PictureButton("queue", "Queue", p.QueueOpen ? "Hide list" : "Show list", BassoonGlyph.QueueToggle,
+                    w - BassoonNowPlaying.QueueToggleFromRight, h - BassoonNowPlaying.QueueToggleTopFromBottom,
                     p.QueueOpen
-                        ? PictureStates(palette, ZuneNowPlaying.QueueToggle, ZuneNowPlaying.QueueToggleHover,
-                            ZuneNowPlaying.QueueTogglePressed, on: true)
-                        : PictureStates(palette, ZuneNowPlaying.QueueToggleOff, ZuneNowPlaying.BarButtonHover,
-                            ZuneNowPlaying.QueueToggleOffPressed),
+                        ? PictureStates(palette, BassoonNowPlaying.QueueToggle, BassoonNowPlaying.QueueToggleHover,
+                            BassoonNowPlaying.QueueTogglePressed, on: true)
+                        : PictureStates(palette, BassoonNowPlaying.QueueToggleOff, BassoonNowPlaying.BarButtonHover,
+                            BassoonNowPlaying.QueueToggleOffPressed),
                     p.OnToggleQueue, forced == "queue", px, p.QueueOpen ? "On" : "Off"),
-                PictureButton("full-screen", "Full screen", "View full screen", ZuneGlyph.FullScreen,
-                    w - ZuneNowPlaying.FullScreenFromRight, h - ZuneNowPlaying.FullScreenTopFromBottom,
-                    PictureStates(palette, ZuneNowPlaying.FullScreen, ZuneNowPlaying.BarButtonHover,
-                        ZuneNowPlaying.FullScreenPressed),
+                PictureButton("full-screen", "Full screen", "View full screen", BassoonGlyph.FullScreen,
+                    w - BassoonNowPlaying.FullScreenFromRight, h - BassoonNowPlaying.FullScreenTopFromBottom,
+                    PictureStates(palette, BassoonNowPlaying.FullScreen, BassoonNowPlaying.BarButtonHover,
+                        BassoonNowPlaying.FullScreenPressed),
                     ToggleFullScreen, forced == "full-screen", px, glow: PictureGlow.HoverOnly),
-                PictureButton("close", "Leave Now Playing", "Leave Now Playing", ZuneGlyph.NowPlayingClose,
-                    w - ZuneNowPlaying.CloseCentreFromRight - (ZuneNowPlaying.CloseBox / 2),
-                    h - ZuneNowPlaying.CloseCentreFromBottom - (ZuneNowPlaying.CloseBox / 2),
-                    PictureStates(palette, ZuneNowPlaying.Close, ZuneNowPlaying.BarButtonHover,
-                        ZuneNowPlaying.BarButtonHover),
+                PictureButton("close", "Leave Now Playing", "Leave Now Playing", BassoonGlyph.NowPlayingClose,
+                    w - BassoonNowPlaying.CloseCentreFromRight - (BassoonNowPlaying.CloseBox / 2),
+                    h - BassoonNowPlaying.CloseCentreFromBottom - (BassoonNowPlaying.CloseBox / 2),
+                    PictureStates(palette, BassoonNowPlaying.Close, BassoonNowPlaying.BarButtonHover,
+                        BassoonNowPlaying.BarButtonHover),
                     p.OnClose, forced == "close", px, glow: PictureGlow.Close),
             ];
 
@@ -244,11 +244,11 @@ internal sealed partial class ZuneBar : Component<ZuneBarProps>
             ? []
             : [
                 progressZone
-                    ? HoverZone("progress-hit", cx + ZuneNowPlaying.ProgressHitLeft, h - ZuneNowPlaying.ProgressHitTopFromBottom,
-                        ZuneNowPlaying.ProgressHitWidth, ZuneNowPlaying.ProgressHitHeight, setProgressHover, hold)
+                    ? HoverZone("progress-hit", cx + BassoonNowPlaying.ProgressHitLeft, h - BassoonNowPlaying.ProgressHitTopFromBottom,
+                        BassoonNowPlaying.ProgressHitWidth, BassoonNowPlaying.ProgressHitHeight, setProgressHover, hold)
                     : null,
-                HoverZone("volume-hit", w - ZuneNowPlaying.VolumeHitLeftFromRight, h - ZuneNowPlaying.VolumeHitTopFromBottom,
-                    ZuneNowPlaying.VolumeHitWidth, ZuneNowPlaying.VolumeHitHeight, setVolumeHover, hold),
+                HoverZone("volume-hit", w - BassoonNowPlaying.VolumeHitLeftFromRight, h - BassoonNowPlaying.VolumeHitTopFromBottom,
+                    BassoonNowPlaying.VolumeHitWidth, BassoonNowPlaying.VolumeHitHeight, setVolumeHover, hold),
             ];
 
         return Canvas([.. dropTargets, .. song, .. controls, .. pictureButtons, .. hoverZones]);

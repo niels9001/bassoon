@@ -6,7 +6,7 @@ using Windows.Foundation;
 using Windows.System;
 using static Microsoft.UI.Reactor.Factories;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>What an album tile's second caption line shows.</summary>
 internal enum TileSecondLine
@@ -83,9 +83,9 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
     public override Element Render()
     {
         var p = Props;
-        var palette = UseContext(ZuneContexts.Palette);
-        var px = UseContext(ZuneContexts.Pixels);
-        var entering = UseContext(ZuneContexts.PageSwitch)?.Into(ZunePage.Collection);
+        var palette = UseContext(BassoonContexts.Palette);
+        var px = UseContext(BassoonContexts.Pixels);
+        var entering = UseContext(BassoonContexts.PageSwitch)?.Into(BassoonPage.Collection);
         var (hover, setHover) = UseState<string?>(null);
         var (pressed, setPressed) = UseState<string?>(null);
         var (focusRing, setFocusRing) = UseState(false);
@@ -94,16 +94,16 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
         var albums = p.Albums;
         var count = albums.Count;
         var g = p.Geometry;
-        var clipTop = ZuneMetrics.TileTop0 - ZuneMetrics.TileClipAbove;
-        var clipBottom = p.Height - ZuneMetrics.AlbumsClipBottomFromBottom;
-        if (count == 0 || clipBottom <= ZuneMetrics.TileTop0)
+        var clipTop = BassoonMetrics.TileTop0 - BassoonMetrics.TileClipAbove;
+        var clipBottom = p.Height - BassoonMetrics.AlbumsClipBottomFromBottom;
+        if (count == 0 || clipBottom <= BassoonMetrics.TileTop0)
         {
             return Canvas();
         }
 
         var columns = Columns(p.Left0, p.PaneRight, g);
         var rows = (count + columns - 1) / columns;
-        var fullRows = Math.Max(1, (int)Math.Floor((clipBottom - ZuneMetrics.TileTop0 - g.HitHeight) / g.PitchY) + 1);
+        var fullRows = Math.Max(1, (int)Math.Floor((clipBottom - BassoonMetrics.TileTop0 - g.HitHeight) / g.PitchY) + 1);
         var max = Math.Max(0, rows - fullRows);
         var offset = Math.Clamp(p.Offset, 0, max);
         var current = -1;
@@ -118,7 +118,7 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
 
         double TileLeft(int index) => p.Left0 + (index % columns * g.PitchX);
 
-        double TileTop(int index, int atOffset) => ZuneMetrics.TileTop0 + (((index / columns) - atOffset) * g.PitchY);
+        double TileTop(int index, int atOffset) => BassoonMetrics.TileTop0 + (((index / columns) - atOffset) * g.PitchY);
 
         var tiles = new List<Element?>(Math.Min(count, (fullRows + 1) * columns));
         for (var i = offset * columns; i < count; i++)
@@ -149,8 +149,8 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
         }
 
         var gridRight = p.Left0 + ((columns - 1) * g.PitchX) + g.Size;
-        var clipLeft = p.Left0 - ZuneMetrics.TileClipAbove;
-        var clipRight = gridRight + ZuneMetrics.TileClipAbove;
+        var clipLeft = p.Left0 - BassoonMetrics.TileClipAbove;
+        var clipRight = gridRight + BassoonMetrics.TileClipAbove;
         var children = new List<Element?>(4)
         {
             Canvas([.. tiles])
@@ -162,15 +162,15 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
         if (focusRing)
         {
             var ringIndex = current >= offset * columns && TileTop(Math.Max(current, 0), offset) < clipBottom ? current : offset * columns;
-            var outset = ZuneMetrics.TileFocusOutset;
+            var outset = BassoonMetrics.TileFocusOutset;
             var x0 = px.Snap(TileLeft(ringIndex) - outset);
             var x1 = px.Snap(TileLeft(ringIndex) + g.Size + outset);
             var y0 = px.Snap(TileTop(ringIndex, offset) - outset);
             var y1 = px.Snap(Math.Min(TileTop(ringIndex, offset) + g.HitHeight, clipBottom));
-            var thickness = px.Stroke(palette.IsHighContrast ? ZuneMetrics.FocusRingHighContrast : ZuneMetrics.FocusRing);
+            var thickness = px.Stroke(palette.IsHighContrast ? BassoonMetrics.FocusRingHighContrast : BassoonMetrics.FocusRing);
             children.Add(Border(null)
                 .BorderThickness(thickness)
-                .BorderBrush(ZuneBrushes.Solid(palette.FocusRing))
+                .BorderBrush(BassoonBrushes.Solid(palette.FocusRing))
                 .Width(x1 - x0)
                 .Height(y1 - y0)
                 .Canvas(x0, y0)
@@ -181,16 +181,16 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
 
         int? HitAt(Point point, int atOffset)
         {
-            if (point.Y >= clipBottom || point.Y < ZuneMetrics.TileTop0 || point.X < p.Left0)
+            if (point.Y >= clipBottom || point.Y < BassoonMetrics.TileTop0 || point.X < p.Left0)
             {
                 return null;
             }
 
             var column = (int)Math.Floor((point.X - p.Left0) / g.PitchX);
-            var row = (int)Math.Floor((point.Y - ZuneMetrics.TileTop0) / g.PitchY);
+            var row = (int)Math.Floor((point.Y - BassoonMetrics.TileTop0) / g.PitchY);
             if (column >= columns
                 || point.X - p.Left0 - (column * g.PitchX) >= g.Size
-                || point.Y - ZuneMetrics.TileTop0 - (row * g.PitchY) >= g.HitHeight)
+                || point.Y - BassoonMetrics.TileTop0 - (row * g.PitchY) >= g.HitHeight)
             {
                 return null;
             }
@@ -201,9 +201,9 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
 
         bool OnPlay(Point point, int index)
         {
-            var dx = point.X - (TileLeft(index) + g.PlayLeft + ZuneMetrics.TilePlayCentreX);
-            var dy = point.Y - (TileTop(index, offset) + g.PlayTop + ZuneMetrics.TilePlayCentreY);
-            return (dx * dx) + (dy * dy) <= ZuneMetrics.TilePlayRadius * ZuneMetrics.TilePlayRadius;
+            var dx = point.X - (TileLeft(index) + g.PlayLeft + BassoonMetrics.TilePlayCentreX);
+            var dy = point.Y - (TileTop(index, offset) + g.PlayTop + BassoonMetrics.TilePlayCentreY);
+            return (dx * dx) + (dy * dy) <= BassoonMetrics.TilePlayRadius * BassoonMetrics.TilePlayRadius;
         }
 
         void Hover(string? id)
@@ -250,14 +250,14 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
         }
 
         var hitLeft = px.Snap(p.Left0);
-        var hitTop = px.Snap(ZuneMetrics.TileTop0);
+        var hitTop = px.Snap(BassoonMetrics.TileTop0);
         var hit = Border(null)
             .Set(b =>
             {
                 b.FocusVisualPrimaryThickness = default;
                 b.FocusVisualSecondaryThickness = default;
             })
-            .Bg(ZuneColors.Transparent)
+            .Bg(BassoonColors.Transparent)
             .Width(px.Snap(gridRight) - hitLeft)
             .Height(Math.Max(0, px.Snap(clipBottom) - hitTop))
             .Canvas(hitLeft, hitTop)
@@ -349,7 +349,7 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
                 live.Wheel += e.GetCurrentPoint((UIElement)sender).Properties.MouseWheelDelta;
                 var notches = live.Wheel / WheelNotch;
                 live.Wheel -= notches * WheelNotch;
-                var next = Math.Clamp(offset - (notches * ZuneMetrics.TileRowsPerNotch), 0, max);
+                var next = Math.Clamp(offset - (notches * BassoonMetrics.TileRowsPerNotch), 0, max);
                 if (next == offset)
                 {
                     return;
@@ -371,7 +371,7 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
                     {
                         // Under the selected tile, or at the grid's edge when it is scrolled away.
                         e.Handled = true;
-                        var below = Math.Clamp(TileTop(current, offset) + g.HitHeight, ZuneMetrics.TileTop0, clipBottom);
+                        var below = Math.Clamp(TileTop(current, offset) + g.HitHeight, BassoonMetrics.TileTop0, clipBottom);
                         context(albums[current], new ContextAnchor(new Point(TileLeft(current), below), true, (UIElement)sender));
                     }
 
@@ -435,7 +435,7 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
             Offset = offset,
             Visible = fullRows,
             Total = Math.Max(rows, fullRows),
-            LengthVisible = ZuneMetrics.AlbumsVisibleHeight + (p.Height - ZuneMetrics.ReferenceHeight),
+            LengthVisible = BassoonMetrics.AlbumsVisibleHeight + (p.Height - BassoonMetrics.ReferenceHeight),
             LengthContent = g.ContentHeight(rows),
             OnScroll = ScrollTo,
         }).WithKey("scroll"));
@@ -446,7 +446,7 @@ internal sealed class AlbumGrid : Component<AlbumGridProps>
     /// <summary>How many tile columns fit between <paramref name="left0"/> and the pane's scrollbar.</summary>
     public static int Columns(double left0, double paneRight, TileGeometry geometry)
     {
-        var room = ZuneMetrics.ScrollbarLeft(paneRight) - left0 - geometry.Size;
+        var room = BassoonMetrics.ScrollbarLeft(paneRight) - left0 - geometry.Size;
         return Math.Max(1, (int)Math.Floor(room / geometry.PitchX) + 1);
     }
 

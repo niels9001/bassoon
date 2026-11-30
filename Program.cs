@@ -1,4 +1,4 @@
-using Zune;
+using Bassoon;
 
 // The minimum is in the monitor's DIPs. Under --scale the content uses the override's DIPs
 // instead, so a 100 % capture on a 150 % display would be clamped to 1.5x the minimum. A
@@ -9,11 +9,11 @@ ReactorApp.Run(_ =>
 {
     ReactorApp.OpenWindow(new WindowSpec
     {
-        Title = "Zune",
+        Title = "Bassoon",
         Width = FidelityOptions.Current.ClientWidth,
         Height = FidelityOptions.Current.ClientHeight,
-        MinWidth = scaled ? null : ZuneMetrics.MinWindowWidth,
-        MinHeight = scaled ? null : ZuneMetrics.MinWindowHeight,
+        MinWidth = scaled ? null : BassoonMetrics.MinWindowWidth,
+        MinHeight = scaled ? null : BassoonMetrics.MinWindowHeight,
         StartPosition = WindowStartPosition.CenterOnPrimary,
         CornerStyle = WindowCornerStyle.Square,
         ExtendsContentIntoTitleBar = true,

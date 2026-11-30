@@ -1,4 +1,4 @@
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// Area coverage of closed polygons on the device grid, for the bitmaps the sample renders on

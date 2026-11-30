@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.UI;
 
-namespace Zune;
+namespace Bassoon;
 
 internal sealed partial class BottomGlow
 {
@@ -42,10 +42,10 @@ internal sealed partial class BottomGlow
             Width = columns / scale;
             Height = rows / scale;
 
-            const int bars = ZuneMetrics.GlowBars;
+            const int bars = BassoonMetrics.GlowBars;
             var axis = Axis(width);
-            var bar = width / ZuneMetrics.GlowWidthInBars;
-            var blur = width * ZuneMetrics.GlowBlurXShare;
+            var bar = width / BassoonMetrics.GlowWidthInBars;
+            var blur = width * BassoonMetrics.GlowBlurXShare;
             _across = new double[columns * bars];
             for (var col = 0; col < columns; col++)
             {
@@ -88,9 +88,9 @@ internal sealed partial class BottomGlow
             }
 
             var axis = Axis(width);
-            var reach = (ZuneMetrics.GlowBars * width / ZuneMetrics.GlowWidthInBars) + (4 * width * ZuneMetrics.GlowBlurXShare);
+            var reach = (BassoonMetrics.GlowBars * width / BassoonMetrics.GlowWidthInBars) + (4 * width * BassoonMetrics.GlowBlurXShare);
             var left = Math.Max(0, (int)Math.Floor((axis - reach) * scale));
-            var top = Math.Max(0, (int)Math.Floor((height - ZuneMetrics.GlowRegionHeight) * scale));
+            var top = Math.Max(0, (int)Math.Floor((height - BassoonMetrics.GlowRegionHeight) * scale));
             var right = Math.Min((int)Math.Ceiling((axis + reach) * scale), (int)Math.Floor((width * scale) + 1e-6));
             var bottom = (int)Math.Ceiling((height * scale) - 1e-6);
             return right > left && bottom > top
@@ -101,17 +101,17 @@ internal sealed partial class BottomGlow
         /// <summary>Redraws the bitmap for bar heights in DIP above the window's bottom edge.</summary>
         public void Draw(double[] heights)
         {
-            const int bars = ZuneMetrics.GlowBars;
+            const int bars = BassoonMetrics.GlowBars;
             Span<double> up = stackalloc double[bars];
             var stride = _columns * 4;
-            var strength = ZuneMetrics.GlowOpacity * _colour.A / 255.0;
+            var strength = BassoonMetrics.GlowOpacity * _colour.A / 255.0;
             for (var row = 0; row < _rows; row++)
             {
                 var line = _pixels.AsSpan(row * stride, stride);
                 var any = false;
                 for (var j = 0; j < bars; j++)
                 {
-                    var share = Shadows.Phi((heights[j] - _rise[row]) / ZuneMetrics.GlowBlurY);
+                    var share = Shadows.Phi((heights[j] - _rise[row]) / BassoonMetrics.GlowBlurY);
                     up[j] = share > 1e-6 ? share : 0;
                     any |= share > 1e-6;
                 }
@@ -146,7 +146,7 @@ internal sealed partial class BottomGlow
             _bitmap.Invalidate();
         }
 
-        private static double Axis(double width) => (width / 2) + ZuneMetrics.GlowAxisOffset;
+        private static double Axis(double width) => (width / 2) + BassoonMetrics.GlowAxisOffset;
 
         private static double Across(double from, double to, double x, double blur) =>
             Shadows.Phi((to - x) / blur) - Shadows.Phi((from - x) / blur);

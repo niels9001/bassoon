@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// The bottom glow's levels for one song: the seven bar heights for every block of audio, in DIP
@@ -20,13 +20,13 @@ internal sealed class GlowLevels
     /// <summary>How long one block of audio lasts, in seconds.</summary>
     public double BlockSeconds { get; }
 
-    public int Blocks => _heights.Length / ZuneMetrics.GlowBars;
+    public int Blocks => _heights.Length / BassoonMetrics.GlowBars;
 
     /// <summary>The height of <paramref name="bar"/> after <paramref name="block"/>. Outside the song the bars rest on the floor.</summary>
     public double Height(long block, int bar) =>
         block < 0 || block >= Blocks
-            ? ZuneMetrics.GlowFloorHeight
-            : _heights[(int)((block * ZuneMetrics.GlowBars) + bar)];
+            ? BassoonMetrics.GlowFloorHeight
+            : _heights[(int)((block * BassoonMetrics.GlowBars) + bar)];
 }
 
 /// <summary>

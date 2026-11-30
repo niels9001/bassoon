@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Zune;
+namespace Bassoon;
 
 /// <summary>
 /// What the app remembers between runs: the volume, shuffle and repeat, the last queue with
